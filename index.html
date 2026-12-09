@@ -169,6 +169,12 @@ footer .inner{padding-block:18px;display:flex;flex-wrap:wrap;gap:6px 18px;justif
    ============================================================ */
 const SIMS = [
   {
+    file: "binding-energy-lab.html",
+    title: "Binding Energy Lab", zh: "結合能模擬",
+    desc: "Combine nucleons to see the mass defect on a balance, explore the binding energy curve, and work out the energy released in fission and fusion.",
+    topic: "energy", sub: "Binding energy", kind: "Simulation", added: "2026-12-09", icon: "binding"
+  },
+  {
     file: "solar-cell-lab.html",
     title: "Solar Cell Lab", zh: "太陽能電池模擬",
     desc: "See how a solar cell makes a direct current step by step, explore light intensity, angle and anti-reflection coating, then follow a rooftop PV system to the grid.",
@@ -258,6 +264,12 @@ const ICONS = {
     <rect x="8" y="37" width="34" height="9" fill="var(--ray)" fill-opacity=".15" stroke="currentColor" stroke-width="1.8"/>
     <path d="M42 32h8v18H25v-4" stroke="currentColor" stroke-width="1.8"/>
     <circle cx="50" cy="41" r="3.2" fill="var(--tcs)" stroke="currentColor" stroke-width="1.6"/></svg>`,
+  binding: `<svg viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tc)">
+    <polyline points="6,8 6,50 52,50" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+    <path d="M9 46 L12 26 Q16 18 24 16 Q34 14 50 22" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="24" cy="16" r="2.6" fill="var(--ray)"/>
+    <circle cx="44" cy="35" r="4.5" fill="var(--ray)" fill-opacity=".85"/><circle cx="50" cy="38" r="4.5" fill="currentColor" fill-opacity=".55"/>
+    <circle cx="46" cy="42" r="4.5" fill="var(--ray)" fill-opacity=".85"/><circle cx="40" cy="41" r="4.5" fill="currentColor" fill-opacity=".55"/></svg>`,
   generic: `<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--tc)">
     <path d="M22 8h12M24 8v14L12 44a4 4 0 0 0 3.5 6h25a4 4 0 0 0 3.5-6L32 22V8"/><path d="M17 36h22" opacity=".5"/></svg>`
 };

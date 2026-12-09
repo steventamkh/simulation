@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>結合能模擬 Binding Energy Simulation</title>
+<style>
+:root{--bg:#f4f6fa;--ink:#1d2433;--muted:#5b6475;--accent:#1f5fbf;--line:#d9dee8;--red:#d23a2a;--green:#2e9d57;--orange:#d9730d}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:24px;margin:0}
+.sub{color:var(--muted);font-size:15px}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+.btn:hover{background:#f0f4fb}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:#174d9e}
+.tabs{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}
+.tab{padding:10px 18px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:#e6eaf2;font-size:17px}
+.tab.on{background:#fff;font-weight:600;color:var(--accent)}
+.wrap{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(340px,1fr);gap:16px;padding:0 20px 20px}
+.stage{background:#fff;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:10px}
+#cv{width:100%;display:block;border-radius:8px;touch-action:manipulation}
+.caption{min-height:62px;margin-top:8px;padding:12px 14px;background:#f5f8fd;border-left:5px solid var(--accent);border-radius:6px;font-size:19px;line-height:1.55}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start}
+.panel h3{margin:0 0 10px;font-size:18px}
+.sec{display:none}.sec.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:16px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.meter{background:#f5f8fd;border-radius:8px;padding:8px 10px}
+.meter .k{font-size:13px;color:var(--muted)}
+.meter .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.meter.wide{grid-column:span 2}
+.meter.hl{background:#fff6e0}
+.work{background:#fbfcfe;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;line-height:1.75;font-variant-numeric:tabular-nums}
+.work .ln{opacity:1;transition:opacity .3s}
+.work .ln.hide{display:none}
+.work .ans{font-weight:700;color:var(--accent)}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:16px;margin:6px 0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.feat{list-style:none;padding:0;margin:0 0 10px}
+.feat li{padding:8px 10px;border-radius:8px;border:1px solid transparent;font-size:16px;cursor:pointer;line-height:1.45}
+.feat li:hover{background:#f0f4fb}
+.feat li.on{background:#e7effc;border-color:#b9cdf0}
+.card{background:#f5f8fd;border-radius:10px;padding:12px 14px;font-size:16px;line-height:1.6;margin-bottom:12px}
+.card .big{font-size:22px;font-weight:700}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.cmp .c{border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.5}
+.cmp .a{background:#e7effc;border:2px solid #1f5fbf}
+.cmp .b{background:#fff1e3;border:2px solid #d9730d}
+.verdict{font-size:16px;line-height:1.55;background:#eaf7ef;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.eq{font-size:24px;text-align:center;padding:10px 4px;background:#f5f8fd;border-radius:10px;margin-bottom:12px;line-height:1.3}
+.nuc{display:inline-flex;align-items:center;white-space:nowrap}
+.nuc .az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.58em;line-height:1.02;margin-right:1px}
+.nuc .az i{font-style:normal}
+hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+#modal{position:fixed;inset:0;background:rgba(20,28,45,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+#modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.mcount{font-size:14px;color:var(--muted)}
+.mq{font-size:21px;font-weight:600;margin:8px 0 16px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:18px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--green);background:#eaf7ef}
+.opt.wrong{border-color:var(--red);background:#fdecea}
+.fb{margin-top:14px;font-size:17px;line-height:1.55;display:none}
+.fb.on{display:block}
+.fb b.ok{color:var(--green)}.fb b.no{color:var(--red)}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+@media(max-width:960px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title"></h1>
+    <div class="sub" data-i18n="sub"></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn primary" id="predBtn" data-i18n="predict"></button>
+  <button class="btn" id="langBtn"></button>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-mode="build" data-i18n="tab1"></button>
+  <button class="tab" data-mode="curve" data-i18n="tab2"></button>
+  <button class="tab" data-mode="react" data-i18n="tab3"></button>
+</div>
+
+<div class="wrap">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="caption" id="caption"></div>
+  </div>
+
+  <aside class="panel">
+    <!-- TAB 1 -->
+    <section class="sec on" id="secBuild">
+      <h3 data-i18n="chooseNuc"></h3>
+      <div class="chips" id="nucChips"></div>
+      <div class="row">
+        <button class="btn primary" id="combBtn" data-i18n="combine"></button>
+        <button class="btn" id="sepBtn" data-i18n="separate"></button>
+      </div>
+      <div class="meters">
+        <div class="meter"><div class="k" data-i18n="nP"></div><div class="v" id="bZ"></div></div>
+        <div class="meter"><div class="k" data-i18n="nN"></div><div class="v" id="bN"></div></div>
+        <div class="meter wide"><div class="k" data-i18n="sumM"></div><div class="v" id="bSum"></div></div>
+        <div class="meter wide"><div class="k" data-i18n="nucM"></div><div class="v" id="bM"></div></div>
+        <div class="meter wide hl"><div class="k" data-i18n="dM"></div><div class="v" id="bDm"></div></div>
+        <div class="meter hl"><div class="k" data-i18n="Eb"></div><div class="v" id="bEb"></div></div>
+        <div class="meter hl"><div class="k" data-i18n="EbA"></div><div class="v" id="bEbA"></div></div>
+      </div>
+      <div class="row" style="margin-bottom:8px"><button class="btn" id="workBtn"></button></div>
+      <div class="work" id="bWork"></div>
+      <div class="note" data-i18n="constNote"></div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section class="sec" id="secCurve">
+      <div class="card" id="infoCard"></div>
+      <h3 data-i18n="compareHead"></h3>
+      <p class="note" style="border:none;margin:0 0 8px;padding:0" data-i18n="compareHint"></p>
+      <div class="cmp" id="cmpBox"></div>
+      <div class="verdict" id="verdict" style="display:none"></div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn" id="exBtn" data-i18n="ex1b"></button>
+        <button class="btn" id="clrCmp" data-i18n="clearCmp"></button>
+      </div>
+      <hr>
+      <h3 data-i18n="featHead"></h3>
+      <ul class="feat" id="featList"></ul>
+      <label class="chk"><input type="checkbox" id="regChk" checked><span data-i18n="showReg"></span></label>
+      <div class="note" data-i18n="niNote"></div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section class="sec" id="secReact">
+      <h3 data-i18n="chooseR"></h3>
+      <div class="chips" id="rChips"></div>
+      <div class="eq" id="rEq"></div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn primary" id="stepBtn" data-i18n="showNext"></button>
+        <button class="btn" id="allBtn" data-i18n="showAll"></button>
+        <button class="btn" id="hideBtn" data-i18n="hideAll"></button>
+      </div>
+      <div class="work" id="rWork"></div>
+      <div class="note" id="rSrc"></div>
+    </section>
+  </aside>
+</div>
+
+<div id="modal">
+  <div class="mbox">
+    <div class="mcount" id="mCount"></div>
+    <div class="mq" id="mQ"></div>
+    <div class="opts" id="mOpts"></div>
+    <div class="fb" id="mFb"></div>
+    <div class="mbtns">
+      <button class="btn" id="mClose" data-i18n="close"></button>
+      <button class="btn" id="mTry" data-i18n="tryIt"></button>
+      <button class="btn primary" id="mNext" data-i18n="nextQ"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= TEXT ================= */
+const S={
+ title:{zh:'結合能模擬',en:'Binding Energy Simulation'},
+ sub:{zh:'核能 · 能源與能源消耗 4.1',en:'Nuclear energy · Energy and Use of Energy 4.1'},
+ tab1:{zh:'① 質量虧損與結合能',en:'① Mass defect & binding energy'},
+ tab2:{zh:'② 結合能曲線',en:'② Binding energy curve'},
+ tab3:{zh:'③ 裂變與聚變',en:'③ Fission & fusion'},
+ predict:{zh:'？先預測',en:'? Predict first'},
+ chooseNuc:{zh:'選擇原子核',en:'Choose a nucleus'},
+ combine:{zh:'結合 ▶ 原子核',en:'Combine ▶ nucleus'},separate:{zh:'◀ 完全分離',en:'◀ Separate'},
+ nP:{zh:'質子數 Z',en:'Protons Z'},nN:{zh:'中子數 N = A − Z',en:'Neutrons N = A − Z'},
+ sumM:{zh:'組成核子的總質量 (Z m<sub>p</sub> + N m<sub>n</sub>)',en:'Total mass of nucleons (Z m<sub>p</sub> + N m<sub>n</sub>)'},
+ nucM:{zh:'原子核的質量',en:'Mass of nucleus'},
+ dM:{zh:'質量虧損 Δm',en:'Mass defect Δm'},
+ Eb:{zh:'結合能 E<sub>b</sub>',en:'Binding energy E<sub>b</sub>'},EbA:{zh:'每個核子結合能 E<sub>b</sub>/A',en:'B.E. per nucleon E<sub>b</sub>/A'},
+ showWork:{zh:'顯示算式',en:'Show working'},hideWork:{zh:'隱藏算式',en:'Hide working'},
+ constNote:{zh:'取 m<sub>p</sub> = 1.007 276 u，m<sub>n</sub> = 1.008 665 u，1 u = 931 MeV = 1.661 × 10<sup>−27</sup> kg。天平上的質量差已誇大顯示。',
+            en:'Take m<sub>p</sub> = 1.007 276 u, m<sub>n</sub> = 1.008 665 u, 1 u = 931 MeV = 1.661 × 10<sup>−27</sup> kg. The tilt of the balance is exaggerated.'},
+ capBuild:{zh:'<b>結合能</b>：把組成原子核的核子完全分離所需的能量，也等於把質子和中子組合成原子核時釋放的能量。原子核的質量<b>小於</b>組成它的核子的總質量，這個差稱為<b>質量虧損</b>。',
+           en:'<b>Binding energy</b>: the energy needed to separate all the nucleons of a nucleus completely — equal to the energy released when the protons and neutrons combine. The nucleus has <b>less</b> mass than its nucleons; the difference is the <b>mass defect</b>.'},
+ sepLabel:{zh:'核子完全分離（總質量較大）',en:'Nucleons completely separated (greater total mass)'},
+ nucLabel:{zh:'原子核（總質量較小）',en:'Nucleus (smaller total mass)'},
+ released:{zh:'釋放能量',en:'Energy released'},needed:{zh:'須提供能量',en:'Energy supplied'},
+ panL:{zh:'分離的核子',en:'Separate nucleons'},panR:{zh:'原子核',en:'Nucleus'},
+ proton:{zh:'質子',en:'Proton'},neutron:{zh:'中子',en:'Neutron'},
+ // tab 2
+ capCurve:{zh:'每個核子結合能 E<sub>b</sub>/A 愈大，核子結合得愈緊密，原子核<b>愈穩定</b>。點選曲線上的核素查看資料，或點選右面的特點 ①–⑤。',
+           en:'The greater the binding energy per nucleon E<sub>b</sub>/A, the more tightly bound the nucleons and the <b>more stable</b> the nucleus. Tap a nuclide on the curve, or a feature ①–⑤ on the right.'},
+ compareHead:{zh:'比較兩個原子核',en:'Compare two nuclei'},
+ compareHint:{zh:'在曲線上點選兩個核素（A 和 B）。',en:'Tap two nuclides on the curve (A and B).'},
+ ex1b:{zh:'例題 1(b)：碳-12 vs 鈾-234',en:'Example 1(b): C-12 vs U-234'},
+ clearCmp:{zh:'清除',en:'Clear'},
+ featHead:{zh:'結合能曲線的特點',en:'Features of the curve'},
+ showReg:{zh:'顯示聚變／裂變區域',en:'Show fusion / fission regions'},
+ f1:{zh:'① 曲線不是從 A = 0 開始：至少需要有兩個核子才會有結合能。',en:'① The curve does not start at A = 0: at least two nucleons are needed for binding energy to exist.'},
+ f2:{zh:'② 在這範圍，A 增大時 E<sub>b</sub>/A 大致增大：輕的核素較易發生<b>聚變</b>，形成更穩定的核素並釋放能量。',en:'② Here E<sub>b</sub>/A generally increases with A: light nuclides tend to undergo <b>fusion</b>, forming more stable nuclides and releasing energy.'},
+ f3:{zh:'③ 鐵-56 在曲線頂峯，非常穩定。如果它發生裂變或聚變，形成的核素較不穩定，只會<b>吸收</b>而不會釋放能量。',en:'③ Iron-56 is at the peak and very stable. If it underwent fission or fusion, the products would be less stable, so energy would be <b>absorbed</b>, not released.'},
+ f4:{zh:'④ 在這範圍，A 增大時 E<sub>b</sub>/A 減少：重的核素較易發生<b>裂變</b>，形成更穩定的核素並釋放能量。',en:'④ Here E<sub>b</sub>/A decreases as A increases: heavy nuclides tend to undergo <b>fission</b>, forming more stable nuclides and releasing energy.'},
+ f5:{zh:'⑤ 曲線在範圍 ② 比範圍 ④ 陡峭：以每個核子計，聚變通常比裂變釋出<b>更多</b>能量。',en:'⑤ The curve is steeper in region ② than in region ④: per nucleon, fusion usually releases <b>more</b> energy than fission.'},
+ niNote:{zh:'知多一點：嚴格來說，鎳-62 的 E<sub>b</sub>/A（8.795 MeV）比鐵-56（8.790 MeV）略高，但一般以鐵-56 作為曲線的頂峯。數據取自 AME2020 原子質量評估。',
+         en:'Did you know? Strictly, nickel-62 has a slightly higher E<sub>b</sub>/A (8.795 MeV) than iron-56 (8.790 MeV), but Fe-56 is usually quoted as the peak. Data: AME2020 atomic mass evaluation.'},
+ axisX:{zh:'質量數 A',en:'Mass number A'},axisY:{zh:'每個核子結合能 Eb/A / MeV',en:'Binding energy per nucleon Eb/A / MeV'},
+ fusion:{zh:'聚變',en:'Fusion'},fission:{zh:'裂變',en:'Fission'},
+ tapInfo:{zh:'點選曲線上任何一點，查看該核素的資料。',en:'Tap any point on the curve to see that nuclide.'},
+ regFus:{zh:'輕核素：聚變可釋放能量',en:'Light nuclide: fusion can release energy'},
+ regPeak:{zh:'在頂峯附近：非常穩定，裂變或聚變都不會釋放能量',en:'Near the peak: very stable; neither fission nor fusion releases energy'},
+ regFis:{zh:'重核素：裂變可釋放能量',en:'Heavy nuclide: fission can release energy'},
+ moreStable:{zh:'較穩定（E<sub>b</sub>/A 較大）',en:'is more stable (larger E<sub>b</sub>/A)'},
+ moreEb:{zh:'總結合能較大',en:'has the larger total binding energy'},
+ // tab 3
+ chooseR:{zh:'選擇核反應',en:'Choose a reaction'},
+ showNext:{zh:'顯示下一步 ▶',en:'Next step ▶'},showAll:{zh:'全部顯示',en:'Show all'},hideAll:{zh:'重新開始',en:'Start again'},
+ capReact:{zh:'在核裂變和核聚變中，<b>釋出的能量 = 結合能的增幅</b> = 反應後的總結合能 − 反應前的總結合能。產物較穩定，粒子的總質量減少。',
+           en:'In fission and fusion, <b>energy released = increase in binding energy</b> = total B.E. after − total B.E. before. The products are more stable, and the total mass of the particles decreases.'},
+ before:{zh:'反應前',en:'Before'},after:{zh:'反應後',en:'After'},
+ totEb:{zh:'總結合能 / MeV',en:'Total binding energy / MeV'},
+ relE:{zh:'釋出能量',en:'Energy released'},
+ reactants:{zh:'反應物',en:'Reactants'},products:{zh:'產物',en:'Products'},
+ nZero:{zh:'（中子的結合能 = 0）',en:'(a free neutron has zero binding energy)'},
+ close:{zh:'關閉',en:'Close'},tryIt:{zh:'在模擬中試試',en:'Try it in the simulation'},nextQ:{zh:'下一題 ▶',en:'Next ▶'},
+ ok:{zh:'答對了！',en:'Correct!'},no:{zh:'再想想。',en:'Not quite.'},
+ qOf:{zh:(a,b)=>`預測 第 ${a} / ${b} 題`,en:(a,b)=>`Predict · Question ${a} of ${b}`}
+};
+let lang='zh';
+const t=k=>S[k]?S[k][lang]:k;
+
+/* ================= DATA ================= */
+const MP=1.007276,MN=1.008665,U_MEV=931,U_KG=1.661e-27,C=3e8,EV=1.60e-19;
+const EL={H:['氫','Hydrogen'],He:['氦','Helium'],Li:['鋰','Lithium'],Be:['鈹','Beryllium'],B:['硼','Boron'],C:['碳','Carbon'],N:['氮','Nitrogen'],O:['氧','Oxygen'],F:['氟','Fluorine'],Ne:['氖','Neon'],Na:['鈉','Sodium'],Mg:['鎂','Magnesium'],Al:['鋁','Aluminium'],Si:['矽','Silicon'],P:['磷','Phosphorus'],S:['硫','Sulfur'],Cl:['氯','Chlorine'],K:['鉀','Potassium'],Ca:['鈣','Calcium'],Ti:['鈦','Titanium'],Cr:['鉻','Chromium'],Fe:['鐵','Iron'],Cu:['銅','Copper'],Zn:['鋅','Zinc'],Se:['硒','Selenium'],Kr:['氪','Krypton'],Sr:['鍶','Strontium'],Zr:['鋯','Zirconium'],Mo:['鉬','Molybdenum'],Ru:['釕','Ruthenium'],Pd:['鈀','Palladium'],Ag:['銀','Silver'],Cd:['鎘','Cadmium'],Sn:['錫','Tin'],Te:['碲','Tellurium'],Xe:['氙','Xenon'],Ba:['鋇','Barium'],Nd:['釹','Neodymium'],Sm:['釤','Samarium'],Gd:['釓','Gadolinium'],Er:['鉺','Erbium'],Yb:['鐿','Ytterbium'],Hf:['鉿','Hafnium'],W:['鎢','Tungsten'],Pt:['鉑','Platinum'],Au:['金','Gold'],Hg:['汞','Mercury'],Pb:['鉛','Lead'],Bi:['鉍','Bismuth'],Ra:['鐳','Radium'],Th:['釷','Thorium'],U:['鈾','Uranium'],Pu:['鈈','Plutonium'],n:['中子','Neutron']};
+const CURVE=[['H',1,2,1.112283],['H',1,3,2.827266],['He',2,3,2.572681],['He',2,4,7.073915],['Li',3,6,5.332331],['Li',3,7,5.606439],['Be',4,9,6.462668],['B',5,10,6.475083],['B',5,11,6.927732],['C',6,12,7.680144],['N',7,14,7.475614],['O',8,16,7.976206],['F',9,19,7.779018],['Ne',10,20,8.032240],['Na',11,23,8.111493],['Mg',12,24,8.260709],['Al',13,27,8.331553],['Si',14,28,8.447744],['P',15,31,8.481167],['S',16,32,8.493129],['Cl',17,35,8.520278],['K',19,39,8.557025],['Ca',20,40,8.551303],['Ti',22,48,8.723006],['Cr',24,52,8.775989],['Fe',26,56,8.790354],['Cu',29,63,8.752138],['Zn',30,64,8.735905],['Se',34,80,8.710814],['Kr',36,84,8.717446],['Sr',38,88,8.732595],['Zr',40,90,8.709969],['Mo',42,98,8.635168],['Ru',44,102,8.607428],['Pd',46,106,8.579990],['Ag',47,107,8.553899],['Cd',48,114,8.531513],['Sn',50,120,8.504518],['Te',52,130,8.430324],['Xe',54,132,8.427622],['Ba',56,138,8.393421],['Nd',60,142,8.346030],['Sm',62,152,8.244063],['Gd',64,158,8.201823],['Er',68,166,8.141956],['Yb',70,174,8.083837],['Hf',72,180,8.034936],['W',74,184,7.988646],['Pt',78,195,7.926553],['Au',79,197,7.915655],['Hg',80,202,7.896853],['Pb',82,208,7.867453],['Bi',83,209,7.847987],['Ra',88,226,7.662008],['Th',90,232,7.615034],['U',92,234,7.600715],['U',92,235,7.590915],['U',92,238,7.570126],['Pu',94,239,7.560319]]
+ .map(([s,Z,A,b])=>({s,Z,A,b}));
+const LABELLED=['H-2','He-4','Li-6','Be-9','C-12','Fe-56','Kr-84','Ba-138','Pb-208','U-235'];
+const key=n=>n.s+'-'+n.A;
+const findN=(s,A)=>CURVE.find(n=>n.s===s&&n.A===A);
+const nameOf=n=>(lang==='zh'?EL[n.s][0]:EL[n.s][1])+'-'+n.A;
+
+/* tab 1 nuclei */
+const BUILD=[['H',2],['He',4],['Li',7],['C',12],['O',16],['Fe',56],['U',235]].map(([s,A])=>{
+ const n=findN(s,A);const N=A-n.Z;const sum=n.Z*MP+N*MN;
+ let m=sum-n.b*A/931.494; if(s==='C')m=11.996710; // textbook value (Example 1)
+ m=Math.round(m*1e6)/1e6; const dm=Math.round((sum-m)*1e6)/1e6;
+ return{s,A,Z:n.Z,N,sum,m,dm,Eb:dm*U_MEV,EbA:dm*U_MEV/A};
+});
+
+/* tab 3 reactions: particles {s,Z,A,b (MeV per nucleon) or E (MeV total), c count} */
+const P=(s,Z,A,o={})=>Object.assign({s,Z,A,c:1},o);
+const NEU=c=>P('n',0,1,{E:0,c});
+const RX=[
+ {id:'ex2',kind:'fission',nm:{zh:'鈾-235 裂變（例題 2）',en:'U-235 fission (Example 2)'},src:{zh:'例題 2（p.136）：給出每個核子結合能。',en:'Example 2 (p.136): binding energy per nucleon given.'},
+  L:[NEU(1),P('U',92,235,{b:7.590937})],R:[P('Ba',56,144,{b:8.265550}),P('Kr',36,89,{b:8.616942}),NEU(3)]},
+ {id:'drill',kind:'fission',nm:{zh:'鈾-235 裂變（DSE 訓練 1）',en:'U-235 fission (DSE drill 1)'},src:{zh:'DSE 訓練 1（p.143）：給出結合能。',en:'DSE drill 1 (p.143): total binding energies given.'},
+  L:[NEU(1),P('U',92,235,{E:1783})],R:[P('Zr',40,94,{E:814.7}),P('Te',52,139,{E:1142}),NEU(3)]},
+ {id:'dse20',kind:'fission',nm:{zh:'鈾-235 裂變（DSE 2020）',en:'U-235 fission (DSE 2020)'},src:{zh:'複習 4 Q30／DSE 2020 卷二 Q.3(b)。',en:'Revision 4 Q30 / DSE 2020 Paper 2 Q.3(b).'},
+  L:[NEU(1),P('U',92,235,{E:1783})],R:[P('Ba',56,144,{b:8.27}),P('Kr',36,90,{b:8.59}),NEU(2)]},
+ {id:'pu',kind:'fission',nm:{zh:'鈈-239 裂變',en:'Pu-239 fission'},src:{zh:'單元練習 4.1 Q10（p.163）。',en:'Unit exercise 4.1 Q10 (p.163).'},
+  L:[NEU(1),P('Pu',94,239,{E:1810})],R:[P('Sr',38,90,{E:783}),P('Ba',56,148,{E:1210}),NEU(2)]},
+ {id:'dt',kind:'fusion',nm:{zh:'氘–氚聚變',en:'D–T fusion'},src:{zh:'簡易練習 2（p.136）：給出每個核子結合能。',en:'Simple exercise 2 (p.136): binding energy per nucleon given.'},
+  L:[P('H',1,2,{b:1.112283}),P('H',1,3,{b:2.827266})],R:[P('He',2,4,{b:7.073915}),NEU(1)]},
+ {id:'li',kind:'fusion',nm:{zh:'鋰-7 + 質子',en:'Li-7 + proton'},src:{zh:'單元練習 4.1 Q7（p.162）。鋰-7 的結合能取自複習 4 Q7。質子（氫-1 原子核）只有一個核子，結合能 = 0。',en:'Unit exercise 4.1 Q7 (p.162); Li-7 binding energy from Revision 4 Q7. A proton (H-1 nucleus) is a single nucleon, so its binding energy = 0.'},
+  L:[P('Li',3,7,{E:39.244037}),P('H',1,1,{E:0})],R:[P('He',2,4,{b:7.073915,c:2})]},
+ {id:'dd',kind:'fusion',nm:{zh:'氘–氘聚變',en:'D–D fusion'},src:{zh:'延伸例子（數據：AME2020）。',en:'Extension example (data: AME2020).'},
+  L:[P('H',1,2,{b:1.112283,c:2})],R:[P('He',2,3,{b:2.572681}),NEU(1)]}
+];
+const Etot=p=>p.E!==undefined?p.E:p.b*p.A;
+const sumE=list=>list.reduce((a,p)=>a+Etot(p)*p.c,0);
+const sumA=list=>list.reduce((a,p)=>a+p.A*p.c,0);
+
+/* ================= QUESTIONS ================= */
+const QS=[
+ {q:{zh:'把質子和中子組合成原子核時，會怎樣？',en:'When protons and neutrons combine to form a nucleus, what happens?'},
+  o:[{zh:'釋放能量（等於結合能）',en:'Energy is released (equal to the binding energy)'},{zh:'吸收能量（等於結合能）',en:'Energy is absorbed (equal to the binding energy)'},{zh:'沒有能量變化',en:'There is no energy change'}],a:0,
+  e:{zh:'結合能是把核子完全分離所需的能量，也等於核子組合成原子核時釋放的能量。原子核的質量因此比核子的總質量小。',en:'Binding energy is the energy needed to separate the nucleons completely, which equals the energy released when they combine. So the nucleus has less mass than its nucleons.'},
+  go(){setMode('build');selectBuild(3);build.p=0;doCombine();}},
+ {q:{zh:'判斷：「一個原子核分裂成多個較小原子核時所釋放的能量，就是該原子核的結合能。」',en:'True or false: "When a nucleus splits into smaller nuclei, the energy released is the binding energy of that nucleus."'},
+  o:[{zh:'正確',en:'True'},{zh:'錯誤',en:'False'}],a:1,
+  e:{zh:'錯誤。釋出的能量等於結合能的<b>增幅</b>（反應後總結合能 − 反應前總結合能），遠小於原子核本身的結合能。',en:'False. The energy released equals the <b>increase</b> in binding energy (total after − total before), which is much smaller than the binding energy of the nucleus itself.'},
+  go(){setMode('react');selectR(0);revealAll();}},
+ {q:{zh:'碳-12 的結合能約為 92 MeV，鈾-234 的約為 1778 MeV。哪一個原子核較穩定？',en:'C-12 has a binding energy of about 92 MeV; U-234 about 1778 MeV. Which nucleus is more stable?'},
+  o:[{zh:'碳-12',en:'C-12'},{zh:'鈾-234',en:'U-234'},{zh:'兩者一樣穩定',en:'Equally stable'}],a:0,
+  e:{zh:'比較穩定性要看每個核子結合能：碳-12 為 7.68 MeV，鈾-234 為 7.60 MeV，所以碳-12 較穩定。質量較大的原子核，每個核子結合能不一定較大。',en:'Stability depends on the binding energy per nucleon: 7.68 MeV for C-12 and 7.60 MeV for U-234, so C-12 is more stable. A heavier nucleus does not necessarily have a larger E<sub>b</sub>/A.'},
+  go(){setMode('curve');presetEx1b();}},
+ {q:{zh:'核素 X 發生裂變，形成兩個核素 Y，並釋出能量。比較 X 和 Y 的每個核子結合能：',en:'Nuclide X splits into two nuclides Y, releasing energy. Compare their binding energy per nucleon:'},
+  o:[{zh:'X 的較大',en:'X has the larger value'},{zh:'X 的較小',en:'X has the smaller value'},{zh:'兩者相等',en:'They are equal'}],a:1,
+  e:{zh:'反應釋出能量，產物 Y 較穩定，所以 Y 的每個核子結合能較大，X 的較小。同時 X 的質量大於 Y 的質量的兩倍。',en:'Energy is released, so the products Y are more stable: Y has the larger E<sub>b</sub>/A and X the smaller. Also, the mass of X is greater than twice the mass of Y.'},
+  go(){setMode('react');selectR(0);}},
+ {q:{zh:'如果鐵-56 發生聚變形成更重的核素，能量會怎樣？',en:'If iron-56 underwent fusion to form a heavier nuclide, what would happen to energy?'},
+  o:[{zh:'釋放能量',en:'Energy would be released'},{zh:'吸收能量',en:'Energy would be absorbed'}],a:1,
+  e:{zh:'鐵-56 在結合能曲線的頂峯。形成的核素每個核子結合能較低、較不穩定，所以只會吸收能量。這也是恆星的核聚變在產生鐵之後便停止的原因。',en:'Fe-56 is at the peak of the curve. The product would have a lower E<sub>b</sub>/A and be less stable, so energy would be absorbed. This is why fusion in stars stops once iron is produced.'},
+  go(){setMode('curve');setFeat(3);}},
+ {q:{zh:'在一個釋放能量的核反應中，反應後粒子的總質量會怎樣？',en:'In a nuclear reaction that releases energy, what happens to the total mass of the particles?'},
+  o:[{zh:'增加',en:'It increases'},{zh:'不變',en:'It stays the same'},{zh:'減少',en:'It decreases'}],a:2,
+  e:{zh:'根據 E = mc²，釋放的能量來自質量的減少：Δm = 釋出能量 ÷ 931（以 u 為單位）。',en:'By E = mc², the energy released comes from a decrease in mass: Δm = energy released ÷ 931 (in u).'},
+  go(){setMode('react');selectR(0);revealAll();}},
+ {q:{zh:'以每個核子計，哪一類核反應通常釋出較多能量？',en:'Per nucleon, which type of reaction usually releases more energy?'},
+  o:[{zh:'核裂變',en:'Fission'},{zh:'核聚變',en:'Fusion'}],a:1,
+  e:{zh:'結合能曲線在輕核素範圍較陡峭，所以以每個核子計，聚變通常釋出更多能量。例如氘–氚聚變每個核子約 3.5 MeV，而鈾-235 裂變每個核子約 0.7 MeV。',en:'The curve is steeper for light nuclides, so per nucleon fusion usually releases more energy. D–T fusion gives about 3.5 MeV per nucleon; U-235 fission about 0.7 MeV per nucleon.'},
+  go(){setMode('react');selectR(4);revealAll();}},
+ {q:{zh:'判斷：「較大的原子核有較大的結合能 E<sub>b</sub>。」',en:'True or false: "A larger nucleus has a larger binding energy E<sub>b</sub>."'},
+  o:[{zh:'正確',en:'True'},{zh:'錯誤',en:'False'}],a:0,
+  e:{zh:'正確。原子核愈大，核子愈多，總結合能愈大。但這不代表它較穩定——比較穩定性要看 E<sub>b</sub>/A。',en:'True. A larger nucleus has more nucleons, so its total binding energy is larger. But that does not make it more stable — compare E<sub>b</sub>/A for stability.'},
+  go(){setMode('curve');presetEx1b();}}
+];
+
+/* ================= CANVAS / HELPERS ================= */
+const W=900,H=560;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const FONT='"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif';
+function resize(){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth;cv.style.height=(w*H/W)+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);}
+window.addEventListener('resize',resize);
+function txt(s,x,y,o={}){ctx.font=(o.b?'600 ':'')+(o.s||16)+'px '+FONT;ctx.fillStyle=o.c||'#1d2433';ctx.textAlign=o.a||'left';ctx.textBaseline=o.bl||'middle';ctx.fillText(s,x,y);}
+function line(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
+function arrow(x1,y1,x2,y2,col,w=2.5,hs=9){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*hs*.8,y2-Math.sin(a)*hs*.8);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-hs*Math.cos(a-.45),y2-hs*Math.sin(a-.45));ctx.lineTo(x2-hs*Math.cos(a+.45),y2-hs*Math.sin(a+.45));ctx.closePath();ctx.fill();}
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+function nucCanvas(s,Z,A,x,y,o={}){
+ const sz=o.s||16,col=o.c||'#1d2433',sm=Math.round(sz*.62);
+ ctx.font=`600 ${sz}px ${FONT}`;const ws=ctx.measureText(s).width;
+ ctx.font=`600 ${sm}px ${FONT}`;const wa=Math.max(ctx.measureText(String(A)).width,ctx.measureText(String(Z)).width);
+ const tot=wa+1+ws;let x0=o.a==='left'?x:o.a==='right'?x-tot:x-tot/2;
+ if(o.bg){ctx.fillStyle=o.bg;ctx.fillRect(x0-4,y-sz*.85,tot+8,sz*1.7);}
+ txt(String(A),x0+wa,y-sz*.33,{s:sm,b:1,c:col,a:'right'});txt(String(Z),x0+wa,y+sz*.37,{s:sm,b:1,c:col,a:'right'});
+ txt(s,x0+wa+1,y+1,{s:sz,b:1,c:col});
+}
+const nucHTML=(s,Z,A)=>`<span class="nuc"><span class="az"><i>${A}</i><i>${Z}</i></span>${s}</span>`;
+function sci(x,sf=3){if(x===0)return'0';const e=Math.floor(Math.log10(Math.abs(x)));let m=(x/Math.pow(10,e)).toFixed(sf-1);if(Math.abs(+m)>=10){m=(+m/10).toFixed(sf-1);return m+' × 10<sup>'+(e+1)+'</sup>';}return m+' × 10<sup>'+String(e).replace('-','−')+'</sup>';}
+const f=(x,d)=>x.toFixed(d);
+const sp6=x=>{const s=x.toFixed(6);const[i,d]=s.split('.');return i+'.'+d.slice(0,3)+' '+d.slice(3);};
+const $=id=>document.getElementById(id);
+
+/* ================= STATE ================= */
+let mode='build',perfT=0;
+const build={i:3,p:0,target:0,phase:'idle',t:0,pos:[],workOn:false};
+const curve={sel:null,A:null,B:null,feat:0,hover:null,reg:true,pick:0};
+const react={i:0,shown:0};
+
+/* ================= TAB 1: BUILD ================= */
+function makeNucleons(){
+ const b=BUILD[build.i];const A=b.A;
+ const r=A<=4?16:A<=16?13:A<=56?9:6.3;build.r=r;
+ const types=[];for(let i=0;i<b.Z;i++)types.push('p');for(let i=0;i<b.N;i++)types.push('n');
+ // interleave pseudo-randomly
+ let seed=A*97+13;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ for(let i=types.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[types[i],types[j]]=[types[j],types[i]];}
+ const cx=450,cy=165,cs=r*1.08;
+ build.pos=types.map((ty,i)=>{
+  const ang=i*2.39996,rad=cs*Math.sqrt(i+0.5);
+  const sx=60+rnd()*780,sy=40+rnd()*240;
+  return{ty,cx:cx+rad*Math.cos(ang),cy:cy+rad*Math.sin(ang),sx,sy};
+ });
+ build.R=cs*Math.sqrt(A)+r;
+}
+function selectBuild(i){build.i=i;build.p=0;build.phase='idle';build.t=0;makeNucleons();renderBuildUI();}
+function doCombine(){if(build.p>=1&&build.phase==='idle')return;build.phase='combine';build.t=0;}
+function doSeparate(){if(build.p<=0&&build.phase==='idle')return;build.phase='energyIn';build.t=0;}
+function updateBuild(dt){
+ build.t+=dt;
+ if(build.phase==='combine'){build.p=Math.min(1,build.p+dt/1.6);if(build.p>=1){build.phase='burst';build.t=0;}}
+ else if(build.phase==='burst'){if(build.t>2.2)build.phase='idle';}
+ else if(build.phase==='energyIn'){if(build.t>1.4){build.phase='split';build.t=0;}}
+ else if(build.phase==='split'){build.p=Math.max(0,build.p-dt/1.4);if(build.p<=0)build.phase='idle';}
+}
+function drawNucleon(x,y,r,ty){
+ ctx.fillStyle=ty==='p'?'#e2543f':'#9aa3b2';ctx.strokeStyle=ty==='p'?'#a12c1c':'#5f6878';ctx.lineWidth=r>8?1.6:1;
+ ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+ if(r>=9){txt(ty==='p'?'+':'',x,y+1,{s:r*1.2,b:1,c:'#fff',a:'center'});}
+}
+function drawBuild(){
+ const b=BUILD[build.i];
+ ctx.fillStyle='#fbfcfe';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#f3f6fb';ctx.fillRect(0,0,W,310);
+ const e=ease(build.p),r=build.r;
+ // glow when combined
+ if(build.p>0.95){const g=ctx.createRadialGradient(450,165,10,450,165,build.R+30);g.addColorStop(0,'rgba(255,220,120,.25)');g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(450,165,build.R+30,0,7);ctx.fill();}
+ for(const n of build.pos){drawNucleon(n.sx+(n.cx-n.sx)*e,n.sy+(n.cy-n.sy)*e,r,n.ty);}
+ // state label
+ const lbl=build.p>=1?t('nucLabel'):build.p<=0?t('sepLabel'):'';
+ if(lbl)txt(lbl,450,296,{s:16,b:1,a:'center',c:'#5b6475'});
+ nucCanvas(b.s,b.Z,b.A,28,30,{s:26,a:'left'});
+ txt(nameOf(b),82,32,{s:17,b:1,c:'#5b6475'});
+ // energy out burst
+ if(build.phase==='burst'||(build.p>=1&&build.phase==='idle')){
+  const k=build.phase==='burst'?Math.min(1,build.t/1.2):1;
+  if(build.phase==='burst'){
+   ctx.strokeStyle=`rgba(240,160,0,${1-k*0.6})`;ctx.lineWidth=2.5;
+   for(let i=0;i<12;i++){const a=i*Math.PI/6+0.2;const r0=build.R+8+k*40,r1=r0+38;ctx.beginPath();
+    for(let j=0;j<=20;j++){const rr=r0+(r1-r0)*j/20,w=Math.sin(j*1.2)*4;const x=450+Math.cos(a)*rr-Math.sin(a)*w,y=165+Math.sin(a)*rr+Math.cos(a)*w;j?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
+  }
+  box(`${t('released')} E_b = ${f(b.Eb,b.Eb<100?2:1)} MeV`,700,60,'#b06d00','#fff6e0');
+ }
+ if(build.phase==='energyIn'||build.phase==='split'){
+  const k=build.phase==='energyIn'?Math.min(1,build.t/1.0):1;
+  if(build.phase==='energyIn')for(let i=0;i<8;i++){const a=i*Math.PI/4+0.3;const r0=build.R+90-k*55;arrow(450+Math.cos(a)*(r0+40),165+Math.sin(a)*(r0+40),450+Math.cos(a)*r0,165+Math.sin(a)*r0,'#7b3fc4',3,11);}
+  box(`${t('needed')} E_b = ${f(b.Eb,b.Eb<100?2:1)} MeV`,700,60,'#6a2fb0','#f2eafe');
+ }
+ // legend
+ drawNucleon(36,286,8,'p');txt(t('proton'),50,286,{s:14});drawNucleon(110,286,8,'n');txt(t('neutron'),124,286,{s:14});
+ drawBalance(b);
+}
+function box(s,x,y,col,bg){ctx.font='700 18px '+FONT;const parts=s.split('E_b');const w=ctx.measureText(s.replace('E_b','Eb')).width+28;
+ ctx.fillStyle=bg;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-20,w,40,10):ctx.rect(x-w/2,y-20,w,40);ctx.fill();ctx.stroke();
+ txt(s.replace('E_b','Eb'),x,y+1,{s:18,b:1,c:col,a:'center'});}
+function drawBalance(b){
+ const px=450,py=372,L=270,ang=-5*Math.PI/180;
+ // stand
+ ctx.fillStyle='#6b7385';ctx.fillRect(px-5,py,10,150);ctx.fillRect(px-70,py+148,140,10);
+ ctx.beginPath();ctx.moveTo(px-12,py+4);ctx.lineTo(px+12,py+4);ctx.lineTo(px,py-12);ctx.closePath();ctx.fill();
+ const lx=px-L*Math.cos(ang),ly=py-L*Math.sin(ang),rx=px+L*Math.cos(ang),ry=py+L*Math.sin(ang);
+ ctx.strokeStyle='#3a3f4b';ctx.lineWidth=6;ctx.lineCap='round';line([[lx,ly],[rx,ry]]);
+ ctx.fillStyle='#3a3f4b';ctx.beginPath();ctx.arc(px,py,7,0,7);ctx.fill();
+ const pan=(x,y,label,val,col,small)=>{
+  ctx.strokeStyle='#7d8799';ctx.lineWidth=1.5;line([[x,y],[x-60,y+60]]);line([[x,y],[x+60,y+60]]);
+  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-72,y+60);ctx.lineTo(x+72,y+60);ctx.quadraticCurveTo(x,y+92,x-72,y+60);ctx.fill();
+  small(x,y+52);
+  txt(label,x,y+106,{s:15,b:1,a:'center',c:'#5b6475'});txt(val,x,y+128,{s:18,b:1,a:'center'});
+ };
+ pan(lx,ly,t('panL'),sp6(b.sum)+' u','#e7edf7',(x,y)=>{const pts=[[-40,-4,'p'],[-20,2,'n'],[0,-6,'p'],[22,0,'n'],[40,-5,'n']];for(const[dx,dy,ty]of pts)drawNucleon(x+dx,y+dy,6,ty);});
+ pan(rx,ry,t('panR'),sp6(b.m)+' u','#fff3df',(x,y)=>{const pts=[[0,-6,'p'],[-7,0,'n'],[7,0,'p'],[0,5,'n'],[-6,-10,'n'],[7,-11,'p']];for(const[dx,dy,ty]of pts)drawNucleon(x+dx,y+dy,5,ty);});
+ txt('Δm = '+sp6(b.dm)+' u',px,py-34,{s:18,b:1,a:'center',c:'#b06d00'});
+}
+function renderBuildUI(){
+ const box=$('nucChips');box.innerHTML='';
+ BUILD.forEach((b,i)=>{const c=document.createElement('button');c.className='chip'+(i===build.i?' on':'');c.innerHTML=nucHTML(b.s,b.Z,b.A);c.onclick=()=>selectBuild(i);box.appendChild(c);});
+ const b=BUILD[build.i];
+ $('bZ').textContent=b.Z;$('bN').textContent=b.N;
+ $('bSum').textContent=sp6(b.sum)+' u';$('bM').textContent=sp6(b.m)+' u';$('bDm').textContent=sp6(b.dm)+' u';
+ $('bEb').textContent=f(b.Eb,b.Eb<100?2:1)+' MeV';$('bEbA').textContent=f(b.EbA,2)+' MeV';
+ $('workBtn').textContent=build.workOn?t('hideWork'):t('showWork');
+ const J=b.dm*U_KG*C*C;
+ $('bWork').style.display=build.workOn?'':'none';
+ $('bWork').innerHTML=
+  `Δm = ${b.Z} × 1.007 276 + ${b.N} × 1.008 665 − ${sp6(b.m)}<br>&nbsp;&nbsp;&nbsp;&nbsp;= <span class="ans">${sp6(b.dm)} u</span><br>`+
+  `E<sub>b</sub> = Δm × 931 = ${sp6(b.dm)} × 931 = <span class="ans">${f(b.Eb,b.Eb<100?2:1)} MeV</span><br>`+
+  `${lang==='zh'?'（以 J 為單位）':'(in J)'} E<sub>b</sub> = Δm c² = ${sp6(b.dm)} × 1.661 × 10<sup>−27</sup> × (3 × 10<sup>8</sup>)² = <span class="ans">${sci(J)} J</span><br>`+
+  `E<sub>b</sub>/A = ${f(b.Eb,b.Eb<100?2:1)} ÷ ${b.A} = <span class="ans">${f(b.EbA,2)} MeV</span>`;
+}
+
+/* ================= TAB 2: CURVE ================= */
+const BADGES=()=>[[1,gx(2)+22,gy(0.3)],[2,gx(36),gy(6.6)],[3,gx(56)+34,gy(9.3)],[4,gx(160),gy(8.6)],[5,gx(16)+22,gy(4.5)]];
+const G={l:80,r:870,tp:30,bt:480,amax:250,bmax:9.5};
+const gx=A=>G.l+(G.r-G.l)*A/G.amax, gy=b=>G.bt-(G.bt-G.tp)*b/G.bmax;
+function drawAxes(g=G,labels=true){
+ const X=A=>g.l+(g.r-g.l)*A/g.amax,Y=b=>g.bt-(g.bt-g.tp)*b/g.bmax;
+ ctx.strokeStyle='#e5e9f0';ctx.lineWidth=1;
+ for(let b=0;b<=9;b++){line([[g.l,Y(b)],[g.r,Y(b)]]);}
+ for(let A=0;A<=g.amax;A+=(g.astep||50)){line([[X(A),g.tp],[X(A),g.bt]]);}
+ ctx.strokeStyle='#3a3f4b';ctx.lineWidth=2;line([[g.l,g.tp-6],[g.l,g.bt],[g.r+6,g.bt]]);
+ for(let b=0;b<=9;b+=(g.small?3:1))txt(String(b),g.l-8,Y(b),{s:13,a:'right',c:'#5b6475'});
+ for(let A=0;A<=g.amax;A+=(g.astep||50))txt(String(A),X(A),g.bt+14,{s:13,a:'center',c:'#5b6475'});
+ if(labels){txt(t('axisX'),(g.l+g.r)/2,g.bt+38,{s:15,b:1,a:'center'});
+  ctx.save();ctx.translate(g.l-48,(g.tp+g.bt)/2);ctx.rotate(-Math.PI/2);txt(t('axisY'),0,0,{s:15,b:1,a:'center'});ctx.restore();}
+}
+function curvePath(g=G,lw=2.5,col='#1d2433'){
+ const X=A=>g.l+(g.r-g.l)*A/g.amax,Y=b=>g.bt-(g.bt-g.tp)*b/g.bmax;
+ ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineJoin='round';
+ ctx.save();ctx.beginPath();ctx.rect(g.l,g.tp-10,g.r-g.l+4,g.bt-g.tp+10);ctx.clip();ctx.beginPath();let st=false;CURVE.forEach(n=>{if(n.A>g.amax+30)return;st?ctx.lineTo(X(n.A),Y(n.b)):(ctx.moveTo(X(n.A),Y(n.b)),st=true);});ctx.stroke();ctx.restore();
+}
+function segPath(a0,a1,col,lw){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';ctx.beginPath();let s=false;for(const n of CURVE){if(n.A<a0||n.A>a1)continue;s?ctx.lineTo(gx(n.A),gy(n.b)):(ctx.moveTo(gx(n.A),gy(n.b)),s=true);}ctx.stroke();}
+function drawCurve(){
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ if(curve.reg){
+  ctx.fillStyle='rgba(46,157,87,.08)';ctx.fillRect(gx(0),G.tp,gx(56)-gx(0),G.bt-G.tp);
+  ctx.fillStyle='rgba(217,115,13,.08)';ctx.fillRect(gx(56),G.tp,G.r-gx(56),G.bt-G.tp);
+  arrow(gx(8),gy(3.2),gx(40),gy(3.2),'#2e9d57',3,11);txt(t('fusion'),gx(24),gy(3.2)-16,{s:17,b:1,c:'#2e9d57',a:'center'});
+  arrow(gx(220),gy(6.8),gx(110),gy(6.8),'#d9730d',3,11);txt(t('fission'),gx(165),gy(6.8)-16,{s:17,b:1,c:'#d9730d',a:'center'});
+ }
+ drawAxes();
+ // feature highlight
+ const F=curve.feat;
+ if(F===1){ctx.fillStyle='rgba(123,63,196,.18)';ctx.fillRect(gx(0),G.tp,gx(2)-gx(0),G.bt-G.tp);}
+ if(F===2||F===5)segPath(2,56,'rgba(46,157,87,.45)',10);
+ if(F===4||F===5)segPath(56,250,'rgba(217,115,13,.45)',10);
+ curvePath();
+ if(F===3){ctx.strokeStyle='#d23a2a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(gx(56),gy(8.79),16,0,7);ctx.stroke();}
+ if(F===5){ // slope triangles
+  ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#2e9d57';ctx.lineWidth=2;line([[gx(2),gy(1.11)],[gx(16),gy(1.11)],[gx(16),gy(7.98)]]);
+  ctx.strokeStyle='#d9730d';line([[gx(100),gy(8.62)],[gx(238),gy(8.62)],[gx(238),gy(7.57)]]);ctx.restore();
+ }
+ // badges
+ const badges=BADGES();
+ for(const[k,x,y]of badges){const on=F===k;ctx.fillStyle=on?'#1f5fbf':'#fff';ctx.strokeStyle='#1f5fbf';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.stroke();txt(String(k),x,y+1,{s:15,b:1,a:'center',c:on?'#fff':'#1f5fbf'});}
+ // points
+ for(const n of CURVE){const x=gx(n.A),y=gy(n.b);
+  ctx.fillStyle='#1f5fbf';ctx.beginPath();ctx.arc(x,y,4.2,0,7);ctx.fill();
+  if(LABELLED.includes(key(n))){const below=n.A<20&&n.A!==4&&n.A!==2;nucCanvas(n.s,n.Z,n.A,x+(n.A<20?14:0),n.A===2?y:below?y+20:y-22,{s:14,a:n.A<20?'left':'center',c:'#3a3f4b'});}
+ }
+ const ring=(n,col,lab)=>{if(!n)return;const x=gx(n.A),y=gy(n.b);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.stroke();
+  if(lab){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x+15,y-15,10,0,7);ctx.fill();txt(lab,x+15,y-14,{s:13,b:1,c:'#fff',a:'center'});}};
+ ring(curve.A,'#1f5fbf','A');ring(curve.B,'#d9730d','B');
+ if(curve.hover&&curve.hover!==curve.A&&curve.hover!==curve.B)ring(curve.hover,'rgba(29,36,51,.5)');
+ if(curve.hover){const n=curve.hover,x=gx(n.A),y=gy(n.b);const s=`${nameOf(n)}   Eb/A = ${f(n.b,3)} MeV`;ctx.font='600 15px '+FONT;const w=ctx.measureText(s).width+18;
+  let bx=Math.min(W-w-6,x+14),by=y+(n.b>5?24:-44);ctx.fillStyle='rgba(29,36,51,.9)';ctx.fillRect(bx,by,w,28);txt(s,bx+9,by+14,{s:15,b:1,c:'#fff'});}
+}
+function nearest(mx,my){let best=null,bd=22;for(const n of CURVE){const d=Math.hypot(gx(n.A)-mx,gy(n.b)-my);if(d<bd){bd=d;best=n;}}return best;}
+function pickNuc(n){
+ curve.sel=n;
+ if(!curve.A||(curve.A&&curve.B)){curve.A=n;curve.B=null;}
+ else if(n!==curve.A)curve.B=n;
+ renderCurveUI();
+}
+function presetEx1b(){curve.A=findN('C',12);curve.B=findN('U',234);curve.sel=curve.B;curve.feat=0;renderCurveUI();}
+function setFeat(k){curve.feat=curve.feat===k?0:k;renderCurveUI();setCaption();}
+function region(n){return n.A<50?t('regFus'):n.A<=64?t('regPeak'):t('regFis');}
+function cardHTML(n){return `<div><span class="big">${nucHTML(n.s,n.Z,n.A)}</span> &nbsp;${nameOf(n)}</div>E<sub>b</sub>/A = <b>${f(n.b,3)} MeV</b><br>E<sub>b</sub> = ${f(n.b,3)} × ${n.A} = <b>${f(n.b*n.A,n.A<20?2:1)} MeV</b><br>${lang==='zh'?'質子':'Protons'} ${n.Z}，${lang==='zh'?'中子':'neutrons'} ${n.A-n.Z}<br><span style="color:#5b6475">${region(n)}</span>`;}
+function renderCurveUI(){
+ $('infoCard').innerHTML=curve.sel?cardHTML(curve.sel):t('tapInfo');
+ const c=(n,cls,lab)=>`<div class="c ${cls}"><b>${lab}</b> ${n?nucHTML(n.s,n.Z,n.A)+'<br>E<sub>b</sub> = '+f(n.b*n.A,1)+' MeV<br>E<sub>b</sub>/A = '+f(n.b,3)+' MeV':'—'}</div>`;
+ $('cmpBox').innerHTML=c(curve.A,'a','A')+c(curve.B,'b','B');
+ const v=$('verdict');
+ if(curve.A&&curve.B){const A=curve.A,B=curve.B;const st=A.b>=B.b?A:B,big=A.b*A.A>=B.b*B.A?A:B;
+  v.style.display='';v.innerHTML=`✔ ${nameOf(st)} ${t('moreStable')}<br>• ${nameOf(big)} ${t('moreEb')}`+(st!==big?(lang==='zh'?'<br><b>總結合能較大，不一定較穩定！</b>':'<br><b>A larger total E<sub>b</sub> does not mean more stable!</b>'):'');}
+ else v.style.display='none';
+ const ul=$('featList');ul.innerHTML='';
+ for(let k=1;k<=5;k++){const li=document.createElement('li');li.innerHTML=t('f'+k);if(curve.feat===k)li.className='on';li.onclick=()=>setFeat(k);ul.appendChild(li);}
+}
+
+/* ================= TAB 3: REACTIONS ================= */
+const G3={l:70,r:500,tp:40,bt:470,amax:250,astep:50,bmax:9.5,small:true};
+function selectR(i){react.i=i;react.shown=0;renderReactUI();}
+function revealAll(){react.shown=99;renderReactUI();}
+function eqHTML(r){
+ const part=p=>(p.c>1?p.c+' ':'')+nucHTML(p.s==='n'?'n':p.s,p.Z,p.A);
+ return r.L.map(part).join(' + ')+' → '+r.R.map(part).join(' + ');
+}
+function stepLines(r){
+ const zh=lang==='zh',lines=[];
+ const eLine=p=>{if(p.s==='n')return null;const nm=nucHTML(p.s,p.Z,p.A);
+  if(p.E!==undefined)return `E<sub>b</sub>(${nm}) = ${f(p.E,p.E%1?(p.E<100?6:1):0)} MeV ${zh?'（已知）':'(given)'}`;
+  return `E<sub>b</sub>(${nm}) = ${f(p.b,p.b.toString().split('.')[1]?.length>3?6:2)} × ${p.A} = ${f(p.b*p.A,2)} MeV`;};
+ const ls=[...r.L,...r.R].filter(p=>p.s!=='n'&&!(p.E===0)).map(eLine);
+ const hasZero=[...r.L,...r.R].some(p=>p.E===0&&p.s!=='n');
+ lines.push((zh?'<b>① 各原子核的結合能</b><br>':'<b>① Binding energy of each nucleus</b><br>')+ls.join('<br>')+'<br><span style="color:#5b6475">'+t('nZero')+(hasZero?(zh?'；質子的結合能 = 0':'; a proton has zero binding energy'):'')+'</span>');
+ const term=p=>p.s==='n'||Etot(p)===0?null:(p.c>1?p.c+' × ':'')+f(Etot(p),2);
+ const bE=sumE(r.L),aE=sumE(r.R);
+ const tl=(L,v)=>{const ts=L.map(term).filter(Boolean);return (ts.length>1||/×/.test(ts[0]||'')?ts.join(' + ')+' = ':'')+f(v,2)+' MeV';};
+ lines.push((zh?'<b>② 總結合能</b><br>':'<b>② Total binding energy</b><br>')+`${zh?'反應前':'Before'} = ${tl(r.L,bE)}<br>${zh?'反應後':'After'} = ${tl(r.R,aE)}`);
+ const E=aE-bE;
+ lines.push((zh?'<b>③ 釋出的能量 = 結合能的增幅</b><br>':'<b>③ Energy released = increase in binding energy</b><br>')+`= ${f(aE,2)} − ${f(bE,2)} = <span class="ans">${f(E,2)} MeV</span> ${E>=100?`≈ ${f(E,0)} MeV`:''}`);
+ lines.push((zh?'<b>④ 以 J 為單位</b><br>':'<b>④ In joules</b><br>')+`= ${f(E,2)} × 10<sup>6</sup> × 1.60 × 10<sup>−19</sup> = <span class="ans">${sci(E*1e6*EV)} J</span>`);
+ const nA=sumA(r.L);
+ lines.push((zh?'<b>⑤ 延伸</b><br>':'<b>⑤ Going further</b><br>')+`${zh?'質量減少':'Mass decrease'} Δm = ${f(E,2)} ÷ 931 = <span class="ans">${f(E/931,4)} u</span><br>${zh?'每個核子釋出的能量':'Energy released per nucleon'} = ${f(E,2)} ÷ ${nA} = <span class="ans">${f(E/nA,2)} MeV</span>`);
+ return lines;
+}
+function renderReactUI(){
+ const box=$('rChips');box.innerHTML='';
+ RX.forEach((r,i)=>{const c=document.createElement('button');c.className='chip'+(i===react.i?' on':'');c.textContent=r.nm[lang];c.onclick=()=>selectR(i);box.appendChild(c);});
+ const r=RX[react.i];$('rEq').innerHTML=eqHTML(r);
+ const L=stepLines(r);
+ $('rWork').innerHTML=L.map((s,i)=>`<div class="ln${i<react.shown?'':' hide'}" style="margin-bottom:6px">${s}</div>`).join('')+(react.shown===0?`<span style="color:#5b6475">${lang==='zh'?'按「顯示下一步」逐步顯示計算。':'Press "Next step" to reveal the working one step at a time.'}</span>`:'');
+ $('stepBtn').disabled=react.shown>=L.length;
+ $('rSrc').innerHTML=r.src[lang];
+}
+function drawReact(){
+ const r=RX[react.i];
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ G3.amax=r.kind==='fusion'?20:250;G3.astep=r.kind==='fusion'?5:50;
+ const X=A=>G3.l+(G3.r-G3.l)*A/G3.amax,Y=b=>G3.bt-(G3.bt-G3.tp)*b/G3.bmax;
+ drawAxes(G3,false);
+ txt(t('axisX'),(G3.l+G3.r)/2,G3.bt+36,{s:14,b:1,a:'center'});
+ ctx.save();ctx.translate(G3.l-40,(G3.tp+G3.bt)/2);ctx.rotate(-Math.PI/2);txt('Eb/A / MeV',0,0,{s:14,b:1,a:'center'});ctx.restore();
+ curvePath(G3,2,'#c3c9d4');
+ const pts=(list,col)=>list.filter(p=>p.s!=='n'&&Etot(p)>0).map(p=>({p,x:X(p.A),y:Y(Etot(p)/p.A),col}));
+ const Lp=pts(r.L,'#1f5fbf'),Rp=pts(r.R,'#d23a2a');
+ // arrows
+ ctx.save();ctx.setLineDash([8,6]);ctx.lineDashOffset=-perfT*30;
+ for(const a of Lp)for(const b of Rp){ctx.strokeStyle='rgba(120,120,140,.7)';ctx.lineWidth=2;line([[a.x,a.y],[b.x,b.y]]);}
+ ctx.restore();
+ for(const a of Lp)for(const b of Rp){const k=.82;arrow(a.x+(b.x-a.x)*(k-.05),a.y+(b.y-a.y)*(k-.05),a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k,'#6b7385',2,10);}
+ for(const q of[...Lp,...Rp]){ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.x,q.y,8,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  const up=q.y>Y(5);nucCanvas(q.p.s,q.p.Z,q.p.A,q.x+(q.p.A<30?14:0),q.y+(q.p.A<30?0:(q.col==='#1f5fbf'?26:-26)),{s:16,c:q.col,a:q.p.A<30?'left':'center',bg:'rgba(255,255,255,.85)'});}
+ // legend
+ ctx.fillStyle='#1f5fbf';ctx.beginPath();ctx.arc(G3.l+20,G3.tp-18,7,0,7);ctx.fill();txt(t('reactants'),G3.l+32,G3.tp-18,{s:14,b:1});
+ ctx.fillStyle='#d23a2a';ctx.beginPath();ctx.arc(G3.l+120,G3.tp-18,7,0,7);ctx.fill();txt(t('products'),G3.l+132,G3.tp-18,{s:14,b:1});
+ txt(r.kind==='fission'?t('fission'):t('fusion'),G3.r,G3.tp-18,{s:18,b:1,a:'right',c:r.kind==='fission'?'#d9730d':'#2e9d57'});
+ // bars
+ const bE=sumE(r.L),aE=sumE(r.R),E=aE-bE;
+ const bx0=560,bw=80,gap=40,base=470,top=90,max=aE*1.08;const hY=v=>base-(base-top)*v/max;
+ txt(t('totEb'),bx0+bw+gap/2,40,{s:15,b:1,a:'center'});
+ ctx.strokeStyle='#3a3f4b';ctx.lineWidth=2;line([[bx0-20,base],[bx0+2*bw+gap+20,base]]);
+ const palL=['#1f5fbf','#5a8ad6','#9db8e8'],palR=['#d23a2a','#e9776a','#f3b0a7'];
+ const stack=(list,x,pal)=>{let y=base,k=0;for(const p of list){if(p.s==='n')continue;for(let c=0;c<p.c;c++){const v=Etot(p);if(v<=0)continue;const h=(base-top)*v/max;
+   ctx.fillStyle=pal[k%pal.length];ctx.fillRect(x,y-h,bw,h);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(x,y-h,bw,h);
+   if(h>34){nucCanvas(p.s,p.Z,p.A,x+bw/2,y-h/2-8,{s:15,c:'#fff'});txt(f(v,v<100?2:0),x+bw/2,y-h/2+14,{s:13,b:1,c:'#fff',a:'center'});}
+   y-=h;k++;}}return y;};
+ const yL=stack(r.L,bx0,palL),yR=stack(r.R,bx0+bw+gap,palR);
+ txt(t('before'),bx0+bw/2,base+18,{s:15,b:1,a:'center'});txt(t('after'),bx0+bw+gap+bw/2,base+18,{s:15,b:1,a:'center'});
+ txt(f(bE,bE<100?2:1),bx0+bw/2,yL-12,{s:14,b:1,a:'center',c:'#1f5fbf'});txt(f(aE,aE<100?2:1),bx0+bw+gap+bw/2,yR-12,{s:14,b:1,a:'center',c:'#d23a2a'});
+ // difference
+ ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#7d8799';ctx.lineWidth=1.5;line([[bx0,yL],[bx0+2*bw+gap+10,yL]]);ctx.restore();
+ const dx=bx0+2*bw+gap+16;ctx.fillStyle='rgba(255,193,26,.55)';ctx.fillRect(bx0+bw+gap,yR,bw,yL-yR);
+ ctx.strokeStyle='#b06d00';ctx.lineWidth=2.5;line([[dx,yL],[dx+8,yL],[dx+8,yR],[dx,yR]]);
+ txt(t('relE'),dx+14,(yL+yR)/2-11,{s:13,b:1,c:'#b06d00'});txt('= '+f(E,E<100?2:1)+' MeV',dx+14,(yL+yR)/2+10,{s:15,b:1,c:'#b06d00'});
+ txt(lang==='zh'?'每個核子：'+f(E/sumA(r.L),2)+' MeV':'Per nucleon: '+f(E/sumA(r.L),2)+' MeV',bx0+bw+gap/2,base+44,{s:15,b:1,a:'center',c:'#5b6475'});
+}
+
+/* ================= UI ================= */
+function setCaption(){
+ if(mode==='build')$('caption').innerHTML=t('capBuild');
+ else if(mode==='curve')$('caption').innerHTML=curve.feat?t('f'+curve.feat):t('capCurve');
+ else $('caption').innerHTML=t('capReact');
+}
+function setMode(m){
+ mode=m;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+ $('secBuild').classList.toggle('on',m==='build');$('secCurve').classList.toggle('on',m==='curve');$('secReact').classList.toggle('on',m==='react');
+ setCaption();resize();
+}
+function applyLang(){
+ document.documentElement.lang=lang==='zh'?'zh-Hant':'en';
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.innerHTML=t(el.dataset.i18n));
+ $('langBtn').textContent=lang==='zh'?'English':'中文';
+ renderBuildUI();renderCurveUI();renderReactUI();setCaption();
+ if($('modal').classList.contains('on'))renderQ();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('langBtn').onclick=()=>{lang=lang==='zh'?'en':'zh';applyLang();};
+$('combBtn').onclick=doCombine;$('sepBtn').onclick=doSeparate;
+$('workBtn').onclick=()=>{build.workOn=!build.workOn;renderBuildUI();};
+$('exBtn').onclick=presetEx1b;
+$('clrCmp').onclick=()=>{curve.A=curve.B=null;renderCurveUI();};
+$('regChk').onchange=e=>curve.reg=e.target.checked;
+$('stepBtn').onclick=()=>{react.shown++;renderReactUI();};
+$('allBtn').onclick=revealAll;$('hideBtn').onclick=()=>{react.shown=0;renderReactUI();};
+const toCanvas=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*W/r.width,(ev.clientY-r.top)*H/r.height];};
+cv.addEventListener('mousemove',ev=>{if(mode!=='curve')return;const[x,y]=toCanvas(ev);curve.hover=nearest(x,y);cv.style.cursor=curve.hover?'pointer':'default';});
+cv.addEventListener('mouseleave',()=>{curve.hover=null;});
+cv.addEventListener('click',ev=>{const[x,y]=toCanvas(ev);
+ if(mode==='curve'){const n=nearest(x,y);if(n){pickNuc(n);return;}
+  const badges=BADGES();
+  for(const[k,bx,by]of badges)if(Math.hypot(bx-x,by-y)<16){setFeat(k);return;}}
+ if(mode==='build'){build.p>=1?doSeparate():doCombine();}
+});
+document.addEventListener('keydown',e=>{
+ if($('modal').classList.contains('on'))return;
+ if(mode==='react'&&['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();react.shown++;renderReactUI();}
+ if(mode==='react'&&['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();react.shown=Math.max(0,react.shown-1);renderReactUI();}
+ if(mode==='build'&&[' ','ArrowRight','PageDown'].includes(e.key)){e.preventDefault();build.p>=1?doSeparate():doCombine();}
+});
+
+/* predict modal */
+let qi=0,qAns=null;
+function renderQ(){
+ const q=QS[qi];$('mCount').textContent=S.qOf[lang](qi+1,QS.length);$('mQ').innerHTML=q.q[lang];
+ const box=$('mOpts');box.innerHTML='';
+ q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o[lang];
+  if(qAns!==null){b.disabled=true;if(i===q.a)b.classList.add('right');else if(i===qAns)b.classList.add('wrong');}
+  b.onclick=()=>{qAns=i;renderQ();};box.appendChild(b);});
+ const fb=$('mFb');
+ if(qAns!==null){fb.classList.add('on');fb.innerHTML=(qAns===q.a?`<b class="ok">${t('ok')}</b> `:`<b class="no">${t('no')}</b> `)+q.e[lang];}else fb.classList.remove('on');
+ $('mTry').style.display=qAns!==null?'':'none';$('mNext').style.display=qi<QS.length-1?'':'none';
+}
+$('predBtn').onclick=()=>{qAns=null;$('modal').classList.add('on');renderQ();};
+$('mClose').onclick=()=>$('modal').classList.remove('on');
+$('mNext').onclick=()=>{qi++;qAns=null;renderQ();};
+$('mTry').onclick=()=>{const q=QS[qi];$('modal').classList.remove('on');q.go();qi=(qi+1)%QS.length;qAns=null;};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on');});
+
+/* loop */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;perfT+=dt;
+ if(mode==='build'){updateBuild(dt);drawBuild();}else if(mode==='curve')drawCurve();else drawReact();
+ requestAnimationFrame(frame);}
+makeNucleons();applyLang();resize();setMode('build');requestAnimationFrame(frame);
+</script>
+</body>
+</html>
