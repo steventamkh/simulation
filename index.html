@@ -20,6 +20,7 @@
   --t-wave:#0f7c8c; --t-wave-soft:#e1f4f6;
   --t-elec:#b7791f; --t-elec-soft:#fbf2df;
   --t-radio:#2f855a; --t-radio-soft:#e5f5ec;
+  --t-energy:#0e7490; --t-energy-soft:#e0f2f7;
   --font-ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-zh:"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;
   color-scheme:light;
@@ -33,6 +34,7 @@
   --t-wave:#4fd0de; --t-wave-soft:#14343a;
   --t-elec:#f0c060; --t-elec-soft:#3a2f17;
   --t-radio:#6bd69b; --t-radio-soft:#16352a;
+  --t-energy:#5fd3ec; --t-energy-soft:#123440;
   color-scheme:dark;
 }}
 *{box-sizing:border-box}
@@ -101,6 +103,7 @@ footer .inner{padding-block:18px;display:flex;flex-wrap:wrap;gap:6px 18px;justif
 [data-topic="wave"]{--tc:var(--t-wave);--tcs:var(--t-wave-soft)}
 [data-topic="elec"]{--tc:var(--t-elec);--tcs:var(--t-elec-soft)}
 [data-topic="radio"]{--tc:var(--t-radio);--tcs:var(--t-radio-soft)}
+[data-topic="energy"]{--tc:var(--t-energy);--tcs:var(--t-energy-soft)}
 
 @media (prefers-reduced-motion:no-preference){
   .rays .beam{stroke-dasharray:6 10;animation:flow 2.4s linear infinite}
@@ -159,12 +162,18 @@ footer .inner{padding-block:18px;display:flex;flex-wrap:wrap;gap:6px 18px;justif
 /* ============================================================
    SIMULATION LIST — add a new entry here for each new page.
    file   : the HTML file name in this repository
-   topic  : heat | force | wave | elec | radio  (HKDSE compulsory topics)
+   topic  : heat | force | wave | elec | radio  (HKDSE compulsory topics) | energy (elective)
    kind   : "Practice" or "Simulation" (shown as a small tag)
    added  : date added (YYYY-MM-DD); tiles show "New" for 21 days
    icon   : key of an icon in ICONS below
    ============================================================ */
 const SIMS = [
+  {
+    file: "solar-cell-lab.html",
+    title: "Solar Cell Lab", zh: "太陽能電池模擬",
+    desc: "See how a solar cell makes a direct current step by step, explore light intensity, angle and anti-reflection coating, then follow a rooftop PV system to the grid.",
+    topic: "energy", sub: "Solar cells", kind: "Simulation", added: "2026-12-09", icon: "solar"
+  },
   {
     file: "refraction-lab.html",
     title: "Refraction Lab", zh: "折射練習室",
@@ -202,7 +211,8 @@ const TOPICS = {
   force: {en:"Force and Motion",             zh:"力和運動"},
   wave:  {en:"Wave Motion",                  zh:"波動"},
   elec:  {en:"Electricity and Magnetism",    zh:"電和磁"},
-  radio: {en:"Radioactivity and Nuclear Energy", zh:"放射現象和核能"}
+  radio: {en:"Radioactivity and Nuclear Energy", zh:"放射現象和核能"},
+  energy:{en:"Energy and Use of Energy",     zh:"能源與能源消耗"}
 };
 
 /* Icons are drawn in a 56×56 box; "currentColor" takes the topic colour. */
@@ -241,6 +251,13 @@ const ICONS = {
     <line x1="28" y1="6" x2="28" y2="50" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3" opacity=".7"/>
     <polyline points="10,8 28,28 37,50" stroke="var(--ray)" stroke-width="2.2"/>
     <circle cx="28" cy="28" r="2" fill="var(--ray)"/></svg>`,
+  solar: `<svg viewBox="0 0 56 56" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--tc)">
+    <circle cx="12" cy="11" r="5" fill="var(--ray)" fill-opacity=".25" stroke="var(--ray)" stroke-width="1.8"/>
+    <path d="M19 16l6 7M14 20l4 8" stroke="var(--ray)" stroke-width="1.6" stroke-dasharray="2.5 2.5"/>
+    <rect x="8" y="28" width="34" height="9" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8"/>
+    <rect x="8" y="37" width="34" height="9" fill="var(--ray)" fill-opacity=".15" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M42 32h8v18H25v-4" stroke="currentColor" stroke-width="1.8"/>
+    <circle cx="50" cy="41" r="3.2" fill="var(--tcs)" stroke="currentColor" stroke-width="1.6"/></svg>`,
   generic: `<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--tc)">
     <path d="M22 8h12M24 8v14L12 44a4 4 0 0 0 3.5 6h25a4 4 0 0 0 3.5-6L32 22V8"/><path d="M17 36h22" opacity=".5"/></svg>`
 };

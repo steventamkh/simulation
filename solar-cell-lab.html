@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>太陽能電池模擬 Solar Cell Simulation</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--muted:#5b6475;--accent:#1f5fbf;--line:#d9dee8;--red:#d23a2a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:24px;margin:0}
+.sub{color:var(--muted);font-size:15px}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+.btn:hover{background:#f0f4fb}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:#174d9e}
+.tabs{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}
+.tab{padding:10px 18px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:#e6eaf2;font-size:17px}
+.tab.on{background:#fff;font-weight:600;color:var(--accent)}
+.wrap{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(330px,1fr);gap:16px;padding:0 20px 20px}
+.stage{background:#fff;border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:10px}
+#cv{width:100%;display:block;border-radius:8px}
+.caption{min-height:62px;margin-top:8px;padding:12px 14px;background:#f5f8fd;border-left:5px solid var(--accent);border-radius:6px;font-size:19px;line-height:1.55}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start}
+.panel h3{margin:0 0 10px;font-size:18px}
+.sec{display:none}.sec.on{display:block}
+.steplist{list-style:none;margin:0 0 12px;padding:0}
+.steplist li{padding:9px 12px;border-radius:8px;margin-bottom:4px;font-size:17px;cursor:pointer;border:1px solid transparent}
+.steplist li:hover{background:#f0f4fb}
+.steplist li.on{background:#e7effc;border-color:#b9cdf0;font-weight:600;color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl{margin-bottom:14px}
+.ctrl label.t{display:flex;justify-content:space-between;font-size:16px;margin-bottom:4px}
+.ctrl label.t b{color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:24px}
+.chk{display:flex;align-items:center;gap:8px;font-size:16px;margin:6px 0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:7px 6px;border:none;background:#fff;font-size:15px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--accent);color:#fff}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
+.meter{background:#f5f8fd;border-radius:8px;padding:8px 10px}
+.meter .k{font-size:13px;color:var(--muted)}
+.meter .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.meter.wide{grid-column:span 2}
+#gr{width:100%;display:block;border:1px solid var(--line);border-radius:8px}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+ul.pts{padding-left:20px;margin:6px 0;font-size:16px;line-height:1.6}
+#modal{position:fixed;inset:0;background:rgba(20,28,45,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+#modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.mcount{font-size:14px;color:var(--muted)}
+.mq{font-size:21px;font-weight:600;margin:8px 0 16px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:18px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:#2e9d57;background:#eaf7ef}
+.opt.wrong{border-color:var(--red);background:#fdecea}
+.fb{margin-top:14px;font-size:17px;line-height:1.55;display:none}
+.fb.on{display:block}
+.fb b.ok{color:#2e9d57}.fb b.no{color:var(--red)}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+@media(max-width:960px){.wrap{grid-template-columns:1fr}.stage{border-radius:0 12px 12px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title"></h1>
+    <div class="sub" data-i18n="sub"></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="langBtn"></button>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-mode="step" data-i18n="tabStep"></button>
+  <button class="tab" data-mode="free" data-i18n="tabFree"></button>
+  <button class="tab" data-mode="pv" data-i18n="tabPV"></button>
+</div>
+
+<div class="wrap">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="caption" id="caption"></div>
+  </div>
+
+  <aside class="panel">
+    <!-- STEP MODE -->
+    <section class="sec on" id="secStep">
+      <h3 data-i18n="stepsHead"></h3>
+      <ul class="steplist" id="stepList"></ul>
+      <div class="row">
+        <button class="btn" id="prevBtn" data-i18n="prev"></button>
+        <button class="btn" id="replayBtn" data-i18n="replay"></button>
+        <button class="btn primary" id="nextBtn" data-i18n="next"></button>
+      </div>
+      <p class="hint" style="margin-top:10px" data-i18n="keyHint"></p>
+    </section>
+
+    <!-- FREE MODE -->
+    <section class="sec" id="secFree">
+      <div class="ctrl">
+        <label class="t"><span data-i18n="intensity"></span><b id="iVal"></b></label>
+        <input type="range" id="iSl" min="0" max="100" step="1" value="80">
+      </div>
+      <div class="ctrl">
+        <label class="t"><span data-i18n="angle"></span><b id="aVal"></b></label>
+        <input type="range" id="aSl" min="0" max="75" step="1" value="0">
+      </div>
+      <div class="ctrl">
+        <label class="t"><span data-i18n="switch"></span></label>
+        <div class="seg" id="swSeg">
+          <button data-v="1" data-i18n="closed"></button>
+          <button data-v="0" data-i18n="open"></button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <label class="t"><span data-i18n="arrows"></span></label>
+        <div class="seg" id="arrSeg">
+          <button data-v="e" data-i18n="arrE"></button>
+          <button data-v="i" data-i18n="arrI"></button>
+          <button data-v="n" data-i18n="arrN"></button>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="efChk" checked><span data-i18n="efield"></span></label>
+      <label class="chk"><input type="checkbox" id="coatChk" checked><span data-i18n="coat"></span></label>
+      <label class="chk"><input type="checkbox" id="dustChk"><span data-i18n="dust"></span></label>
+      <div class="row" style="margin:10px 0 4px">
+        <button class="btn" id="pauseBtn"></button>
+        <button class="btn" id="resetBtn" data-i18n="reset"></button>
+        <button class="btn primary" id="predBtn" data-i18n="predict"></button>
+      </div>
+      <hr>
+      <h3 data-i18n="meters"></h3>
+      <div class="meters">
+        <div class="meter"><div class="k" data-i18n="mV"></div><div class="v" id="mV"></div></div>
+        <div class="meter"><div class="k" data-i18n="mI"></div><div class="v" id="mI"></div></div>
+        <div class="meter"><div class="k" data-i18n="mPin"></div><div class="v" id="mPin"></div></div>
+        <div class="meter"><div class="k" data-i18n="mPout"></div><div class="v" id="mPout"></div></div>
+        <div class="meter wide"><div class="k" data-i18n="mEff"></div><div class="v" id="mEff"></div></div>
+      </div>
+      <h3 data-i18n="graphHead"></h3>
+      <p class="hint" data-i18n="graphHint"></p>
+      <canvas id="gr"></canvas>
+      <div class="row" style="margin-top:6px"><button class="btn" id="clrBtn" data-i18n="clear"></button></div>
+      <div class="note" data-i18n="note"></div>
+    </section>
+
+    <!-- PV MODE -->
+    <section class="sec" id="secPV">
+      <div class="ctrl">
+        <label class="t"><span data-i18n="pvHour"></span><b id="hVal"></b></label>
+        <input type="range" id="hSl" min="6" max="18" step="0.1" value="12">
+      </div>
+      <div class="row" style="margin-bottom:12px"><button class="btn primary" id="dayBtn"></button></div>
+      <div class="meters">
+        <div class="meter wide"><div class="k" data-i18n="pvOut"></div><div class="v" id="pvOut"></div></div>
+      </div>
+      <h3 data-i18n="pvHead"></h3>
+      <ul class="pts" data-i18n-html="pvPts"></ul>
+    </section>
+  </aside>
+</div>
+
+<div id="modal">
+  <div class="mbox">
+    <div class="mcount" id="mCount"></div>
+    <div class="mq" id="mQ"></div>
+    <div class="opts" id="mOpts"></div>
+    <div class="fb" id="mFb"></div>
+    <div class="mbtns">
+      <button class="btn" id="mClose" data-i18n="close"></button>
+      <button class="btn" id="mTry" data-i18n="tryIt"></button>
+      <button class="btn primary" id="mNext" data-i18n="nextQ"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= TEXT ================= */
+const S={
+ title:{zh:'太陽能電池模擬',en:'Solar Cell Simulation'},
+ sub:{zh:'光伏效應 · 能源與能源消耗 4.1',en:'Photovoltaic effect · Energy and Use of Energy 4.1'},
+ tabStep:{zh:'① 逐步講解',en:'① Step by step'},
+ tabFree:{zh:'② 自由探究',en:'② Explore'},
+ tabPV:{zh:'③ 天台光電系統',en:'③ Rooftop PV system'},
+ stepsHead:{zh:'運作原理',en:'How it works'},
+ prev:{zh:'◀ 上一步',en:'◀ Back'},next:{zh:'下一步 ▶',en:'Next ▶'},replay:{zh:'↻ 重播',en:'↻ Replay'},
+ keyHint:{zh:'提示：可用鍵盤 ← → 或簡報遙控器轉換步驟。',en:'Tip: use ← → keys or a presentation clicker to change steps.'},
+ s0s:{zh:'結構與電場',en:'Structure & electric field'},
+ s1s:{zh:'① 產生自由電子和空穴',en:'① Free electron and hole created'},
+ s2s:{zh:'② 自由電子移往 n 側',en:'② Electron moves to the n side'},
+ s3s:{zh:'③ 空穴移往 p 側',en:'③ Hole moves to the p side'},
+ s4s:{zh:'④ 電子經負荷移到 p 側',en:'④ Electron flows through the load'},
+ s5s:{zh:'⑤ 直流電的方向',en:'⑤ Direction of the d.c.'},
+ s0:{zh:'太陽能電池由一層 <b>n 型半導體</b>與一層 <b>p 型半導體</b>黏合而成。在 pn 接面有一個<b>由 n 側指向 p 側</b>的電場（紫色箭咀）。',
+     en:'A solar cell is an <b>n-type</b> layer joined to a <b>p-type</b> layer. At the pn junction there is an electric field pointing <b>from the n side to the p side</b> (purple arrows).'},
+ s1:{zh:'① 在 pn 接面，原子中的電子吸收陽光後變成<b>自由電子</b>，留下<b>空穴</b>。',
+     en:'① At the pn junction, an electron in an atom absorbs sunlight and becomes a <b>free electron</b>, leaving behind a <b>hole</b>.'},
+ s2:{zh:'② 自由電子沿着<b>與電場相反</b>的方向移往 n 側，進而移向太陽能電池的頂部。',
+     en:'② The free electron moves <b>opposite to the electric field</b> to the n side, then towards the top of the cell.'},
+ s3:{zh:'③ 空穴沿着<b>電場的方向</b>移往 p 側，進而移向太陽能電池的底部。',
+     en:'③ The hole moves <b>along the electric field</b> to the p side, then towards the bottom of the cell.'},
+ s4:{zh:'④ 電池與負荷相接時，自由電子由 <b>n 側經負荷移到 p 側</b>，與 p 側的空穴重新結合。',
+     en:'④ When a load is connected, the free electron travels from the <b>n side through the load to the p side</b>, where it recombines with a hole.'},
+ s5:{zh:'⑤ 結果<b>直流電由 p 側經負荷流到 n 側</b>（電流方向與電子流動方向相反）。太陽能電池的頂部是負極，底部是正極。',
+     en:'⑤ So a <b>direct current flows from the p side through the load to the n side</b> (opposite to the electron flow). The top of the cell is the negative terminal; the bottom is the positive terminal.'},
+ intensity:{zh:'光強度',en:'Light intensity'},
+ angle:{zh:'陽光與法線的夾角 θ',en:'Angle θ between sunlight and normal'},
+ switch:{zh:'開關',en:'Switch'},closed:{zh:'閉合',en:'Closed'},open:{zh:'斷開',en:'Open'},
+ arrows:{zh:'電路中的箭咀',en:'Arrows in circuit'},
+ arrE:{zh:'電子流動',en:'Electron flow'},arrI:{zh:'電流方向',en:'Current'},arrN:{zh:'不顯示',en:'None'},
+ efield:{zh:'顯示 pn 接面的電場',en:'Show electric field at the junction'},
+ coat:{zh:'防反光膜',en:'Anti-reflection coating'},
+ dust:{zh:'電池板表面有灰塵',en:'Dust on the surface'},
+ pause:{zh:'❚❚ 暫停',en:'❚❚ Pause'},resume:{zh:'▶ 繼續',en:'▶ Resume'},reset:{zh:'↺ 重設',en:'↺ Reset'},
+ predict:{zh:'？先預測',en:'? Predict first'},
+ meters:{zh:'讀數',en:'Readings'},
+ mV:{zh:'輸出電壓',en:'Output voltage'},mI:{zh:'電流',en:'Current'},
+ mPin:{zh:'接收的太陽輻射功率',en:'Solar power received'},mPout:{zh:'輸出電功率',en:'Electrical power output'},
+ mEff:{zh:'效率 = 輸出電功率 ÷ 接收的太陽輻射功率',en:'Efficiency = power output ÷ solar power received'},
+ graphHead:{zh:'電流和電壓 vs 光強度',en:'Current and voltage vs intensity'},
+ graphHint:{zh:'拖動「光強度」滑桿，線圖會記錄每個光強度下的讀數。',en:'Drag the intensity slider; the graph records the readings at each intensity.'},
+ clear:{zh:'清除線圖',en:'Clear graph'},
+ note:{zh:'註：本模擬採用課本（DSE）的簡化模型：輸出電壓取決於 pn 接面的材料，不受光強度影響。實際的太陽能電池，電壓會隨光強度輕微上升。設電池面積 = 0.01 m²，光強度 100% = 1000 W m⁻²。',
+       en:'Note: this follows the textbook (DSE) model — the output voltage depends on the pn-junction material and not on light intensity. In a real cell the voltage rises slightly with intensity. Cell area = 0.01 m²; 100% intensity = 1000 W m⁻².'},
+ freeCap:{zh:'自由探究：改變右面的設定，觀察自由電子、空穴和讀數的變化。',en:'Explore: change the settings on the right and watch the electrons, holes and readings.'},
+ pvHour:{zh:'時間',en:'Time of day'},
+ play:{zh:'▶ 播放一天',en:'▶ Play a day'},stop:{zh:'❚❚ 停止',en:'❚❚ Stop'},
+ pvOut:{zh:'光電系統輸出功率（裝機容量 10 kW）',en:'PV system output (10 kW capacity)'},
+ pvHead:{zh:'重點',en:'Key points'},
+ pvPts:{zh:'<li>太陽能電池板產生<b>直流電</b>。</li><li><b>反相器</b>把直流電轉換為<b>交流電</b>，以便接入電網。</li><li>電錶記錄售予電力公司的電能（上網電價）。</li><li>太陽能電池只在日間發電，輸出功率受天氣影響。</li><li>電池板表面的灰塵或污垢會減少發電量，須定期清潔。</li>',
+        en:'<li>Solar panels produce <b>direct current (d.c.)</b>.</li><li>The <b>inverter</b> converts d.c. to <b>alternating current (a.c.)</b> so it can be fed into the grid.</li><li>The meter records the energy sold to the power company (feed-in tariff).</li><li>Solar cells generate electricity only in the daytime; output depends on the weather.</li><li>Dust or dirt on the panels reduces output, so they must be cleaned regularly.</li>'},
+ pvCap:{zh:'天台光電系統：太陽能電池板 → 反相器（直流電 → 交流電）→ 電錶 → 電網。拖動「時間」看看一天之中的變化。',
+        en:'Rooftop PV system: solar panels → inverter (d.c. → a.c.) → meter → grid. Drag the time slider to see how output changes during the day.'},
+ close:{zh:'關閉',en:'Close'},tryIt:{zh:'在模擬中試試',en:'Try it in the simulation'},nextQ:{zh:'下一題 ▶',en:'Next ▶'},
+ ok:{zh:'答對了！',en:'Correct!'},no:{zh:'再想想。',en:'Not quite.'},
+ qOf:{zh:(a,b)=>`預測 第 ${a} / ${b} 題`,en:(a,b)=>`Predict · Question ${a} of ${b}`},
+ // canvas labels
+ nType:{zh:'n 型半導體',en:'n-type semiconductor'},pType:{zh:'p 型半導體',en:'p-type semiconductor'},
+ junction:{zh:'pn 接面',en:'pn junction'},efL:{zh:'電場',en:'E-field'},
+ load:{zh:'負荷',en:'Load'},sun:{zh:'陽光',en:'Sunlight'},coatL:{zh:'防反光膜',en:'AR coating'},
+ normal:{zh:'法線',en:'normal'},
+ lgE:{zh:'自由電子',en:'Free electron'},lgH:{zh:'空穴',en:'Hole'},lgP:{zh:'陽光',en:'Light'},
+ buildE:{zh:'自由電子在 n 側積聚',en:'Electrons build up on n side'},
+ buildH:{zh:'空穴在 p 側積聚',en:'Holes build up on p side'},
+ emf:{zh:'⇒ 兩端出現電動勢，但沒有電流',en:'⇒ e.m.f. across terminals, but no current'},
+ eFlow:{zh:'電子流動',en:'electron flow'},cur:{zh:'電流 I',en:'current I'},
+ panel:{zh:'太陽能電池板',en:'Solar panels'},inverter:{zh:'反相器',en:'Inverter'},meterL:{zh:'電錶',en:'Meter'},grid:{zh:'電網',en:'Grid'},
+ dc:{zh:'直流電（電流 – 時間）',en:'d.c. (current – time)'},ac:{zh:'交流電（電流 – 時間）',en:'a.c. (current – time)'},
+ night:{zh:'沒有陽光，不能發電',en:'No sunlight – no output'}
+};
+let lang='zh';
+const t=k=>S[k]?S[k][lang]:k;
+
+/* ================= PREDICT QUESTIONS ================= */
+const QS=[
+ {q:{zh:'如果光強度增加至原來的兩倍，太陽能電池的輸出電壓會怎樣？',en:'If the light intensity is doubled, what happens to the output voltage of the solar cell?'},
+  o:[{zh:'增大',en:'It increases'},{zh:'不變',en:'It stays the same'},{zh:'減小',en:'It decreases'}],a:1,
+  e:{zh:'輸出電壓取決於 pn 接面的材料，不受光強度影響，所以保持不變。',en:'The output voltage depends on the material of the pn junction, not on the light intensity, so it stays the same.'},
+  h:{zh:'把光強度由 50% 拖到 100%，留意伏特計讀數和線圖中的紅點。',en:'Drag the intensity from 50% to 100% and watch the voltmeter and the red dots on the graph.'},
+  set(){st.I=.5;st.closed=true;st.th=0;clearGraph();}},
+ {q:{zh:'如果光強度增加至原來的兩倍，電路中的電流會怎樣？',en:'If the light intensity is doubled, what happens to the current?'},
+  o:[{zh:'增大至約兩倍',en:'It roughly doubles'},{zh:'不變',en:'It stays the same'},{zh:'減半',en:'It halves'}],a:0,
+  e:{zh:'光強度增加，pn 接面產生更多電子–空穴對，有較多自由電子移動，所以電流增大（與光強度成正比）。',en:'Brighter light creates more electron–hole pairs at the junction, so more free electrons move and the current increases (in proportion to the intensity).'},
+  h:{zh:'把光強度由 50% 拖到 100%，留意安培計讀數和線圖中的藍點。',en:'Drag the intensity from 50% to 100% and watch the ammeter and the blue dots on the graph.'},
+  set(){st.I=.5;st.closed=true;st.th=0;clearGraph();}},
+ {q:{zh:'斷開開關後，伏特計（接在電池兩端）的讀數是多少？',en:'After the switch is opened, what does the voltmeter across the cell read?'},
+  o:[{zh:'零',en:'Zero'},{zh:'不是零',en:'Not zero'}],a:1,
+  e:{zh:'即使沒有電流，自由電子仍在 n 側積聚，空穴在 p 側積聚，所以兩端有電動勢，伏特計有讀數；但電流為零。',en:'Even with no current, electrons build up on the n side and holes on the p side, so there is an e.m.f. across the terminals. The voltmeter has a reading, but the current is zero.'},
+  h:{zh:'開關已斷開。留意電子和空穴怎樣積聚，再把開關閉合。',en:'The switch is now open. Watch the electrons and holes build up, then close the switch.'},
+  set(){st.I=.8;st.closed=false;}},
+ {q:{zh:'在外電路中，自由電子怎樣流動？',en:'In the external circuit, which way do the free electrons flow?'},
+  o:[{zh:'由 n 側經負荷移到 p 側',en:'From the n side, through the load, to the p side'},{zh:'由 p 側經負荷移到 n 側',en:'From the p side, through the load, to the n side'}],a:0,
+  e:{zh:'自由電子從 n 側（負極）離開，經負荷回到 p 側（正極），與空穴重新結合。電流方向剛好相反：由 p 側經負荷流到 n 側。',en:'Electrons leave the n side (− terminal) and return to the p side (+ terminal), where they recombine with holes. The conventional current is the opposite: p side → load → n side.'},
+  h:{zh:'用「電路中的箭咀」比較「電子流動」和「電流方向」。',en:'Use "Arrows in circuit" to compare electron flow and current.'},
+  set(){st.closed=true;st.arr='e';if(st.I<.3)st.I=.8;}},
+ {q:{zh:'如果陽光與電池板法線的夾角 θ 增大，電池板的效率會怎樣？',en:'If the angle θ between the sunlight and the normal of the panel increases, what happens to the efficiency?'},
+  o:[{zh:'增大',en:'It increases'},{zh:'不變',en:'It stays the same'},{zh:'減小',en:'It decreases'}],a:1,
+  e:{zh:'電池板接收的太陽輻射功率減小（× cos θ），輸出電功率按同一比例減小，所以效率（輸出 ÷ 接收）不變。太陽能電池效率低，並不是因為陽光不垂直。',en:'The solar power received falls (× cos θ) and the electrical output falls in the same proportion, so the efficiency (output ÷ received) does not change. The low efficiency of a solar cell is not because the light is not perpendicular.'},
+  h:{zh:'拖動 θ 滑桿，比較「輸出電功率」和「效率」的讀數。',en:'Drag the θ slider and compare the power output with the efficiency.'},
+  set(){st.th=0;st.closed=true;st.coat=true;st.dust=false;if(st.I<.3)st.I=.8;}},
+ {q:{zh:'如果除去電池表面的防反光膜，效率會怎樣？',en:'If the anti-reflection coating is removed, what happens to the efficiency?'},
+  o:[{zh:'增大',en:'It increases'},{zh:'不變',en:'It stays the same'},{zh:'減小',en:'It decreases'}],a:2,
+  e:{zh:'沒有防反光膜，較多陽光在表面被反射，較少光被吸收來產生電子–空穴對，所以效率下降。',en:'Without the coating, more sunlight is reflected from the surface, so less light is absorbed to make electron–hole pairs. The efficiency drops.'},
+  h:{zh:'取消勾選「防反光膜」，留意被反射的光和效率讀數。',en:'Untick "Anti-reflection coating" and watch the reflected light and the efficiency.'},
+  set(){st.coat=true;st.dust=false;st.closed=true;if(st.I<.3)st.I=.8;}},
+ {q:{zh:'判斷：「當太陽能電池輸出功率時，電流只在 pn 接面流動。」',en:'True or false: "When a solar cell delivers power, current flows only across the pn junction."'},
+  o:[{zh:'正確',en:'True'},{zh:'錯誤',en:'False'}],a:1,
+  e:{zh:'錯誤。電流流經整個閉合電路，包括兩層半導體、導線和負荷。（DSE 2016 卷二 Q3.4）',en:'False. Current flows round the whole closed circuit — through both semiconductor layers, the wires and the load. (DSE 2016 Paper 2 Q3.4)'},
+  h:{zh:'選擇「電流方向」箭咀，留意電流流經整個電路。',en:'Choose the "Current" arrows and see the current flow round the whole circuit.'},
+  set(){st.closed=true;st.arr='i';if(st.I<.3)st.I=.8;}}
+];
+
+/* ================= GEOMETRY ================= */
+const W=900,H=560;
+const X0=180,X1=620,SURF=194,JT=288,JB=322,PB=430,TX=670,WT=130,RX=820,WB=500,BY=315,SW1=700,SW2=748,AMX=760,VX=110,VY=315,CX=400;
+const EY=SURF-7, PY=PB+6;
+const CIRC=[[TX,EY],[TX,WT],[RX,WT],[RX,WB],[TX,WB],[TX,PY]];
+const CIRC_R=CIRC.slice().reverse();
+const A_CELL=0.01,K=0.358,IMAX=3.4,RATE=5,PH_V=320,N_SI=3.5,CAP=24;
+
+/* ================= STATE ================= */
+let mode='step';
+const st={I:.8,th:0,closed:true,ef:true,arr:'e',coat:true,dust:false,paused:false,hour:12,play:false};
+let sIdx=0,sT=0;
+let F;
+function resetFree(){F={ph:[],el:[],ho:[],fx:[],acc:0,phase:0};}
+resetFree();
+const DUST=[];for(let i=0;i<26;i++)DUST.push([X0+10+Math.random()*(X1-X0-20),SURF-7-Math.random()*5,1.5+Math.random()*2.5]);
+let graph={};
+
+/* ================= HELPERS ================= */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const gr=document.getElementById('gr'),gx=gr.getContext('2d');
+const GW=330,GH=200;
+function resize(){
+ const dpr=window.devicePixelRatio||1;
+ const w=cv.clientWidth; cv.style.height=(w*H/W)+'px';
+ cv.width=Math.round(w*dpr); cv.height=Math.round(w*H/W*dpr);
+ ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+ const gw=gr.clientWidth||GW; gr.style.height=(gw*GH/GW)+'px';
+ gr.width=Math.round(gw*dpr); gr.height=Math.round(gw*GH/GW*dpr);
+ gx.setTransform(gr.width/GW,0,0,gr.height/GH,0,0);
+ drawGraph();
+}
+window.addEventListener('resize',resize);
+const FONT='"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif';
+function txt(c,s,x,y,o={}){c.font=(o.b?'600 ':'')+(o.s||16)+'px '+FONT;c.fillStyle=o.c||'#1d2433';c.textAlign=o.a||'left';c.textBaseline=o.bl||'middle';c.fillText(s,x,y);}
+function line(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
+function polyLen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
+function polyAt(p,s){for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=d){const f=d?s/d:0;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];}s-=d;}return p[p.length-1].slice();}
+function ease(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;}
+function arrow(x1,y1,x2,y2,col,w=2.5,hs=8){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-Math.cos(a)*hs*.8,y2-Math.sin(a)*hs*.8);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-hs*Math.cos(a-.45),y2-hs*Math.sin(a-.45));ctx.lineTo(x2-hs*Math.cos(a+.45),y2-hs*Math.sin(a+.45));ctx.closePath();ctx.fill();}
+function moveP(p,dt){let step=p.v*dt;while(step>0&&p.wp.length){const[tx,ty]=p.wp[0];const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d<=step){p.x=tx;p.y=ty;step-=d;p.wp.shift();}else{p.x+=dx/d*step;p.y+=dy/d*step;step=0;}}return p.wp.length===0;}
+
+/* ================= DRAW: COMMON ================= */
+function drawBackground(){
+ const g=ctx.createLinearGradient(0,0,0,SURF);g.addColorStop(0,'#d6e8ff');g.addColorStop(1,'#f2f7ff');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,SURF);
+ ctx.fillStyle='#fbfcfe';ctx.fillRect(0,SURF,W,H-SURF);
+}
+function sunPos(th){const r=th*Math.PI/180;return[CX-165*Math.sin(r),SURF-165*Math.cos(r)];}
+function drawSun(th){
+ const[sx,sy]=sunPos(th);
+ const g=ctx.createRadialGradient(sx,sy,4,sx,sy,48);g.addColorStop(0,'rgba(255,210,60,.9)');g.addColorStop(1,'rgba(255,210,60,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(sx,sy,48,0,7);ctx.fill();
+ ctx.fillStyle='#ffc21a';ctx.beginPath();ctx.arc(sx,sy,20,0,7);ctx.fill();
+ ctx.strokeStyle='#f0a500';ctx.lineWidth=2.5;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(sx+Math.cos(a)*25,sy+Math.sin(a)*25);ctx.lineTo(sx+Math.cos(a)*33,sy+Math.sin(a)*33);ctx.stroke();}
+ txt(ctx,t('sun'),sx+40,sy,{s:15,c:'#9a6a00',b:1});
+}
+function drawAngle(th){
+ if(th<1)return;
+ const r=th*Math.PI/180,[sx,sy]=sunPos(th);
+ ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle='#7d8799';ctx.lineWidth=1.5;line([[CX,SURF],[CX,SURF-120]]);ctx.restore();
+ ctx.strokeStyle='rgba(240,165,0,.7)';ctx.lineWidth=2;line([[sx,sy],[CX,SURF]]);
+ ctx.strokeStyle='#d23a2a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,SURF,44,-Math.PI/2-r,-Math.PI/2);ctx.stroke();
+ const am=-Math.PI/2-r/2;txt(ctx,'θ',CX+Math.cos(am)*58,SURF+Math.sin(am)*58,{s:18,b:1,c:'#d23a2a',a:'center'});
+ txt(ctx,t('normal'),CX+6,SURF-112,{s:13,c:'#5b6475'});
+}
+function drawCell(o){
+ // layers
+ ctx.fillStyle='#cfe2ff';ctx.fillRect(X0,SURF,X1-X0,JT-SURF);
+ ctx.fillStyle='#ece6fb';ctx.fillRect(X0,JT,X1-X0,JB-JT);
+ ctx.fillStyle='#ffdcd6';ctx.fillRect(X0,JB,X1-X0,PB-JB);
+ ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#8f86b8';ctx.lineWidth=1.2;line([[X0,JT],[X1,JT]]);line([[X0,JB],[X1,JB]]);ctx.restore();
+ ctx.strokeStyle='#6b7385';ctx.lineWidth=1.5;ctx.strokeRect(X0,SURF,X1-X0,PB-SURF);
+ txt(ctx,t('nType'),X0+12,SURF+52,{s:17,b:1,c:'#1f4f9a'});
+ txt(ctx,t('pType'),X0+12,PB-60,{s:17,b:1,c:'#a23526'});
+ txt(ctx,t('junction'),X1-10,(JT+JB)/2,{s:15,b:1,c:'#5a4a9a',a:'right'});
+ if(o.ef){
+  const pulse=o.efPulse?0.55+0.45*Math.sin(perfT*5):1;
+  ctx.globalAlpha=pulse;
+  for(let x=X0+130;x<=X1-110;x+=64){if(Math.abs(x-CX)<35)continue;arrow(x,JT+3,x,JB-3,'#7b3fc4',2.5,8);}
+  txt(ctx,t('efL')+' (n → p)',X0+14,(JT+JB)/2,{s:14,b:1,c:'#7b3fc4'});
+  ctx.globalAlpha=1;
+ }
+ // coating
+ if(o.coat){ctx.fillStyle='#24306b';ctx.fillRect(X0,SURF-4,X1-X0,4);txt(ctx,t('coatL'),X0+4,SURF-22,{s:13,b:1,c:'#24306b'});}
+ // top electrode: fingers + line to tab
+ ctx.fillStyle='#8a93a3';
+ for(let x=X0+18;x<X1;x+=56)ctx.fillRect(x-3,SURF-10,6,10);
+ ctx.fillRect(X0,EY-2,TX-X0,4);
+ // bottom plate
+ ctx.fillStyle='#9aa2b1';ctx.fillRect(X0,PB,TX-X0,12);
+ // dust
+ if(o.dust){ctx.fillStyle='#8a6a3a';for(const d of DUST){ctx.beginPath();ctx.arc(d[0],d[1],d[2],0,7);ctx.fill();}}
+ // terminals
+ termSign(TX+20,SURF+16,'−','#1f4fbf');termSign(TX+20,PB-14,'+','#d23a2a');
+}
+function termSign(x,y,s,c){ctx.fillStyle='#fff';ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();ctx.stroke();txt(ctx,s,x,y+1,{s:20,b:1,c:c,a:'center'});}
+function drawCircuit(o){
+ ctx.strokeStyle='#3a3f4b';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
+ line([[TX,EY],[TX,WT],[SW1,WT]]);
+ line([[SW2,WT],[RX,WT],[RX,BY-24]]);
+ line([[RX,BY+24],[RX,WB],[AMX+17,WB]]);
+ line([[AMX-17,WB],[TX,WB],[TX,PY]]);
+ ctx.lineWidth=2.5;ctx.strokeStyle='#5d6372';
+ line([[X0,EY],[VX,EY],[VX,VY-22]]);line([[VX,VY+22],[VX,PY],[X0,PY]]);
+ // switch
+ ctx.strokeStyle='#3a3f4b';ctx.lineWidth=3.5;
+ if(o.closed)line([[SW1,WT],[SW2,WT]]);else line([[SW1,WT],[SW2-8,WT-34]]);
+ for(const x of[SW1,SW2]){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,WT,4.5,0,7);ctx.fill();ctx.lineWidth=2;ctx.stroke();}
+ txt(ctx,t('switch'),(SW1+SW2)/2,WT-44,{s:14,c:'#5b6475',a:'center'});
+ // bulb
+ const b=Math.max(0,Math.min(1,o.bulb||0));
+ if(b>0.01){const g=ctx.createRadialGradient(RX,BY,4,RX,BY,70);g.addColorStop(0,`rgba(255,215,60,${0.85*b})`);g.addColorStop(1,'rgba(255,215,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(RX,BY,70,0,7);ctx.fill();}
+ ctx.fillStyle=b>0.01?`rgb(255,${250-30*b},${220-150*b})`:'#f7f7f2';ctx.strokeStyle='#3a3f4b';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(RX,BY,24,0,7);ctx.fill();ctx.stroke();
+ ctx.strokeStyle=b>0.01?'#d98200':'#6b7385';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(RX,BY-24);ctx.lineTo(RX,BY-10);for(let i=0;i<5;i++)ctx.lineTo(RX+(i%2?-8:8),BY-6+i*4);ctx.lineTo(RX,BY+12);ctx.lineTo(RX,BY+24);ctx.stroke();
+ txt(ctx,t('load'),RX+34,BY,{s:16,b:1});
+ // ammeter
+ meterIcon(AMX,WB,'A');
+ meterIcon(VX,VY,'V');
+ if(o.read){
+  readBox(AMX,WB+33,o.read.I.toFixed(2)+' A');
+  readBox(VX,VY+50,o.read.V.toFixed(2)+' V');
+ }
+}
+function meterIcon(x,y,s){ctx.fillStyle='#fff';ctx.strokeStyle='#3a3f4b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,s==='V'?22:17,0,7);ctx.fill();ctx.stroke();txt(ctx,s,x,y+1,{s:18,b:1,a:'center'});}
+function readBox(x,y,s){ctx.font='700 17px '+FONT;const w=ctx.measureText(s).width+16;ctx.fillStyle='#1d2433';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-14,w,28,6):ctx.rect(x-w/2,y-14,w,28);ctx.fill();txt(ctx,s,x,y+1,{s:17,b:1,c:'#7CFFB0',a:'center'});}
+function drawE(x,y,a=1){ctx.globalAlpha=a;ctx.fillStyle='#1f4fbf';ctx.beginPath();ctx.arc(x,y,7.5,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;line([[x-3.5,y],[x+3.5,y]]);ctx.globalAlpha=1;}
+function drawH(x,y,a=1){ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.strokeStyle='#d23a2a';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(x,y,7.5,0,7);ctx.fill();ctx.stroke();line([[x-3.5,y],[x+3.5,y]]);line([[x,y-3.5],[x,y+3.5]]);ctx.globalAlpha=1;}
+function drawPhoton(x,y,dx,dy,a=1){
+ ctx.globalAlpha=a;ctx.strokeStyle='#f0a000';ctx.lineWidth=2.5;ctx.beginPath();
+ const px=-dy,py=dx;
+ for(let i=0;i<=20;i++){const s=-i*1.3,w=Math.sin(i*.9)*4;const X=x+dx*s+px*w,Y=y+dy*s+py*w;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+ ctx.stroke();ctx.fillStyle='#ffb300';ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();ctx.globalAlpha=1;
+}
+function drawFlash(f){const p=f.t/0.5;if(p>=1)return;ctx.strokeStyle=f.c;ctx.globalAlpha=1-p;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,4+p*20,0,7);ctx.stroke();ctx.globalAlpha=1;}
+function flowArrows(path,phase,col,spacing=44){
+ const L=polyLen(path);ctx.fillStyle=col;
+ for(let s=((phase%spacing)+spacing)%spacing;s<L;s+=spacing){
+  const[x,y]=polyAt(path,s),[x2,y2]=polyAt(path,Math.min(L,s+1));const a=Math.atan2(y2-y,x2-x);
+  if(Math.hypot(x-RX,y-BY)<30||Math.hypot(x-AMX,y-WB)<22)continue;
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,-7);ctx.lineTo(-6,7);ctx.closePath();ctx.fill();ctx.restore();
+ }
+}
+function drawLegend(){
+ const y=H-20;let x=X0;
+ drawE(x,y);txt(ctx,t('lgE'),x+14,y,{s:14});x+=ctx.measureText(t('lgE')).width+44;
+ drawH(x,y);txt(ctx,t('lgH'),x+14,y,{s:14});x+=ctx.measureText(t('lgH')).width+44;
+ drawPhoton(x+12,y,1,0);txt(ctx,t('lgP'),x+20,y,{s:14});
+}
+
+/* ================= STEP MODE ================= */
+const SD=[1.5,2.6,2.2,2.2,6,3];
+const EP0=[391,305],HP0=[409,305],ETOP=[391,206],HBOT=[409,418];
+const STEP4=[ETOP,[391,EY],[TX,EY],[TX,WT],[RX,WT],[RX,WB],[TX,WB],[TX,PY],[409,PY],[409,HBOT[1]+2]];
+const STEP4L=polyLen(STEP4);
+function drawStep(){
+ const p=Math.min(1,sT/SD[sIdx]);
+ let e=null,h=null,ph=null,fl=null,bulb=0;
+ if(sIdx===1){
+  if(p<.55){ph=[CX-9+0,25+(EP0[1]-25)*(p/.55)];}
+  else{fl={x:CX,y:EP0[1],t:(p-.55)*0.9,c:'#ffb300'};e=EP0;h=HP0;}
+ }else if(sIdx===2){e=polyAt([EP0,ETOP],ease(p)*polyLen([EP0,ETOP]));h=HP0;}
+ else if(sIdx===3){e=ETOP;h=polyAt([HP0,HBOT],ease(p)*polyLen([HP0,HBOT]));}
+ else if(sIdx===4){
+  const q=Math.min(1,sT/(SD[4]-1));
+  if(q<1){e=polyAt(STEP4,q*STEP4L);h=HBOT;if(Math.abs(e[0]-RX)<1)bulb=Math.max(0,1-Math.abs(e[1]-BY)/70);}
+  else fl={x:409,y:HBOT[1],t:Math.min(.49,(sT-(SD[4]-1))*.6),c:'#8a4fd0'};
+ }else if(sIdx===5)bulb=.75;
+ drawBackground();drawSun(0);
+ drawCell({ef:true,efPulse:sIdx===0||sIdx===2||sIdx===3});
+ drawCircuit({closed:true,bulb});
+ if(sIdx>=1&&sIdx<=3){ // light beam reminder
+ }
+ if(ph)drawPhoton(ph[0]+9,ph[1],0,1);
+ if(fl)drawFlash(fl);
+ if(h)drawH(h[0],h[1]);
+ if(e)drawE(e[0],e[1]);
+ if(sIdx===2&&e){arrow(360,295,360,222,'#1f4fbf',2.5,9);}
+ if(sIdx===3&&h){arrow(440,315,440,400,'#d23a2a',2.5,9);}
+ if(sIdx===4){flowArrows(CIRC,perfT*40,'rgba(31,79,191,.35)');txt(ctx,t('eFlow'),RX-14,BY+46,{s:15,b:1,c:'#1f4fbf',a:'right'});}
+ if(sIdx===5){flowArrows(CIRC_R,perfT*70,'#e0452b');txt(ctx,t('cur'),RX-14,BY+46,{s:16,b:1,c:'#e0452b',a:'right'});}
+ drawLegend();
+}
+function setStep(i){sIdx=Math.max(0,Math.min(5,i));sT=0;renderStepUI();}
+
+/* ================= FREE MODE ================= */
+function model(){
+ const Pin=1000*st.I*A_CELL*Math.cos(st.th*Math.PI/180);
+ const refl=st.coat?0.05:0.30;
+ const abs=Pin*(1-refl)*(st.dust?0.75:1);
+ let V=0,I=0;
+ if(abs>1e-6){if(st.closed){V=0.50;I=abs*K;}else V=0.60;}
+ return{Pin,V,I,Pout:V*I,eff:Pin>1e-6?V*I/Pin:null};
+}
+function spawnPhoton(r){
+ const sx=X0+15+Math.random()*(X1-X0-80);
+ const dx=Math.sin(r),dy=Math.cos(r);
+ const d=(SURF+12)/dy;
+ const ri=Math.asin(Math.sin(r)/N_SI);
+ F.ph.push({x:sx-dx*d,y:SURF-dy*d,dx,dy,rdx:Math.sin(ri),rdy:Math.cos(ri),ty:JT+6+Math.random()*(JB-JT-12),s:'in'});
+}
+function nStuck(){let n=0;for(const e of F.el)if(e.s==='up'||e.s==='stuck')n++;return n;}
+function absorb(x,y){
+ if(!st.closed&&nStuck()>=CAP){F.fx.push({x,y,t:0,c:'#8a4fd0'});return;}
+ F.fx.push({x,y,t:0,c:'#ffb300'});
+ F.el.push({x:x-7,y,wp:[[x-7,200+Math.random()*12]],v:70,s:'up',seed:Math.random()*6});
+ F.ho.push({x:x+7,y,wp:[[x+7,410+Math.random()*14]],v:55,s:'down',seed:Math.random()*6});
+}
+function toCirc(e){e.wp=[[e.x,EY],[TX,EY],[TX,WT],[RX,WT],[RX,WB],[TX,WB],[TX,PY]];e.v=150;e.s='circ';}
+function tryClaim(e){
+ const h=F.ho.find(h=>h.s==='wait'&&!h.cl);
+ if(h){h.cl=true;e.h=h;e.wp=[[h.x,PY],[h.x,h.y+2]];e.v=85;e.s='toHole';}else e.s='waitH';
+}
+function updateFree(dt){
+ const r=st.th*Math.PI/180;
+ F.acc+=dt*RATE*st.I*Math.cos(r);
+ while(F.acc>=1){F.acc-=1;spawnPhoton(r);}
+ for(const p of F.ph){
+  if(p.s==='cell'){p.x+=p.rdx*PH_V*.6*dt;p.y+=p.rdy*PH_V*.6*dt;}
+  else{p.x+=p.dx*PH_V*dt;p.y+=p.dy*PH_V*dt;}
+  if(p.s==='in'&&p.y>=SURF-4){
+   if(Math.random()<(st.coat?0.05:0.30)){p.s='refl';p.dy=-p.dy;p.y=SURF-4;}
+   else if(st.dust&&Math.random()<0.25){p.dead=true;F.fx.push({x:p.x,y:SURF-6,t:0,c:'#8a6a3a'});}
+   else p.s='cell';
+  }else if(p.s==='cell'&&p.y>=p.ty){p.dead=true;absorb(p.x,p.ty);}
+  else if(p.s==='refl'&&p.y<-30)p.dead=true;
+ }
+ F.ph=F.ph.filter(p=>!p.dead);
+ for(const h of F.ho){if(h.s==='down'&&moveP(h,dt))h.s='wait';}
+ for(const e of F.el){
+  if(e.s==='stuck'){if(st.closed)toCirc(e);continue;}
+  if(e.s==='circ'&&!st.closed)continue;
+  if(e.s==='waitH'){tryClaim(e);continue;}
+  if(moveP(e,dt)){
+   if(e.s==='up'){if(st.closed)toCirc(e);else e.s='stuck';}
+   else if(e.s==='circ')tryClaim(e);
+   else if(e.s==='toHole'){e.dead=true;e.h.dead=true;F.fx.push({x:e.x,y:e.y,t:0,c:'#8a4fd0'});}
+  }
+ }
+ F.el=F.el.filter(e=>!e.dead);F.ho=F.ho.filter(h=>!h.dead);
+ for(const f of F.fx)f.t+=dt;F.fx=F.fx.filter(f=>f.t<.5);
+ const m=model();F.phase+=dt*55*(m.I/IMAX);
+ // graph record
+ const key=Math.round(st.I*50);graph[key]={x:st.I,I:m.I,V:m.V};
+}
+function drawFree(){
+ const m=model();
+ drawBackground();drawSun(st.th);drawAngle(st.th);
+ drawCell({ef:st.ef,coat:st.coat,dust:st.dust});
+ drawCircuit({closed:st.closed,bulb:m.I/IMAX,read:m});
+ for(const p of F.ph){
+  if(p.s==='cell')drawPhoton(p.x,p.y,p.rdx,p.rdy,.85);
+  else if(p.s==='refl')drawPhoton(p.x,p.y,p.dx,p.dy,.55);
+  else drawPhoton(p.x,p.y,p.dx,p.dy);
+ }
+ for(const h of F.ho){const j=h.s==='wait'?Math.sin(perfT*3+h.seed)*1.5:0;drawH(h.x+j,h.y);}
+ for(const e of F.el){const j=e.s==='stuck'?Math.sin(perfT*4+e.seed)*1.5:0;drawE(e.x+j,e.y);}
+ for(const f of F.fx)drawFlash(f);
+ if(st.arr==='e'&&m.I>0){flowArrows(CIRC,F.phase,'rgba(31,79,191,.75)');txt(ctx,t('eFlow'),RX-14,BY+46,{s:15,b:1,c:'#1f4fbf',a:'right'});}
+ if(st.arr==='i'&&m.I>0){flowArrows(CIRC_R,F.phase,'#e0452b');txt(ctx,t('cur'),RX-14,BY+46,{s:16,b:1,c:'#e0452b',a:'right'});}
+ if(!st.closed&&nStuck()>3){
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(X0+150,SURF+22,X1-X0-160,26);
+  txt(ctx,t('buildE'),X1-12,SURF+35,{s:14,b:1,c:'#1f4fbf',a:'right'});
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(X0+150,PB-78,X1-X0-160,26);
+  txt(ctx,t('buildH'),X1-12,PB-65,{s:14,b:1,c:'#d23a2a',a:'right'});
+  txt(ctx,t('emf'),W-12,WT-70,{s:15,b:1,c:'#7b3fc4',a:'right'});
+ }
+ if(st.paused){ctx.fillStyle='rgba(29,36,51,.75)';ctx.fillRect(W-120,10,110,32);txt(ctx,'❚❚ '+(lang==='zh'?'已暫停':'Paused'),W-65,26,{s:15,b:1,c:'#fff',a:'center'});}
+ drawLegend();
+}
+
+/* ================= GRAPH ================= */
+function clearGraph(){graph={};drawGraph();}
+function drawGraph(){
+ const c=gx;c.clearRect(0,0,GW,GH);
+ const l=44,r=44,tp=12,b=40,w=GW-l-r,h=GH-tp-b;
+ c.strokeStyle='#e3e7ef';c.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=tp+h*i/4;c.beginPath();c.moveTo(l,y);c.lineTo(l+w,y);c.stroke();}
+ for(let i=0;i<=5;i++){const x=l+w*i/5;c.beginPath();c.moveTo(x,tp);c.lineTo(x,tp+h);c.stroke();}
+ c.strokeStyle='#6b7385';c.lineWidth=1.5;c.strokeRect(l,tp,w,h);
+ for(let i=0;i<=4;i++){const y=tp+h*(1-i/4);txt(c,String(i),l-6,y,{s:11,c:'#1f4fbf',a:'right'});txt(c,(i*.2).toFixed(1),l+w+6,y,{s:11,c:'#d23a2a'});}
+ for(let i=0;i<=5;i++)txt(c,String(i*20),l+w*i/5,tp+h+11,{s:11,a:'center',c:'#5b6475'});
+ txt(c,(lang==='zh'?'光強度 / %':'Intensity / %'),l+w/2,GH-9,{s:12,a:'center',c:'#5b6475'});
+ c.save();c.translate(12,tp+h/2);c.rotate(-Math.PI/2);txt(c,'I / A',0,0,{s:12,b:1,a:'center',c:'#1f4fbf'});c.restore();
+ c.save();c.translate(GW-10,tp+h/2);c.rotate(Math.PI/2);txt(c,'V / V',0,0,{s:12,b:1,a:'center',c:'#d23a2a'});c.restore();
+ for(const k in graph){const g=graph[k];const x=l+w*g.x;
+  c.fillStyle='#1f4fbf';c.beginPath();c.arc(x,tp+h*(1-g.I/4),3,0,7);c.fill();
+  c.fillStyle='#d23a2a';c.beginPath();c.arc(x,tp+h*(1-g.V/0.8),3,0,7);c.fill();}
+ if(mode==='free'){const m=model();const x=l+w*st.I;c.lineWidth=2;
+  c.strokeStyle='#1f4fbf';c.beginPath();c.arc(x,tp+h*(1-m.I/4),6,0,7);c.stroke();
+  c.strokeStyle='#d23a2a';c.beginPath();c.arc(x,tp+h*(1-m.V/.8),6,0,7);c.stroke();}
+}
+
+/* ================= PV MODE ================= */
+let pvT=0;
+function pvPower(){return 10*Math.max(0,Math.sin(Math.PI*(st.hour-6)/12));}
+function mix(a,b,f){return a.map((v,i)=>Math.round(v+(b[i]-v)*f));}
+function drawPV(){
+ const P=pvPower(),s=P/10;
+ const top=mix([40,52,85],[170,210,255],Math.min(1,s*1.6)),bot=mix([80,92,125],[232,243,255],Math.min(1,s*1.6));
+ const g=ctx.createLinearGradient(0,0,0,400);g.addColorStop(0,`rgb(${top})`);g.addColorStop(1,`rgb(${bot})`);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(s>0){const sx=80+740*(st.hour-6)/12,sy=360-300*s;ctx.fillStyle='#ffc21a';ctx.beginPath();ctx.arc(sx,sy,24,0,7);ctx.fill();
+  const gg=ctx.createRadialGradient(sx,sy,10,sx,sy,60);gg.addColorStop(0,'rgba(255,210,60,.6)');gg.addColorStop(1,'rgba(255,210,60,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(sx,sy,60,0,7);ctx.fill();}
+ ctx.fillStyle='#dfe7d6';ctx.fillRect(0,400,W,H-400);
+ // house
+ ctx.fillStyle='#f1e3cf';ctx.fillRect(80,290,250,110);ctx.strokeStyle='#8b7a62';ctx.lineWidth=2;ctx.strokeRect(80,290,250,110);
+ ctx.fillStyle='#a5523f';ctx.beginPath();ctx.moveTo(60,292);ctx.lineTo(205,195);ctx.lineTo(350,292);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#8fb3d9';ctx.fillRect(120,320,46,40);ctx.fillRect(250,330,46,70);
+ // panel on right slope
+ ctx.save();ctx.translate(222,207);ctx.rotate(Math.atan2(97,145));
+ ctx.fillStyle='#1c2f66';ctx.fillRect(4,-14,128,14);ctx.strokeStyle='#9fb4e0';ctx.lineWidth=1;
+ for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(4+i*21.3,-14);ctx.lineTo(4+i*21.3,0);ctx.stroke();}
+ ctx.restore();
+ txt(ctx,t('panel'),205,172,{s:16,b:1,a:'center',c:s>0.3?'#1d2433':'#fff'});
+ // wires
+ const DC=[[340,282],[390,282],[390,335],[440,335]],AC1=[[530,335],[600,335]],AC2=[[680,335],[760,335],[760,250]];
+ ctx.strokeStyle='#3a3f4b';ctx.lineWidth=3;line(DC);line(AC1);line(AC2);
+ // inverter
+ ctx.fillStyle='#e8ecf3';ctx.strokeStyle='#3a3f4b';ctx.lineWidth=2;ctx.fillRect(440,300,90,72);ctx.strokeRect(440,300,90,72);
+ txt(ctx,'DC→AC',485,325,{s:14,b:1,a:'center'});
+ ctx.strokeStyle='#e0452b';ctx.beginPath();for(let i=0;i<=40;i++){const x=458+i*1.35,y=350-7*Math.sin(i/40*2*Math.PI);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+ txt(ctx,t('inverter'),485,388,{s:16,b:1,a:'center'});
+ // meter
+ ctx.fillStyle='#fff';ctx.strokeStyle='#3a3f4b';ctx.fillRect(600,305,80,62);ctx.strokeRect(600,305,80,62);
+ ctx.fillStyle='#1d2433';ctx.fillRect(608,318,64,24);txt(ctx,P.toFixed(1)+' kW',640,331,{s:13,b:1,c:'#7CFFB0',a:'center'});
+ txt(ctx,t('meterL'),640,388,{s:16,b:1,a:'center'});
+ // pylon
+ ctx.strokeStyle='#4b5160';ctx.lineWidth=3;
+ line([[740,400],[790,130],[840,400]]);line([[755,320],[825,320]]);line([[765,260],[815,260]]);line([[748,250],[832,250]]);line([[770,190],[810,190]]);
+ ctx.lineWidth=1.5;line([[832,250],[900,265]]);line([[760,250],[748,250]]);
+ txt(ctx,t('grid'),845,215,{s:16,b:1,c:s>0.3?'#1d2433':'#fff'});
+ // moving charges
+ const dcL=polyLen(DC);
+ for(let d=(pvT*55*s)%26;d<dcL;d+=26){const[x,y]=polyAt(DC,d);ctx.fillStyle='#e0452b';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();}
+ const amp=10*s,off=amp*Math.sin(2*Math.PI*0.8*pvT);
+ for(const path of[AC1,AC2]){const L=polyLen(path);for(let d=6;d<L-4;d+=24){const[x,y]=polyAt(path,Math.max(0,Math.min(L,d+off)));ctx.fillStyle='#e0452b';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();}}
+ // labels on wires
+ txt(ctx,'d.c.',395,305,{s:14,b:1,c:'#e0452b'});txt(ctx,'a.c.',560,320,{s:14,b:1,c:'#e0452b',a:'center'});
+ // scopes
+ scope(120,430,t('dc'),x=>s*0.7);
+ scope(520,430,t('ac'),x=>s*0.7*Math.sin(2*Math.PI*(x*2-pvT*0.8)));
+ if(s<=0)txt(ctx,t('night'),W/2,120,{s:20,b:1,c:'#fff',a:'center'});
+ const hh=Math.floor(st.hour),mm=Math.round((st.hour-hh)*60/5)*5%60;
+ txt(ctx,String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),24,30,{s:22,b:1,c:s>0.3?'#1d2433':'#fff'});
+}
+function scope(x,y,label,f){
+ const w=240,h=96;ctx.fillStyle='#10202a';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#3d5a68';ctx.lineWidth=1;
+ for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(x+i*w/6,y);ctx.lineTo(x+i*w/6,y+h);ctx.stroke();}
+ ctx.strokeStyle='#6f8f9e';ctx.beginPath();ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2);ctx.stroke();
+ ctx.strokeStyle='#7CFFB0';ctx.lineWidth=2.5;ctx.beginPath();
+ for(let i=0;i<=120;i++){const u=i/120;const Y=y+h/2-f(u)*h/2;i?ctx.lineTo(x+u*w,Y):ctx.moveTo(x+u*w,Y);}ctx.stroke();
+ txt(ctx,label,x+w/2,y-12,{s:15,b:1,a:'center'});
+}
+
+/* ================= UI ================= */
+const $=id=>document.getElementById(id);
+function applyLang(){
+ document.documentElement.lang=lang==='zh'?'zh-Hant':'en';
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.querySelectorAll('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
+ $('langBtn').textContent=lang==='zh'?'English':'中文';
+ renderStepUI();syncUI();drawGraph();
+ if($('modal').classList.contains('on'))renderQ();
+ setCaption();
+}
+let capOverride=null;
+function setCaption(){
+ if(mode==='step')$('caption').innerHTML=t('s'+sIdx);
+ else if(mode==='free')$('caption').innerHTML=capOverride?capOverride[lang]:t('freeCap');
+ else $('caption').innerHTML=t('pvCap');
+}
+function renderStepUI(){
+ const ul=$('stepList');ul.innerHTML='';
+ for(let i=0;i<6;i++){const li=document.createElement('li');li.textContent=t('s'+i+'s');if(i===sIdx)li.className='on';li.onclick=()=>setStep(i);ul.appendChild(li);}
+ $('prevBtn').disabled=sIdx===0;$('nextBtn').disabled=sIdx===5;
+ if(mode==='step')setCaption();
+}
+function syncUI(){
+ $('iSl').value=Math.round(st.I*100);$('iVal').textContent=Math.round(st.I*100)+'%';
+ $('aSl').value=st.th;$('aVal').textContent=st.th+'°';
+ document.querySelectorAll('#swSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===st.closed));
+ document.querySelectorAll('#arrSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.arr));
+ $('efChk').checked=st.ef;$('coatChk').checked=st.coat;$('dustChk').checked=st.dust;
+ $('pauseBtn').textContent=st.paused?t('resume'):t('pause');
+ $('hSl').value=st.hour;
+ const hh=Math.floor(st.hour),mm=Math.round((st.hour-hh)*60/5)*5%60;
+ $('hVal').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+ $('dayBtn').textContent=st.play?t('stop'):t('play');
+}
+function setMode(m){
+ mode=m;
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+ $('secStep').classList.toggle('on',m==='step');$('secFree').classList.toggle('on',m==='free');$('secPV').classList.toggle('on',m==='pv');
+ if(m!=='free')capOverride=null;
+ if(m==='step')sT=0;
+ setCaption();resize();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('langBtn').onclick=()=>{lang=lang==='zh'?'en':'zh';applyLang();};
+$('prevBtn').onclick=()=>setStep(sIdx-1);$('nextBtn').onclick=()=>setStep(sIdx+1);$('replayBtn').onclick=()=>{sT=0;};
+$('iSl').oninput=e=>{st.I=e.target.value/100;syncUI();};
+$('aSl').oninput=e=>{st.th=+e.target.value;syncUI();};
+document.querySelectorAll('#swSeg button').forEach(b=>b.onclick=()=>{st.closed=b.dataset.v==='1';syncUI();});
+document.querySelectorAll('#arrSeg button').forEach(b=>b.onclick=()=>{st.arr=b.dataset.v;syncUI();});
+$('efChk').onchange=e=>st.ef=e.target.checked;
+$('coatChk').onchange=e=>st.coat=e.target.checked;
+$('dustChk').onchange=e=>st.dust=e.target.checked;
+$('pauseBtn').onclick=()=>{st.paused=!st.paused;syncUI();};
+$('resetBtn').onclick=()=>{Object.assign(st,{I:.8,th:0,closed:true,ef:true,arr:'e',coat:true,dust:false,paused:false});resetFree();clearGraph();capOverride=null;setCaption();syncUI();};
+$('clrBtn').onclick=clearGraph;
+$('hSl').oninput=e=>{st.hour=+e.target.value;st.play=false;syncUI();};
+$('dayBtn').onclick=()=>{st.play=!st.play;if(st.play&&st.hour>=17.9)st.hour=6;syncUI();};
+// click switch on canvas
+cv.addEventListener('click',ev=>{
+ if(mode!=='free')return;const r=cv.getBoundingClientRect();
+ const x=(ev.clientX-r.left)*W/r.width,y=(ev.clientY-r.top)*H/r.height;
+ if(x>SW1-15&&x<SW2+15&&y>WT-50&&y<WT+15){st.closed=!st.closed;syncUI();}
+});
+document.addEventListener('keydown',e=>{
+ if($('modal').classList.contains('on'))return;
+ if(mode!=='step')return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();setStep(sIdx+1);}
+ if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();setStep(sIdx-1);}
+});
+
+/* ---- predict modal ---- */
+let qi=0,qAns=null;
+function renderQ(){
+ const q=QS[qi];$('mCount').textContent=S.qOf[lang](qi+1,QS.length);$('mQ').textContent=q.q[lang];
+ const box=$('mOpts');box.innerHTML='';
+ q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o[lang];
+  if(qAns!==null){b.disabled=true;if(i===q.a)b.classList.add('right');else if(i===qAns)b.classList.add('wrong');}
+  b.onclick=()=>{qAns=i;renderQ();};box.appendChild(b);});
+ const fb=$('mFb');
+ if(qAns!==null){fb.classList.add('on');fb.innerHTML=(qAns===q.a?`<b class="ok">${t('ok')}</b> `:`<b class="no">${t('no')}</b> `)+q.e[lang];}
+ else fb.classList.remove('on');
+ $('mTry').style.display=qAns!==null?'':'none';
+ $('mNext').style.display=qi<QS.length-1?'':'none';
+}
+$('predBtn').onclick=()=>{qAns=null;$('modal').classList.add('on');renderQ();};
+$('mClose').onclick=()=>$('modal').classList.remove('on');
+$('mNext').onclick=()=>{qi=(qi+1)%QS.length;qAns=null;renderQ();};
+$('mTry').onclick=()=>{const q=QS[qi];q.set();st.paused=false;$('modal').classList.remove('on');if(mode!=='free')setMode('free');capOverride=q.h;setCaption();syncUI();qi=(qi+1)%QS.length;qAns=null;};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on');});
+
+/* ================= LOOP ================= */
+let last=performance.now(),perfT=0,uiAcc=0;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;perfT+=dt;uiAcc+=dt;
+ if(mode==='step'){sT+=dt;drawStep();}
+ else if(mode==='free'){if(!st.paused)updateFree(dt);drawFree();
+  if(uiAcc>.12){uiAcc=0;const m=model();
+   $('mV').textContent=m.V.toFixed(2)+' V';$('mI').textContent=m.I.toFixed(2)+' A';
+   $('mPin').textContent=m.Pin.toFixed(1)+' W';$('mPout').textContent=m.Pout.toFixed(2)+' W';
+   $('mEff').textContent=m.eff===null?'—':(m.eff*100).toFixed(1)+' %';drawGraph();}}
+ else{pvT+=dt;if(st.play){st.hour+=dt*0.8;if(st.hour>=18){st.hour=18;st.play=false;}if(uiAcc>.15){uiAcc=0;syncUI();}}
+  drawPV();if(uiAcc>.15){uiAcc=0;$('pvOut').textContent=pvPower().toFixed(2)+' kW';}}
+ requestAnimationFrame(frame);
+}
+applyLang();resize();setMode('step');
+$('pvOut').textContent=pvPower().toFixed(2)+' kW';
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
