@@ -1,0 +1,3243 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heat Conduction &amp; OTTV Interactive Physics Lab</title>
+  <style>
+    :root {
+      --bg: #f4f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8f9fc;
+      --border: #dfe3ec;
+      --ink: #1e2430;
+      --muted: #5c667a;
+      --brand: #5b4d78;
+      --brand-light: #7e7293;
+      --brand-soft: #f1eef7;
+      --brand-ink: #ffffff;
+      --warm: #e5533d;
+      --warm-soft: #fff1ee;
+      --solar: #d97706;
+      --solar-soft: #fff9c7;
+      --cool: #0284c7;
+      --cool-soft: #e0f2fe;
+      --eco: #0f9d58;
+      --eco-soft: #e6f7ee;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 8px rgba(30, 36, 48, 0.06), 0 1px 2px rgba(30, 36, 48, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #4b3f66 0%, #6d6185 100%);
+      color: #ffffff;
+      border-bottom: 3px solid #f5d76e;
+      padding: var(--space-4) var(--space-6);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: var(--brand);
+    }
+
+    .lang-btn:focus-visible {
+      outline: 2px solid #fff9c7;
+      outline-offset: 2px;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 var(--space-4);
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 14px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .tab-btn.active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4) var(--space-8);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Preset Banner */
+    .preset-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      background: var(--solar-soft);
+      border: 1px solid #ebd98a;
+      border-left: 4px solid var(--solar);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-4);
+      font-size: 0.9rem;
+    }
+
+    .preset-banner.visible {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    /* Grid Layouts */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .lab-grid {
+        grid-template-columns: 370px 1fr;
+      }
+      .lab-grid.wide-left {
+        grid-template-columns: 420px 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+    }
+
+    .card + .card {
+      margin-top: var(--space-4);
+    }
+
+    .card-title {
+      margin: 0 0 var(--space-4);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .card-subtitle {
+      margin: -10px 0 var(--space-4);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 4px;
+      margin-bottom: var(--space-4);
+    }
+
+    .seg-btn {
+      flex: 1;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    /* Form Controls */
+    .control-group {
+      margin-bottom: var(--space-4);
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-2);
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .control-value {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    select, input[type="number"] {
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+      border-color: var(--brand);
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--brand-light);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    .btn-primary:hover {
+      background: #4a3e64;
+      border-color: #4a3e64;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Layer Box */
+    .layer-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .layer-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-2);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .layer-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .inline-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+
+    /* Canvas Wrapper */
+    .canvas-wrap {
+      position: relative;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .canvas-hint { display: none !important; }
+    #btnReset3DView { display: none; }
+    .canvas-hint-old {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    /* KPI Metrics Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .kpi-card.highlight {
+      background: var(--brand-soft);
+      border-color: #c8bede;
+    }
+
+    .kpi-card.pass {
+      background: var(--eco-soft);
+      border-color: #9ae0bc;
+    }
+
+    .kpi-card.fail {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Formula Panel */
+    .formula-panel {
+      background: #fffdf2;
+      border: 1px solid #eadc9e;
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      margin-top: var(--space-4);
+    }
+
+    .formula-panel h4 {
+      margin: 0 0 var(--space-2);
+      font-size: 0.88rem;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .formula-line {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid #f0e6bc;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+      white-space: normal;
+      line-height: 1.6;
+    }
+    .assume-note {
+      font-size: 0.8rem;
+      background: #fff7ed;
+      border: 1px dashed #fdba74;
+      color: #9a3412;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin: 0 0 var(--space-4);
+    }
+    .layer-fields { display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; align-items:end; }
+    .layer-fields label { font-size: 0.74rem; color: var(--muted); font-weight: 600; display:block; margin-bottom:2px; }
+    .layer-fields input, .layer-fields select { padding: 6px 8px; font-size: 0.84rem; }
+    .solution-box { display:none; margin-top:8px; font-size:0.84rem; background:var(--surface-alt); border:1px solid var(--border); border-radius:6px; padding:8px 10px; line-height:1.7; }
+    .solution-box.open { display:block; }
+    /* Practice */
+    .pq-card { max-width: 860px; margin: 0 auto; }
+    .pq-type { display:flex; flex-wrap:wrap; gap:6px; margin-bottom: var(--space-4); }
+    .pq-q { font-size: 1rem; line-height: 1.7; background: var(--brand-soft); border-left: 4px solid var(--brand); border-radius: 8px; padding: 12px 14px; }
+    .pq-q ul { margin: 6px 0; padding-left: 20px; }
+    .pq-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top: 12px; }
+    .pq-row input { width: 180px; font-size: 1rem; }
+    .pq-fb { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.92rem; line-height:1.7; }
+    .pq-fb.ok { background: var(--eco-soft); border-left: 4px solid var(--eco); }
+    .pq-fb.bad { background: var(--danger-soft); border-left: 4px solid var(--danger); }
+    .pq-opt { display:block; width:100%; text-align:left; margin-top:6px; }
+    .pq-opt.right { background: var(--eco-soft); border-color: var(--eco); }
+    .pq-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .pq-score { font-family: var(--mono); font-weight: 700; color: var(--brand); }
+
+    .formula-line:last-child {
+      margin-bottom: 0;
+    }
+
+    /* OTTV Gauge & Breakdown Bar */
+    .gauge-track {
+      position: relative;
+      height: 18px;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 55%, #ef4444 100%);
+      border-radius: 999px;
+      margin: 22px 0 8px;
+    }
+
+    .gauge-limit {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      width: 3px;
+      background: var(--ink);
+      z-index: 2;
+    }
+
+    .gauge-limit-label {
+      position: absolute;
+      top: -22px;
+      transform: translateX(-50%);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .gauge-marker {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--brand);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      z-index: 3;
+      transition: left 0.15s ease-out;
+    }
+
+    .breakdown-bar {
+      display: flex;
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg);
+      margin: var(--space-2) 0;
+    }
+
+    .bar-seg-wall {
+      background: var(--brand);
+      transition: width 0.2s;
+    }
+
+    .bar-seg-roof {
+      background: var(--cool);
+      transition: width 0.2s;
+    }
+
+    .bar-seg-win {
+      background: var(--solar);
+      transition: width 0.2s;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Toggle Switch Cards (Green Makeover) */
+    .upgrade-list {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .upgrade-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .upgrade-item.active {
+      border-color: var(--eco);
+      background: var(--eco-soft);
+    }
+
+    .upgrade-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--eco);
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .upgrade-info strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .upgrade-info span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-4);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    tr.active-row td {
+      background: var(--solar-soft);
+      font-weight: 600;
+    }
+
+    /* Presets Grid */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .preset-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .preset-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+
+    .preset-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .preset-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .preset-meta {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      background: var(--surface-alt);
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-pass { background: var(--eco-soft); color: var(--eco); }
+    .badge-fail { background: var(--danger-soft); color: var(--danger); }
+
+    .note-box {
+      font-size: 0.84rem;
+      background: var(--cool-soft);
+      border-left: 3px solid var(--cool);
+      padding: var(--space-3);
+      border-radius: 6px;
+      color: #0c4a6e;
+      margin-top: var(--space-3);
+    }
+
+    .warn-box {
+      font-size: 0.84rem;
+      background: var(--warm-soft);
+      border-left: 3px solid var(--warm);
+      padding: var(--space-3);
+      border-radius: 6px;
+      color: #7f1d1d;
+      margin-top: var(--space-3);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title">
+        <h1 data-i18n="appTitle">Heat Conduction &amp; OTTV Interactive Physics Lab</h1>
+        <p data-i18n="appSubtitle">HKDSE Physics Book E3 Ch. 3.1 — Energy Efficiency in Buildings</p>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button type="button" class="lang-btn" id="btnLangEn">EN</button>
+        <button type="button" class="lang-btn active" id="btnLangZh">繁體中文</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-bar" aria-label="Simulation Modules">
+    <div class="nav-inner">
+      <button type="button" class="tab-btn active" data-tab="conduction" data-i18n="tab1">1. Conduction &amp; Composite Wall Lab</button>
+      <button type="button" class="tab-btn" data-tab="ottv" data-i18n="tab2">2. 3D Building Envelope &amp; OTTV</button>
+      <button type="button" class="tab-btn" data-tab="makeover" data-i18n="tab3">3. Green Building Makeover</button>
+      <button type="button" class="tab-btn" data-tab="presets" data-i18n="tab4">4. HKDSE &amp; Textbook Presets</button>
+      <button type="button" class="tab-btn" data-tab="practice" data-i18n="tab5">5. Calculation Challenge</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Active Preset Notification Banner -->
+    <div class="preset-banner" id="presetBanner">
+      <div id="presetBannerText"></div>
+      <button type="button" class="btn btn-sm" id="btnDismissPreset" data-i18n="clearPreset">Clear Preset</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 1: SINGLE-WALL & COMPOSITE-WALL CONDUCTION LAB     -->
+    <!-- ========================================================= -->
+    <section class="tab-panel active" id="panel-conduction">
+      <div class="lab-grid">
+        <!-- Controls -->
+        <div class="card">
+          <h2 class="card-title" data-i18n="condControls">Wall &amp; Temperature Controls</h2>
+
+          <div class="segmented" role="group" aria-label="Wall mode">
+            <button type="button" class="seg-btn active" data-wallmode="single" data-i18n="modeSingle">Single Wall</button>
+            <button type="button" class="seg-btn" data-wallmode="comp2" data-i18n="modeComp2">2 Layers</button>
+            <button type="button" class="seg-btn" data-wallmode="comp3" data-i18n="modeComp3">3 Layers</button>
+          </div>
+
+          <!-- Temperatures & Area -->
+          <div class="control-group">
+            <div class="control-header">
+              <label for="cTH" data-i18n="lblTH">Hotter Side Temp (T_H)</label>
+              <span class="control-value" id="valTH">33 °C</span>
+            </div>
+            <input type="range" id="cTH" min="15" max="60" step="0.5" value="33">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="cTC" data-i18n="lblTC">Colder Side Temp (T_C)</label>
+              <span class="control-value" id="valTC">25 °C</span>
+            </div>
+            <input type="range" id="cTC" min="0" max="40" step="0.5" value="25">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="cArea" data-i18n="lblArea">Wall Surface Area (A)</label>
+              <span class="control-value" id="valArea">9.0 m²</span>
+            </div>
+            <input type="range" id="cArea" min="0.1" max="50" step="0.01" value="9">
+          </div>
+
+          <!-- Single Wall Specific Controls -->
+          <div id="singleWallControls">
+            <div class="control-group">
+              <div class="control-header">
+                <label for="cMaterial" data-i18n="lblMaterial">Material (Fig 3.1d)</label>
+                <span class="control-value" id="valKappa">1.10 W m⁻¹ K⁻¹</span>
+              </div>
+              <select id="cMaterial">
+                <option value="1.10" data-name-en="Concrete" data-name-zh="混凝土">Concrete (κ = 1.10)</option>
+                <option value="0.95" data-name-en="Brick" data-name-zh="磚">Brick (κ = 0.95)</option>
+                <option value="1.05" data-name-en="Glass" data-name-zh="玻璃">Glass (κ = 1.05)</option>
+                <option value="0.44" data-name-en="Light weight concrete" data-name-zh="輕質混凝土">Light weight concrete (κ = 0.44)</option>
+                <option value="0.14" data-name-en="Wood" data-name-zh="木材">Wood (κ = 0.14)</option>
+                <option value="0.039" data-name-en="Mineral wool felt" data-name-zh="礦棉氈">Mineral wool felt (κ = 0.039)</option>
+                <option value="0.025" data-name-en="Air" data-name-zh="空氣">Air (κ = 0.025)</option>
+                <option value="50" data-name-en="Steel" data-name-zh="鋼">Steel (κ = 50)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="cThick" data-i18n="lblThick">Wall Thickness (d)</label>
+                <span class="control-value" id="valThick">0.10 m (10 cm)</span>
+              </div>
+              <input type="range" id="cThick" min="0.005" max="0.50" step="0.005" value="0.10">
+            </div>
+          </div>
+
+          <!-- Composite Wall Specific Controls -->
+          <div id="compositeWallControls" style="display:none;">
+            <div class="control-group" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+              <button type="button" class="btn btn-sm" id="btnCompEx3" data-i18n="quickEx3">Concrete + Wood Fibre (Ex. 3)</button>
+              <button type="button" class="btn btn-sm" id="btnCompDG" data-i18n="quickDG">Double-Glazed (Glass+Air+Glass)</button>
+            </div>
+
+            <div id="layerInputsContainer"></div>
+          </div>
+        </div>
+
+        <!-- Visuals & Results -->
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi-card highlight">
+              <div class="kpi-label" data-i18n="kpiHeatRate">Rate of Heat Transfer (Q/t)</div>
+              <div class="kpi-val" id="resHeatRate">792 W</div>
+              <div class="kpi-sub" id="resHeatFlux">88.0 W m⁻²</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpiUVal">Overall U-value (U)</div>
+              <div class="kpi-val" id="resUVal">11.00 W m⁻² K⁻¹</div>
+              <div class="kpi-sub" data-i18n="kpiUSub">Lower U = Better insulator</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpiDT">Temp Difference (ΔT)</div>
+              <div class="kpi-val" id="resDT">8.0 °C</div>
+              <div class="kpi-sub" id="resJunction">—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">
+              <span data-i18n="condVisTitle">Cross-Section Heat Flow &amp; Temperature Gradient</span>
+            </h3>
+            <div class="canvas-wrap">
+              <canvas id="conductionCanvas" width="760" height="430" style="cursor:grab;"></canvas>
+              <span class="canvas-hint" data-i18n="dragRotateWallHint">Drag to rotate 3D wall</span>
+            </div>
+            <div class="note-box" id="condInsight"></div>
+
+            <!-- Live Formula Substitution -->
+            <div class="formula-panel">
+              <h4 data-i18n="liveFormula">Live Formula Substitution</h4>
+              <div id="condFormulas"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 2: 3D BUILDING ENVELOPE & OTTV SIMULATOR           -->
+    <!-- ========================================================= -->
+    <section class="tab-panel" id="panel-ottv">
+      <div class="lab-grid">
+        <!-- Controls -->
+        <div class="card">
+          <h2 class="card-title" data-i18n="ottvControls">Building Envelope Parameters</h2>
+
+          <div class="inline-2col" style="margin-bottom:12px;">
+            <div class="control-group" style="margin:0;">
+              <div class="control-header">
+                <label for="bWidth" data-i18n="lblWidth">Width (m)</label>
+                <span class="control-value" id="valBWidth">20 m</span>
+              </div>
+              <input type="range" id="bWidth" min="5" max="80" step="1" value="20">
+            </div>
+            <div class="control-group" style="margin:0;">
+              <div class="control-header">
+                <label for="bDepth" data-i18n="lblDepth">Depth (m)</label>
+                <span class="control-value" id="valBDepth">20 m</span>
+              </div>
+              <input type="range" id="bDepth" min="5" max="80" step="1" value="20">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="bHeight" data-i18n="lblHeight">Height (m)</label>
+              <span class="control-value" id="valBHeight">58.8 m</span>
+            </div>
+            <input type="range" id="bHeight" min="3" max="120" step="0.5" value="58.75">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="bWinRatio" data-i18n="lblWWR">Window-to-Wall Ratio (WWR)</label>
+              <span class="control-value" id="valWWR">14.9% (700 m²)</span>
+            </div>
+            <input type="range" id="bWinRatio" min="0" max="80" step="0.5" value="14.9">
+          </div>
+
+          <!-- Optional Exact Window Count Control (shown in DSE 2021 mode) -->
+          <div class="control-group" id="dseWindowCountGroup" style="display:none; background:var(--solar-soft); padding:10px; border-radius:8px; border:1px solid #ebd98a;">
+            <div class="control-header">
+              <label for="bWinCount" data-i18n="lblWinCount">Number of Windows (2 m × 3 m each)</label>
+              <span class="control-value" id="valWinCount">160</span>
+            </div>
+            <input type="range" id="bWinCount" min="0" max="300" step="1" value="160">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="bUWall" data-i18n="lblUWall">Wall U-value (U_w)</label>
+              <span class="control-value" id="valUWall">0.60 W m⁻² K⁻¹</span>
+            </div>
+            <input type="range" id="bUWall" min="0.2" max="6.0" step="0.1" value="0.6">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="bURoof" data-i18n="lblURoof">Roof U-value (U_r)</label>
+              <span class="control-value" id="valURoof">0.40 W m⁻² K⁻¹</span>
+            </div>
+            <input type="range" id="bURoof" min="0.2" max="5.5" step="0.1" value="0.4">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="bDT" data-i18n="lblDTeq">Equivalent Temp Difference (ΔT)</label>
+              <span class="control-value" id="valBDT">5.0 °C</span>
+            </div>
+            <input type="range" id="bDT" min="1" max="20" step="0.5" value="5">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="bWinMode" data-i18n="lblWinCalcMode">Window Heat Gain Input</label>
+            </div>
+            <select id="bWinMode">
+              <option value="flux" data-i18n="winModeFlux">Heat Gain per Unit Area (W m⁻²)</option>
+              <option value="uval" data-i18n="winModeUval">Window U-value (W m⁻² K⁻¹)</option>
+              <option value="both" data-i18n="winModeBoth">Both: conduction (U) + radiation (W m⁻²)</option>
+            </select>
+          </div>
+
+          <div class="control-group" id="winFluxGroup">
+            <div class="control-header">
+              <label for="bWinFlux" data-i18n="lblWinFlux">Window Heat Gain / Area (q_S)</label>
+              <span class="control-value" id="valWinFlux">130 W m⁻²</span>
+            </div>
+            <input type="range" id="bWinFlux" min="20" max="250" step="5" value="130">
+          </div>
+
+          <div class="control-group" id="winUValGroup" style="display:none;">
+            <div class="control-header">
+              <label for="bWinU" data-i18n="lblWinU">Window U-value (U_g)</label>
+              <span class="control-value" id="valWinU">5.7 W m⁻² K⁻¹</span>
+            </div>
+            <input type="range" id="bWinU" min="1.0" max="7.0" step="0.1" value="5.7">
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button type="button" class="btn btn-sm" id="btnReset3DView" data-i18n="resetView">Reset 3D View</button>
+            <button type="button" class="btn btn-sm" id="btnLoadEx6Quick" data-i18n="loadEx6">Load Example 6</button>
+          </div>
+        </div>
+
+        <!-- 3D Canvas & Live OTTV Gauge -->
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi-card pass" id="kpiOttvCard">
+              <div class="kpi-label" data-i18n="kpiOTTV">Building OTTV</div>
+              <div class="kpi-val" id="resOTTV">20.4 W m⁻²</div>
+              <div class="kpi-sub" id="resOTTVStatus">PASS (≤ 21 W m⁻²)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpiTotalHeat">Total Heat Gain</div>
+              <div class="kpi-val" id="resTotalQ">103.8 kW</div>
+              <div class="kpi-sub" id="resTotalArea">Total Area A_T = 5100 m²</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpiWinShare">Window Share of Heat</div>
+              <div class="kpi-val" id="resWinShare">87.7%</div>
+              <div class="kpi-sub" id="resWinWatts">91.0 kW via windows</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">
+              <span data-i18n="ottv3DTitle">Interactive 3D Building Envelope</span>
+              <span class="badge badge-pass" id="ottvBadge">HK Regulation: ≤ 21 W m⁻²</span>
+            </h3>
+            <div class="canvas-wrap">
+              <canvas id="buildingCanvas" width="760" height="360" style="cursor:grab;"></canvas>
+              <span class="canvas-hint" data-i18n="dragRotateHint">Drag to rotate 3D building</span>
+            </div>
+
+            <!-- OTTV Gauge -->
+            <div style="margin-top:16px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600;">
+                <span data-i18n="ottvGaugeLbl">OTTV Benchmark Gauge</span>
+                <span id="ottvLimitText">HK Limit: 21 W m⁻²</span>
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-limit" id="gaugeLimitLine" style="left:42%;">
+                  <span class="gauge-limit-label" id="gaugeLimitLbl">21 W m⁻²</span>
+                </div>
+                <div class="gauge-marker" id="gaugeMarker" style="left:40.8%;"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted);">
+                <span>0 W m⁻²</span>
+                <span>25 W m⁻²</span>
+                <span>50+ W m⁻²</span>
+              </div>
+            </div>
+
+            <!-- Heat Breakdown Bar -->
+            <div style="margin-top:18px;">
+              <div style="font-size:0.84rem; font-weight:600; margin-bottom:4px;" data-i18n="heatBreakdownLbl">Heat Gain Breakdown (Conduction vs. Windows)</div>
+              <div class="breakdown-bar">
+                <div class="bar-seg-wall" id="barWall" style="width:11.6%;"></div>
+                <div class="bar-seg-roof" id="barRoof" style="width:0.8%;"></div>
+                <div class="bar-seg-win" id="barWin" style="width:87.6%;"></div>
+              </div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--brand);"></span> <span id="legWall">Walls: 12.0 kW</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--cool);"></span> <span id="legRoof">Roof: 0.8 kW</span></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--solar);"></span> <span id="legWin">Windows: 91.0 kW</span></span>
+              </div>
+            </div>
+
+            <!-- Live Formula -->
+            <div class="formula-panel">
+              <h4 data-i18n="liveFormula">Live Formula Substitution</h4>
+              <div id="ottvFormulas"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 3: GREEN BUILDING MAKEOVER (WAYS TO LOWER OTTV)    -->
+    <!-- ========================================================= -->
+    <section class="tab-panel" id="panel-makeover">
+      <div class="lab-grid wide-left">
+        <!-- Upgrade Controls -->
+        <div class="card">
+          <h2 class="card-title" data-i18n="makeoverControls">Energy-Saving Upgrades (Table 3.1c)</h2>
+          <p class="card-subtitle" data-i18n="makeoverSub">Toggle upgrades on a baseline Hong Kong office block (Wall 3000 m², Roof 500 m², Windows 1000 m²) to reduce OTTV below 21 W m⁻².</p>
+          <p class="assume-note" data-i18n="makeoverAssume">Illustrative model: U-values come from Table 3.1a, but the solar heat gains, orientation factors and temperature differences are assumed values for demonstration, not textbook data.</p>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="mGlazing" data-i18n="lblGlazing">Window Glass / Film (Table 3.1b)</label>
+            </div>
+            <select id="mGlazing">
+              <option value="single" data-i18n="glazeSingle">Single-glazed clear glass (Baseline)</option>
+              <option value="double" data-i18n="glazeDouble">Double-glazed window (Air gap, U ↓)</option>
+              <option value="tinted" data-i18n="glazeTinted">Tinted glass (Absorbs radiation, re-emits half)</option>
+              <option value="reflective" data-i18n="glazeReflective">Reflective glass (Reflects all solar radiation)</option>
+              <option value="lowe" data-i18n="glazeLowe">Low-e glass (Reflects IR &amp; UV, transmits visible)</option>
+              <option value="film" data-i18n="glazeFilm">Solar control window film (Reflects IR &amp; UV)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="mOrient" data-i18n="lblOrient">Primary Window Orientation</label>
+            </div>
+            <select id="mOrient">
+              <option value="west" data-i18n="orientWest">West-facing (Hotter in summer — prolonged afternoon sun)</option>
+              <option value="east" data-i18n="orientEast">East-facing (Morning sun)</option>
+              <option value="south" data-i18n="orientSouth">South-facing (Lower summer direct sun)</option>
+              <option value="north" data-i18n="orientNorth">North-facing (Least direct solar radiation)</option>
+            </select>
+          </div>
+
+          <div class="upgrade-list">
+            <label class="upgrade-item" id="uItemInsulation">
+              <div class="upgrade-info">
+                <strong data-i18n="upInsulTitle">Mineral Wool Wall Insulation (U ↓)</strong>
+                <span data-i18n="upInsulDesc">Composite wall with mineral wool (κ = 0.039) cuts wall U-value from 2.6 to 0.3 W m⁻² K⁻¹.</span>
+              </div>
+              <input type="checkbox" id="chkInsulation">
+            </label>
+
+            <label class="upgrade-item" id="uItemPaint">
+              <div class="upgrade-info">
+                <strong data-i18n="upPaintTitle">Light-Coloured Exterior Paint (ΔT ↓)</strong>
+                <span data-i18n="upPaintDesc">Reduces solar absorption on outer walls, lowering exterior surface temperature.</span>
+              </div>
+              <input type="checkbox" id="chkPaint">
+            </label>
+
+            <label class="upgrade-item" id="uItemRoof">
+              <div class="upgrade-info">
+                <strong data-i18n="upRoofTitle">Roof-top Garden (ΔT ↓, U ↓)</strong>
+                <span data-i18n="upRoofDesc">Provides shade, thermal insulation, and evaporative cooling on the roof.</span>
+              </div>
+              <input type="checkbox" id="chkRoof">
+            </label>
+
+            <label class="upgrade-item" id="uItemShading">
+              <div class="upgrade-info">
+                <strong data-i18n="upShadeTitle">Sun-Shading Devices (Overhangs)</strong>
+                <span data-i18n="upShadeDesc">Blocks direct high-angle sunlight while still allowing daylight inside.</span>
+              </div>
+              <input type="checkbox" id="chkShading">
+            </label>
+          </div>
+
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-sm" id="btnResetMakeover" data-i18n="resetUpgrades">Reset to Baseline</button>
+          </div>
+        </div>
+
+        <!-- Ray Diagram & Comparison -->
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpiBaseOTTV">Baseline OTTV</div>
+              <div class="kpi-val" id="mBaseOTTV">47.5 W m⁻²</div>
+              <div class="kpi-sub" data-i18n="kpiBaseSub">Uninsulated, West, Single-glazed</div>
+            </div>
+            <div class="kpi-card fail" id="mNewCard">
+              <div class="kpi-label" data-i18n="kpiUpOTTV">Upgraded OTTV</div>
+              <div class="kpi-val" id="mNewOTTV">47.5 W m⁻²</div>
+              <div class="kpi-sub" id="mNewStatus">FAIL (&gt; 21 W m⁻²)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpiACSave">AC Cooling Saved</div>
+              <div class="kpi-val" id="mSavedKW">0.0 kW</div>
+              <div class="kpi-sub" id="mSavedPct">0% reduction</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">
+              <span data-i18n="rayTitle">Interactive Window Solar Ray Diagram</span>
+              <span class="badge badge-pass" id="rayLightBadge">Visible Light: High</span>
+            </h3>
+            <div class="canvas-wrap">
+              <canvas id="rayCanvas" width="760" height="330" style="cursor:grab;"></canvas>
+              <span class="canvas-hint" data-i18n="dragRotateWinHint">Drag to rotate 3D window</span>
+            </div>
+            <div class="note-box" id="rayExplanation"></div>
+
+            <!-- Table 3.1b Reference -->
+            <div class="table-wrap">
+              <table id="glazingTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="thType">Glass / Film Type</th>
+                    <th data-i18n="thEffect">Effect on Solar Radiation</th>
+                    <th data-i18n="thHeatEff">Heat Reduction</th>
+                    <th data-i18n="thVisLight">Visible Light</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-g="tinted">
+                    <td data-i18n="tTinted">Tinted glass</td>
+                    <td data-i18n="tTintedEff">Absorbs all types of solar radiation</td>
+                    <td data-i18n="tTintedHeat">Not very effective (half re-emitted inward)</td>
+                    <td data-i18n="tReduced">Reduced</td>
+                  </tr>
+                  <tr data-g="reflective">
+                    <td data-i18n="tReflect">Reflective glass</td>
+                    <td data-i18n="tReflectEff">Reflects all types of solar radiation</td>
+                    <td data-i18n="tEffective">Effective</td>
+                    <td data-i18n="tReduced">Reduced</td>
+                  </tr>
+                  <tr data-g="lowe">
+                    <td data-i18n="tLowe">Low-e glass</td>
+                    <td data-i18n="tLoweEff">Mainly reflects IR and UV radiation</td>
+                    <td data-i18n="tEffective">Effective</td>
+                    <td data-i18n="tSlightly">Slightly reduced</td>
+                  </tr>
+                  <tr data-g="film">
+                    <td data-i18n="tFilm">Solar control window film</td>
+                    <td data-i18n="tLoweEff">Mainly reflects IR and UV radiation</td>
+                    <td data-i18n="tEffective">Effective</td>
+                    <td data-i18n="tSlightly">Slightly reduced</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 4: ONE-CLICK HKDSE & TEXTBOOK SCENARIO PRESETS     -->
+    <!-- ========================================================= -->
+    <section class="tab-panel" id="panel-presets">
+      <div class="presets-grid">
+        <!-- Example 1 -->
+        <div class="preset-card">
+          <div>
+            <span class="preset-tag" data-i18n="tagEx1">Textbook p. 88 · Example 1</span>
+            <h3 data-i18n="pEx1Title">Concrete Wall Conduction</h3>
+            <p data-i18n="pEx1Desc">Air-conditioned room with a 10 cm thick concrete wall of area 9 m², inner 25 °C, outer 33 °C.</p>
+          </div>
+          <div class="preset-meta">κ = 1.10 W m⁻¹ K⁻¹ · d = 0.10 m → Q/t = 792 W</div>
+          <button type="button" class="btn btn-primary" data-preset="ex1" data-i18n="loadInLab">Load in Conduction Lab</button>
+        </div>
+
+        <!-- Example 3 -->
+        <div class="preset-card">
+          <div>
+            <span class="preset-tag" data-i18n="tagEx3">Textbook p. 92 · Example 3</span>
+            <h3 data-i18n="pEx3Title">Composite Wall (Concrete + Wood Fibre)</h3>
+            <p data-i18n="pEx3Desc">Two-layer wall with U_c = 5.5 and U_w = 0.95 W m⁻² K⁻¹, maintained at 32 °C and 25 °C.</p>
+          </div>
+          <div class="preset-meta">U = 0.810 W m⁻² K⁻¹ · T_j = 31.0 °C</div>
+          <button type="button" class="btn btn-primary" data-preset="ex3" data-i18n="loadInLab">Load in Conduction Lab</button>
+        </div>
+
+        <!-- Ex 3.1 Q8 -->
+        <div class="preset-card">
+          <div>
+            <span class="preset-tag" data-i18n="tagQ8">Textbook p. 105 · Exercise 3.1 Q8</span>
+            <h3 data-i18n="pQ8Title">Double-Glazed Window (3-Layer)</h3>
+            <p data-i18n="pQ8Desc">80 cm × 60 cm window: two 3 mm glass panes (κ = 1.05) + 5 mm air gap (κ = 0.025), ΔT = 8 °C.</p>
+          </div>
+          <div class="preset-meta">U = 4.86 W m⁻² K⁻¹ · Q/t = 18.7 W</div>
+          <button type="button" class="btn btn-primary" data-preset="ex31q8" data-i18n="loadInLab">Load in Conduction Lab</button>
+        </div>
+
+        <!-- Example 6 -->
+        <div class="preset-card">
+          <div>
+            <span class="preset-tag" data-i18n="tagEx6">Textbook p. 97 · Example 6</span>
+            <h3 data-i18n="pEx6Title">Building Tower OTTV Calculation</h3>
+            <p data-i18n="pEx6Desc">Walls 4000 m² (U=0.6), Roof 400 m² (U=0.4), Windows 700 m² (130 W m⁻²), ΔT = 5 °C.</p>
+          </div>
+          <div class="preset-meta">Q_C = 12 800 W · Q_S = 91 000 W → OTTV = 20.4 W m⁻²</div>
+          <button type="button" class="btn btn-primary" data-preset="ex6" data-i18n="loadInOTTV">Load in 3D OTTV Simulator</button>
+        </div>
+
+        <!-- HKDSE 2021 Q3.4 -->
+        <div class="preset-card">
+          <div>
+            <span class="preset-tag" data-i18n="tagDse21">Textbook p. 125 · HKDSE 2021 P2 Q3.4</span>
+            <h3 data-i18n="pDse21Title">Maximum Number of Windows (OTTV Limit)</h3>
+            <p data-i18n="pDse21Desc">35 m × 40 m × 50 m concrete building (U=2.0), windows 2 m × 3 m (U=5.7), ΔT = 10 °C, limit 24 W m⁻².</p>
+          </div>
+          <div class="preset-meta">Max Windows = 160 (OTTV = 23.99 W m⁻² ≤ 24)</div>
+          <button type="button" class="btn btn-primary" data-preset="dse2021" data-i18n="loadInOTTV">Load in 3D OTTV Simulator</button>
+        </div>
+
+        <!-- DSE Practice 1 -->
+        <div class="preset-card">
+          <div>
+            <span class="preset-tag" data-i18n="tagDse17">Textbook p. 95 · DSE Practice 1</span>
+            <h3 data-i18n="pDse17Title">Container Office &amp; AC Cooling Capacity</h3>
+            <p data-i18n="pDse17Desc">Steel walls/roof 52 m² (U=0.5), windows/door 772 W, 4 people (120 W each), equipment 80 W.</p>
+          </div>
+          <div class="preset-meta">954 W · 1514 W</div>
+          <button type="button" class="btn btn-primary" id="btnScrollContainer" data-i18n="openContainerSim">Explore Interactive Model Below</button>
+        </div>
+
+        <!-- Example 4 -->
+        <div class="preset-card">
+          <div>
+            <span class="preset-tag" data-i18n="tagEx4">Textbook p. 93 · Example 4</span>
+            <h3 data-i18n="pEx4Title">Wall with Windows (Conduction)</h3>
+            <p data-i18n="pEx4Desc">A wall 50 m wide and 170 m tall has 552 windows of 8.7 m² each. U(window) = 2.8, U(wall) = 4.2 W m⁻² K⁻¹, ΔT = 8 °C.</p>
+          </div>
+          <div class="preset-meta">108 000 W + 124 000 W = 232 000 W</div>
+          <button type="button" class="btn btn-primary" data-sol="solEx4" data-i18n="showSolution">Show / hide solution</button>
+          <div class="solution-box" id="solEx4"></div>
+        </div>
+
+        <!-- Example 5 -->
+        <div class="preset-card">
+          <div>
+            <span class="preset-tag" data-i18n="tagEx5">Textbook p. 94 · Example 5</span>
+            <h3 data-i18n="pEx5Title">Single vs Double Glazing under a Lamp</h3>
+            <p data-i18n="pEx5Desc">A box heated by a 200 W lamp warms up by almost the same amount with a single- or double-glazed window. Why?</p>
+          </div>
+          <div class="preset-meta" data-i18n="pEx5Meta">U-value → conduction only · lamp heat → radiation</div>
+          <button type="button" class="btn btn-primary" id="btnEx5" data-i18n="ex5Btn">Show in Green Makeover tab</button>
+        </div>
+      </div>
+
+      <!-- Dedicated Interactive Simulator for DSE Practice 1: Container Office -->
+      <div class="card" id="containerOfficeCard">
+        <h2 class="card-title">
+          <span data-i18n="coTitle">Interactive Walkthrough: DSE Practice 1 — Container Office (p. 95)</span>
+          <span class="badge badge-pass" id="coStatusBadge">AC Sufficient (1514 W)</span>
+        </h2>
+        <p class="card-subtitle" data-i18n="coSub">Adjust exterior temperature, sunlight exposure, and occupants to demonstrate parts (a), (b), and (c) in class.</p>
+
+        <div class="lab-grid">
+          <div>
+            <div class="control-group">
+              <div class="control-header">
+                <label for="coAirT" data-i18n="coLblExtT">Exterior Surface Temp (T_H)</label>
+                <span class="control-value" id="valCoTH">32 °C</span>
+              </div>
+              <input type="range" id="coAirT" min="26" max="45" step="1" value="32">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="coPeople" data-i18n="coLblPeople">People Inside (120 W each)</label>
+                <span class="control-value" id="valCoPeople">4</span>
+              </div>
+              <input type="range" id="coPeople" min="0" max="10" step="1" value="4">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label for="coEquip" data-i18n="coLblEquip">Electrical Equipment Heat</label>
+                <span class="control-value" id="valCoEquip">80 W</span>
+              </div>
+              <input type="range" id="coEquip" min="0" max="500" step="20" value="80">
+            </div>
+
+            <div class="control-group" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+              <label class="upgrade-item" id="coSunLabel">
+                <div class="upgrade-info">
+                  <strong data-i18n="coSunTitle">Part (c)(ii): Direct Sunlight Falls on Office</strong>
+                  <span data-i18n="coSunDesc">Exterior surface absorbs radiation (T_H rises +6 °C above air temp) + extra solar radiation (+300 W) enters via window.</span>
+                </div>
+                <input type="checkbox" id="chkCoSun">
+              </label>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" class="btn btn-sm" id="btnCoPartA" data-i18n="coBtnBase">Reset: Part (a)/(b) (32 °C)</button>
+              <button type="button" class="btn btn-sm" id="btnCoPartCi" data-i18n="coBtnCi">Test Part (c)(i) (35 °C)</button>
+              <button type="button" class="btn btn-sm" id="btnCoPartCii" data-i18n="coBtnCii">Test Part (c)(ii) (Sunlight)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label" data-i18n="coKpiEnv">Building Envelope Heat Gain</div>
+                <div class="kpi-val" id="coResEnv">954 W</div>
+                <div class="kpi-sub" id="coResEnvSub">Steel: 182 W + Win/Door: 772 W</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label" data-i18n="coKpiInt">Internal Heat Sources</div>
+                <div class="kpi-val" id="coResInt">560 W</div>
+                <div class="kpi-sub" id="coResIntSub">4 × 120 W + 80 W</div>
+              </div>
+              <div class="kpi-card pass" id="coCapCard">
+                <div class="kpi-label" data-i18n="coKpiAC">Min AC Cooling Capacity</div>
+                <div class="kpi-val" id="coResAC">1514 W</div>
+                <div class="kpi-sub" id="coResACSub">Matches installed 1514 W AC</div>
+              </div>
+            </div>
+
+            <div class="formula-panel" style="margin-top:0;">
+              <h4 data-i18n="liveFormula">Live Formula Substitution</h4>
+              <div id="coFormulas"></div>
+            </div>
+
+            <div class="warn-box" id="coMistakeBox" data-i18n="coMistake">
+              <strong>HKDSE Common Mistake (p. 95):</strong> Radiation does NOT affect conduction directly — it raises the exterior surface temperature T_H above the air temperature, which in turn increases conduction Q/t = UA(T_H − T_C), in addition to direct radiation through windows.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 5: CALCULATION CHALLENGE -->
+    <section class="tab-panel" id="panel-practice">
+      <div class="card pq-card">
+        <h2 class="card-title"><span data-i18n="pqTitle">Calculation Challenge</span><span class="pq-score" id="pqScore"></span></h2>
+        <p class="card-subtitle" data-i18n="pqSub">Random questions in the style of the textbook. Answers within ±2% are accepted.</p>
+        <div class="pq-type" id="pqTypes"></div>
+        <div id="pqBody"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ============================================================
+       BILINGUAL DICTIONARY (Official HKDSE Book E3 Ch. 3.1 Terms)
+       ============================================================ */
+    const I18N = {
+      en: {
+        appTitle: "Heat Conduction & OTTV Interactive Physics Lab",
+        appSubtitle: "HKDSE Physics Book E3 Ch. 3.1 — Energy Efficiency in Buildings",
+        tab1: "1. Conduction & Composite Wall Lab",
+        tab2: "2. Building Envelope & OTTV",
+        tab3: "3. Green Building Makeover",
+        tab4: "4. HKDSE & Textbook Presets",
+        clearPreset: "Clear Preset",
+        condControls: "Wall & Temperature Controls",
+        modeSingle: "Single Wall",
+        modeComp2: "2 Layers",
+        modeComp3: "3 Layers",
+        lblTH: "Hotter Side Temp (T_H)",
+        lblTC: "Colder Side Temp (T_C)",
+        lblArea: "Wall Surface Area (A)",
+        lblMaterial: "Material (Fig 3.1d)",
+        lblThick: "Wall Thickness (d)",
+        quickEx3: "Concrete + Wood Fibre (Ex. 3)",
+        quickDG: "Double-Glazed (Glass+Air+Glass)",
+        kpiHeatRate: "Rate of Heat Transfer (Q/t)",
+        kpiUVal: "Overall U-value (U)",
+        kpiUSub: "Lower U = Better insulator",
+        kpiDT: "Temp Difference (ΔT)",
+        condVisTitle: "Cross-Section of the Wall & Temperature Change",
+        liveFormula: "Live Formula Substitution",
+        ottvControls: "Building Envelope Parameters",
+        lblWidth: "Width (m)",
+        lblDepth: "Depth (m)",
+        lblHeight: "Height (m)",
+        lblWWR: "Window-to-Wall Ratio (WWR)",
+        lblWinCount: "Number of Windows (2 m × 3 m each)",
+        lblUWall: "Wall U-value (U_w)",
+        lblURoof: "Roof U-value (U_r)",
+        lblDTeq: "Equivalent Temp Difference (ΔT)",
+        lblWinCalcMode: "Window Heat Gain Input",
+        winModeFlux: "Heat Gain per Unit Area (W m⁻²)",
+        winModeUval: "Window U-value (W m⁻² K⁻¹)",
+        lblWinFlux: "Window Heat Gain / Area (q_S)",
+        lblWinU: "Window U-value (U_g)",
+        resetView: "Reset 3D View",
+        loadEx6: "Load Example 6",
+        kpiOTTV: "Building OTTV",
+        kpiTotalHeat: "Total Heat Gain",
+        kpiWinShare: "Window Share of Heat",
+        ottv3DTitle: "Building Envelope: Heat Gain",
+        dragRotateHint: "Drag to rotate 3D building",
+        dragRotateWallHint: "Drag to rotate 3D wall",
+        dragRotateWinHint: "Drag to rotate 3D window",
+        ottvGaugeLbl: "OTTV Benchmark Gauge",
+        heatBreakdownLbl: "Heat Gain Breakdown (Conduction vs. Windows)",
+        makeoverControls: "Energy-Saving Upgrades (Table 3.1c)",
+        makeoverSub: "Toggle upgrades on a baseline Hong Kong office block (Wall 3000 m², Roof 500 m², Windows 1000 m²) to reduce OTTV below 21 W m⁻².",
+        lblGlazing: "Window Glass / Film (Table 3.1b)",
+        glazeSingle: "Single-glazed clear glass (Baseline)",
+        glazeDouble: "Double-glazed window (conduction ↓, radiation ≈ same)",
+        glazeTinted: "Tinted glass (Absorbs radiation, re-emits half)",
+        glazeReflective: "Reflective glass (Reflects all solar radiation)",
+        glazeLowe: "Low-e glass (Reflects IR & UV, transmits visible)",
+        glazeFilm: "Solar control window film (Reflects IR & UV)",
+        lblOrient: "Primary Window Orientation",
+        orientWest: "West-facing (Hotter in summer — prolonged afternoon sun)",
+        orientEast: "East-facing (Morning sun)",
+        orientSouth: "South-facing (Lower summer direct sun)",
+        orientNorth: "North-facing (Least direct solar radiation)",
+        upInsulTitle: "Mineral Wool Wall Insulation (U ↓)",
+        upInsulDesc: "Composite wall with mineral wool (κ = 0.039) cuts wall U-value from 2.6 to 0.3 W m⁻² K⁻¹.",
+        upPaintTitle: "Light-Coloured Exterior Paint (ΔT ↓)",
+        upPaintDesc: "Reduces solar absorption on outer walls, lowering exterior surface temperature.",
+        upRoofTitle: "Roof-top Garden (ΔT ↓, U ↓)",
+        upRoofDesc: "Provides shade, thermal insulation, and evaporative cooling on the roof.",
+        upShadeTitle: "Sun-Shading Devices (Overhangs)",
+        upShadeDesc: "Blocks direct high-angle sunlight while still allowing daylight inside.",
+        resetUpgrades: "Reset to Baseline",
+        kpiBaseOTTV: "Baseline OTTV",
+        kpiBaseSub: "Uninsulated, West, Single-glazed",
+        kpiUpOTTV: "Upgraded OTTV",
+        kpiACSave: "AC Cooling Saved",
+        rayTitle: "What Happens to Sunlight at the Window",
+        thType: "Glass / Film Type",
+        thEffect: "Effect on Solar Radiation",
+        thHeatEff: "Heat Reduction",
+        thVisLight: "Visible Light",
+        tTinted: "Tinted glass",
+        tTintedEff: "Absorbs all types of solar radiation",
+        tTintedHeat: "Not very effective (half re-emitted inward)",
+        tReflect: "Reflective glass",
+        tReflectEff: "Reflects all types of solar radiation",
+        tLowe: "Low-e glass",
+        tLoweEff: "Mainly reflects IR and UV radiation",
+        tFilm: "Solar control window film",
+        tEffective: "Effective",
+        tReduced: "Reduced",
+        tSlightly: "Slightly reduced",
+        pEx1Title: "Concrete Wall Conduction",
+        pEx1Desc: "Air-conditioned room with a 10 cm thick concrete wall of area 9 m², inner 25 °C, outer 33 °C.",
+        pEx3Title: "Composite Wall (Concrete + Wood Fibre)",
+        pEx3Desc: "Two-layer wall with U_c = 5.5 and U_w = 0.95 W m⁻² K⁻¹, maintained at 32 °C and 25 °C.",
+        pQ8Title: "Double-Glazed Window (3-Layer)",
+        pQ8Desc: "80 cm × 60 cm window: two 3 mm glass panes (κ = 1.05) + 5 mm air gap (κ = 0.025), ΔT = 8 °C.",
+        pEx6Title: "Building Tower OTTV Calculation",
+        pEx6Desc: "Walls 4000 m² (U=0.6), Roof 400 m² (U=0.4), Windows 700 m² (130 W m⁻²), ΔT = 5 °C.",
+        pDse21Title: "Maximum Number of Windows (OTTV Limit)",
+        pDse21Desc: "35 m × 40 m × 50 m concrete building (U=2.0), windows 2 m × 3 m (U=5.7), ΔT = 10 °C, limit 24 W m⁻².",
+        pDse17Title: "Container Office & AC Cooling Capacity",
+        pDse17Desc: "Steel walls/roof 52 m² (U=0.5), windows/door 772 W, 4 people (120 W each), equipment 80 W.",
+        loadInLab: "Load in Conduction Lab",
+        loadInOTTV: "Load in OTTV Simulator",
+        openContainerSim: "Explore Interactive Model Below",
+        coTitle: "Interactive Walkthrough: DSE Practice 1 — Container Office (p. 95)",
+        coSub: "Adjust exterior temperature, sunlight exposure, and occupants to demonstrate parts (a), (b), and (c) in class.",
+        coLblExtT: "Exterior Surface Temp (T_H)",
+        coLblPeople: "People Inside (120 W each)",
+        coLblEquip: "Electrical Equipment Heat",
+        coSunTitle: "Part (c)(ii): Direct Sunlight Falls on Office",
+        coSunDesc: "Assumed values for demonstration: the exterior surface absorbs radiation so T_H rises 6 °C above the air temperature, and an extra 300 W of solar radiation enters through the window.",
+        coBtnBase: "Reset: Part (a)/(b) (32 °C)",
+        coBtnCi: "Test Part (c)(i) (35 °C)",
+        coBtnCii: "Test Part (c)(ii) (Sunlight)",
+        coKpiEnv: "Building Envelope Heat Gain",
+        coKpiInt: "Internal Heat Sources",
+        coKpiAC: "Min AC Cooling Capacity",
+        tab5: "5. Calculation Challenge",
+        winModeBoth: "Both: conduction (U) + radiation (W m⁻²)",
+        makeoverAssume: "Illustrative model: U-values come from Table 3.1a, but the solar heat gains, orientation factors and temperature differences are assumed values for demonstration, not textbook data.",
+        tagEx1: "Textbook p. 88 · Example 1", tagEx3: "Textbook p. 92 · Example 3", tagQ8: "Textbook p. 105 · Exercise 3.1 Q8",
+        tagEx6: "Textbook p. 97 · Example 6", tagDse21: "Textbook p. 125 · HKDSE 2021 P2 Q3.4", tagDse17: "Textbook p. 95 · DSE Practice 1",
+        tagEx4: "Textbook p. 93 · Example 4", tagEx5: "Textbook p. 94 · Example 5",
+        pEx4Title: "Wall with Windows (Conduction)",
+        pEx4Desc: "A wall 50 m wide and 170 m tall has 552 windows of 8.7 m² each. U(window) = 2.8, U(wall) = 4.2 W m⁻² K⁻¹, ΔT = 8 °C.",
+        pEx5Title: "Single vs Double Glazing under a Lamp",
+        pEx5Desc: "A box heated by a 200 W lamp warms up by almost the same amount with a single- or double-glazed window. Why?",
+        pEx5Meta: "U-value → conduction only · lamp heat → radiation",
+        showSolution: "Show / hide solution",
+        ex5Btn: "Show in Green Makeover tab",
+        pqTitle: "Calculation Challenge",
+        pqSub: "Random questions in the style of the textbook. Answers within ±2% are accepted.",
+        coMistake: "<strong>HKDSE Common Mistake (p. 95):</strong> Radiation does NOT affect conduction directly — it raises the exterior surface temperature T_H above the air temperature, which in turn increases conduction Q/t = UA(T_H − T_C), in addition to direct radiation through windows."
+      },
+      zh: {
+        appTitle: "熱傳導與總熱傳送值 (OTTV) 互動物理實驗室",
+        appSubtitle: "HKDSE 物理 選修 E3 第 3.1 節 — 建築物的能源效益",
+        tab1: "1. 熱傳導與複合牆實驗室",
+        tab2: "2. 建築物外殼與 OTTV",
+        tab3: "3. 節能建築改造",
+        tab4: "4. DSE 及課本情景預設",
+        clearPreset: "清除預設",
+        condControls: "牆壁與溫度控制",
+        modeSingle: "單層牆壁",
+        modeComp2: "雙層複合牆",
+        modeComp3: "三層複合結構",
+        lblTH: "較熱一側溫度 (T_H)",
+        lblTC: "較冷一側溫度 (T_C)",
+        lblArea: "牆壁表面面積 (A)",
+        lblMaterial: "物料 (圖 3.1d 導熱率 κ)",
+        lblThick: "牆壁厚度 (d)",
+        quickEx3: "混凝土 + 木纖維 (例題 3)",
+        quickDG: "雙層玻璃窗 (玻璃+空氣+玻璃)",
+        kpiHeatRate: "熱傳導速率 (Q/t)",
+        kpiUVal: "整體熱傳送係數 (U 值)",
+        kpiUSub: "U 值越低 = 隔熱效能越佳",
+        kpiDT: "溫度差 (ΔT)",
+        condVisTitle: "牆的截面與温度變化",
+        liveFormula: "實時公式代入計算",
+        ottvControls: "建築物外殼參數",
+        lblWidth: "闊度 (m)",
+        lblDepth: "深度 (m)",
+        lblHeight: "高度 (m)",
+        lblWWR: "窗牆比例 (WWR)",
+        lblWinCount: "窗戶數目 (每扇 2 m × 3 m)",
+        lblUWall: "牆壁 U 值 (U_w)",
+        lblURoof: "屋頂 U 值 (U_r)",
+        lblDTeq: "等效溫差 (ΔT)",
+        lblWinCalcMode: "窗戶得熱計算方式",
+        winModeFlux: "單位面積得熱率 (W m⁻²)",
+        winModeUval: "窗戶 U 值 (W m⁻² K⁻¹)",
+        lblWinFlux: "窗戶單位面積得熱 (q_S)",
+        lblWinU: "窗戶 U 值 (U_g)",
+        resetView: "重設 3D 視角",
+        loadEx6: "載入例題 6",
+        kpiOTTV: "總熱傳送值 (OTTV)",
+        kpiTotalHeat: "總得熱速率",
+        kpiWinShare: "窗戶得熱佔比",
+        ottv3DTitle: "建築物外殼的得熱",
+        dragRotateHint: "拖曳滑鼠旋轉 3D 建築",
+        dragRotateWallHint: "拖曳滑鼠旋轉 3D 牆壁模型",
+        dragRotateWinHint: "拖曳滑鼠旋轉 3D 窗戶模型",
+        ottvGaugeLbl: "OTTV 法規基準儀表",
+        heatBreakdownLbl: "得熱分佈（傳導 vs 窗戶）",
+        makeoverControls: "降低 OTTV 的節能措施 (表 3.1c)",
+        makeoverSub: "在香港基準辦公大樓（牆 3000 m²、屋頂 500 m²、窗 1000 m²）套用節能改造，將 OTTV 降至 21 W m⁻² 以下。",
+        lblGlazing: "窗戶玻璃 / 太陽隔熱膜 (表 3.1b)",
+        glazeSingle: "單層普通玻璃 (基準)",
+        glazeDouble: "雙層玻璃窗 (傳導 ↓，輻射差不多)",
+        glazeTinted: "有色玻璃 (吸收輻射，一半再放射入室內)",
+        glazeReflective: "反光玻璃 (反射所有太陽輻射)",
+        glazeLowe: "低放射率玻璃 Low-e (反射紅外線及紫外線)",
+        glazeFilm: "太陽隔熱膜 (反射紅外線及紫外線)",
+        lblOrient: "主要窗戶朝向",
+        orientWest: "向西 (夏季較熱 — 日照時間較長)",
+        orientEast: "向東 (上午日照)",
+        orientSouth: "向南 (夏季直射陽光較少)",
+        orientNorth: "向北 (最少直接太陽輻射)",
+        upInsulTitle: "礦棉隔熱牆壁 (U ↓)",
+        upInsulDesc: "於磚牆加入礦棉 (κ = 0.039)，牆壁 U 值由 2.6 降至 0.3 W m⁻² K⁻¹。",
+        upPaintTitle: "外牆髹上淺色油漆 (ΔT ↓)",
+        upPaintDesc: "減少外表面吸收太陽輻射，降低外牆表面溫度。",
+        upRoofTitle: "天台花園 (ΔT ↓, U ↓)",
+        upRoofDesc: "提供遮蔭、隔熱及蒸發冷卻，降低屋頂得熱。",
+        upShadeTitle: "遮陽裝置 (窗簷)",
+        upShadeDesc: "減少陽光直接照射窗戶，同時保持良好自然採光。",
+        resetUpgrades: "重設為基準建築",
+        kpiBaseOTTV: "基準 OTTV",
+        kpiBaseSub: "無隔熱、向西、單層玻璃",
+        kpiUpOTTV: "改造後 OTTV",
+        kpiACSave: "節省冷氣製冷量",
+        rayTitle: "陽光射到窗戶時會怎樣",
+        thType: "玻璃 / 隔熱膜種類",
+        thEffect: "對太陽輻射的作用",
+        thHeatEff: "減少得熱效能",
+        thVisLight: "進入室內的可見光",
+        tTinted: "有色玻璃",
+        tTintedEff: "吸收所有種類的太陽輻射",
+        tTintedHeat: "效能不太高（吸收的能量約一半再放射入室內）",
+        tReflect: "反光玻璃",
+        tReflectEff: "反射所有種類的太陽輻射",
+        tLowe: "低放射率玻璃 (Low-e)",
+        tLoweEff: "主要反射紅外線 (IR) 及紫外線 (UV)",
+        tFilm: "太陽隔熱膜",
+        tEffective: "有效",
+        tReduced: "減少",
+        tSlightly: "輕微減少",
+        pEx1Title: "混凝土牆熱傳導計算",
+        pEx1Desc: "冷氣房間的 10 cm 厚混凝土外牆面積 9 m²，內外表面溫度為 25 °C 及 33 °C。",
+        pEx3Title: "複合牆壁 (混凝土 + 木纖維)",
+        pEx3Desc: "雙層牆 U_c = 5.5 及 U_w = 0.95 W m⁻² K⁻¹，兩側維持 32 °C 及 25 °C。",
+        pQ8Title: "雙層玻璃窗 (三層結構)",
+        pQ8Desc: "80 cm × 60 cm 窗戶：兩層 3 mm 玻璃 (κ=1.05) + 5 mm 空氣層 (κ=0.025)，ΔT = 8 °C。",
+        pEx6Title: "大廈總熱傳送值 (OTTV) 計算",
+        pEx6Desc: "牆 4000 m² (U=0.6)、屋頂 400 m² (U=0.4)、窗 700 m² (130 W m⁻²)，ΔT = 5 °C。",
+        pDse21Title: "不超逾 OTTV 上限的最大窗戶數目",
+        pDse21Desc: "35 m × 40 m × 50 m 混凝土大廈 (U=2.0)，每扇窗 2 m × 3 m (U=5.7)，ΔT = 10 °C，上限 24 W m⁻²。",
+        pDse17Title: "貨櫃辦公室與冷氣機製冷量",
+        pDse17Desc: "鋼牆及屋頂 52 m² (U=0.5)、窗門得熱 772 W、4 人 (各 120 W)、電器 80 W。",
+        loadInLab: "載入至熱傳導實驗室",
+        loadInOTTV: "載入至 OTTV 模擬器",
+        openContainerSim: "於下方互動模擬",
+        coTitle: "互動課堂演示：DSE 練習 1 — 貨櫃辦公室 (p. 95)",
+        coSub: "調校外牆溫度、陽光照射及室內人數，即時演示 (a)、(b) 及 (c) 部概念。",
+        coLblExtT: "外牆表面溫度 (T_H)",
+        coLblPeople: "室內人數 (每人 120 W)",
+        coLblEquip: "電器發熱功率",
+        coSunTitle: "(c)(ii) 部：陽光直接照射辦公室",
+        coSunDesc: "示範用的假設數值：外表面吸收輻射，令 T_H 比氣溫高 6 °C；另有 300 W 太陽輻射經窗戶進入。",
+        coBtnBase: "重設：(a)/(b) 部 (32 °C)",
+        coBtnCi: "測試 (c)(i) 部 (35 °C)",
+        coBtnCii: "測試 (c)(ii) 部 (陽光照射)",
+        coKpiEnv: "建築物外殼總得熱",
+        coKpiInt: "室內熱源 (人 + 電器)",
+        coKpiAC: "冷氣機最低製冷量",
+        tab5: "5. 計算挑戰",
+        winModeBoth: "兩者：傳導 (U 值) + 輻射 (W m⁻²)",
+        makeoverAssume: "示範模型：U 值取自表 3.1a，但太陽輻射得熱、朝向系數及溫差均為示範用的假設數值，並非課本數據。",
+        tagEx1: "課本 p.88 · 例題 1", tagEx3: "課本 p.92 · 例題 3", tagQ8: "課本 p.105 · 練習 3.1 Q8",
+        tagEx6: "課本 p.97 · 例題 6", tagDse21: "課本 p.125 · DSE 2021 卷二 Q3.4", tagDse17: "課本 p.95 · DSE 訓練 1",
+        tagEx4: "課本 p.93 · 例題 4", tagEx5: "課本 p.94 · 例題 5",
+        pEx4Title: "有窗的牆（熱傳導）",
+        pEx4Desc: "一幅牆闊 50 m、高 170 m，牆上有 552 扇每扇 8.7 m² 的窗。窗的 U 值 = 2.8，牆的 U 值 = 4.2 W m⁻² K⁻¹，溫差 = 8 °C。",
+        pEx5Title: "燈照下的單層與雙層玻璃窗",
+        pEx5Desc: "用 200 W 燈照射箱子，裝單層或雙層玻璃窗，箱內溫度上升幾乎相同。為甚麼？",
+        pEx5Meta: "U 值 → 只關乎傳導 · 燈的熱 → 主要經輻射",
+        showSolution: "顯示／隱藏題解",
+        ex5Btn: "在「節能建築改造」分頁顯示",
+        pqTitle: "計算挑戰",
+        pqSub: "隨機出題，題型參照課本。答案誤差在 ±2% 以內即當正確。",
+        coMistake: "<strong>HKDSE 常見錯誤 (p. 95)：</strong> 輻射不會直接影響熱傳導，而是先令外表面溫度 T_H 上升至高於氣溫，從而增加傳導速率 Q/t = UA(T_H − T_C)，同時亦有輻射經窗戶直接進入室內。"
+      }
+    };
+
+    let lang = "zh";
+
+    function t(key) {
+      return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+    }
+
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (key === "coMistake") {
+          el.innerHTML = t(key);
+        } else {
+          el.textContent = t(key);
+        }
+      });
+      // Update material dropdown labels
+      const matSel = document.getElementById("cMaterial");
+      Array.from(matSel.options).forEach(opt => {
+        const name = lang === "zh" ? opt.dataset.nameZh : opt.dataset.nameEn;
+        opt.textContent = `${name} (κ = ${opt.value})`;
+      });
+      document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnLangZh").classList.toggle("active", lang === "zh");
+      const banner = document.getElementById("presetBanner");
+      if (banner.classList.contains("visible") && banner.dataset.en) {
+        document.getElementById("presetBannerText").innerHTML = lang === "zh" ? banner.dataset.zh : banner.dataset.en;
+      }
+      renderCompositeInputs();
+      updateConduction();
+      updateOTTV();
+      updateMakeover();
+      updateContainerOffice();
+      if (typeof renderEx4Solution === "function") renderEx4Solution();
+      if (typeof renderPQ === "function" && pq) renderPQ();
+      document.documentElement.lang = lang === "zh" ? "zh-HK" : "en";
+    }
+
+    document.getElementById("btnLangEn").addEventListener("click", () => { lang = "en"; applyLanguage(); });
+    document.getElementById("btnLangZh").addEventListener("click", () => { lang = "zh"; applyLanguage(); });
+
+    /* ============================================================
+       TAB SWITCHING & PRESET BANNER
+       ============================================================ */
+    let currentTab = "conduction";
+    let redraw = true;
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tabId));
+      const banner = document.getElementById("presetBanner");
+      banner.classList.toggle("visible", banner.dataset.on === "1" && banner.dataset.tab === tabId);
+      redraw = true;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function showPresetBanner(msgEn, msgZh) {
+      const banner = document.getElementById("presetBanner");
+      banner.dataset.en = msgEn;
+      banner.dataset.zh = msgZh;
+      document.getElementById("presetBannerText").innerHTML = lang === "zh" ? msgZh : msgEn;
+      banner.dataset.on = "1";
+      banner.dataset.tab = currentTab;
+      banner.classList.add("visible");
+    }
+
+    document.getElementById("btnDismissPreset").addEventListener("click", () => {
+      document.getElementById("presetBanner").classList.remove("visible");
+      document.getElementById("presetBanner").dataset.on = "0";
+      ottvState.limit = 21;
+      ottvState.dse2021Mode = false;
+      document.getElementById("dseWindowCountGroup").style.display = "none";
+      updateOTTV();
+    });
+
+    /* ============================================================
+       MODULE 1: CONDUCTION & COMPOSITE WALL LAB
+       ============================================================ */
+    let wallMode = "single"; // "single" | "comp2" | "comp3"
+    // Each layer: thermal conductivity k (W m^-1 K^-1) and thickness d (m); U = k / d
+    let compLayers = [
+      { nameEn: "Concrete", nameZh: "混凝土", k: 1.10, d: 0.20, color: "#94a3b8" },
+      { nameEn: "Wood fibre", nameZh: "木纖維", k: 0.0475, d: 0.05, color: "#d9a05b" },
+      { nameEn: "Glass", nameZh: "玻璃", k: 1.05, d: 0.003, color: "#7dd3fc" }
+    ];
+    const layerU = L => L.k / L.d;
+
+    const LAYER_PRESETS = [
+      { nameEn: "Concrete", nameZh: "混凝土", k: 1.10, d: 0.20, color: "#94a3b8" },
+      { nameEn: "Wood fibre", nameZh: "木纖維", k: 0.0475, d: 0.05, color: "#d9a05b" },
+      { nameEn: "Brick", nameZh: "磚", k: 0.95, d: 0.20, color: "#c26d53" },
+      { nameEn: "Light weight concrete", nameZh: "輕質混凝土", k: 0.44, d: 0.10, color: "#a8b3c4" },
+      { nameEn: "Mineral wool felt", nameZh: "礦棉氈", k: 0.039, d: 0.05, color: "#eab308" },
+      { nameEn: "Wood", nameZh: "木材", k: 0.14, d: 0.02, color: "#b7791f" },
+      { nameEn: "Glass", nameZh: "玻璃", k: 1.05, d: 0.003, color: "#7dd3fc" },
+      { nameEn: "Air gap", nameZh: "空氣層", k: 0.025, d: 0.005, color: "#e0f2fe" }
+    ];
+    const fmtU = u => u >= 100 ? u.toFixed(0) : u >= 10 ? u.toFixed(1) : u.toFixed(2);
+
+    function renderCompositeInputs() {
+      const container = document.getElementById("layerInputsContainer");
+      const count = wallMode === "comp3" ? 3 : 2;
+      let html = "";
+      for (let i = 0; i < count; i++) {
+        const L = compLayers[i];
+        const lName = lang === "zh" ? L.nameZh : L.nameEn;
+        html += `
+          <div class="layer-box">
+            <div class="layer-box-head">
+              <span><span class="layer-dot" style="background:${L.color}"></span>${lang === "zh" ? "第 " + (i + 1) + " 層" : "Layer " + (i + 1)}：${lName}</span>
+              <span class="control-value" id="layerU${i}">U = κ/d = ${fmtU(layerU(L))}</span>
+            </div>
+            <div class="layer-fields">
+              <div><label>${lang === "zh" ? "物料" : "Material"}</label>
+                <select class="layer-preset-sel" data-idx="${i}">
+                  <option value="">${lang === "zh" ? "— 選擇 —" : "— choose —"}</option>
+                  ${LAYER_PRESETS.map((p, pi) => `<option value="${pi}">${lang === "zh" ? p.nameZh : p.nameEn} (κ=${p.k})</option>`).join("")}
+                </select></div>
+              <div><label>κ / W m⁻¹ K⁻¹</label><input type="number" class="layer-k" data-idx="${i}" min="0.001" step="any" value="${L.k}"></div>
+              <div><label>d / mm</label><input type="number" class="layer-d" data-idx="${i}" min="0.1" step="any" value="${+(L.d * 1000).toFixed(2)}"></div>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+
+      container.querySelectorAll(".layer-preset-sel").forEach(sel => {
+        sel.addEventListener("change", e => {
+          const idx = Number(e.target.dataset.idx);
+          if (e.target.value === "") return;
+          const p = LAYER_PRESETS[Number(e.target.value)];
+          compLayers[idx] = { ...p };
+          renderCompositeInputs();
+          updateConduction();
+        });
+      });
+      const onField = e => {
+        const idx = Number(e.target.dataset.idx);
+        const v = parseFloat(e.target.value);
+        if (!(v > 0)) return;
+        if (e.target.classList.contains("layer-k")) compLayers[idx].k = v;
+        else compLayers[idx].d = v / 1000;
+        document.getElementById("layerU" + idx).textContent = `U = κ/d = ${fmtU(layerU(compLayers[idx]))}`;
+        updateConduction();
+      };
+      container.querySelectorAll(".layer-k, .layer-d").forEach(inp => inp.addEventListener("input", onField));
+    }
+
+    document.querySelectorAll("[data-wallmode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        wallMode = btn.dataset.wallmode;
+        document.querySelectorAll("[data-wallmode]").forEach(b => b.classList.toggle("active", b.dataset.wallmode === wallMode));
+        document.getElementById("singleWallControls").style.display = wallMode === "single" ? "block" : "none";
+        document.getElementById("compositeWallControls").style.display = wallMode === "single" ? "none" : "block";
+        if (wallMode !== "single") renderCompositeInputs();
+        updateConduction();
+      });
+    });
+
+    document.getElementById("btnCompEx3").addEventListener("click", () => loadPreset("ex3"));
+    document.getElementById("btnCompDG").addEventListener("click", () => loadPreset("ex31q8"));
+
+    ["cTH", "cTC", "cArea", "cMaterial", "cThick"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateConduction);
+    });
+
+    let condData = { TH: 33, TC: 25, A: 9, U: 11, Q: 792, layers: [], temps: [33, 25] };
+
+    function updateConduction() {
+      const TH = parseFloat(document.getElementById("cTH").value);
+      const TC = parseFloat(document.getElementById("cTC").value);
+      const A = parseFloat(document.getElementById("cArea").value);
+      const dT = TH - TC;
+
+      document.getElementById("valTH").textContent = `${TH.toFixed(1)} °C`;
+      document.getElementById("valTC").textContent = `${TC.toFixed(1)} °C`;
+      document.getElementById("valArea").textContent = `${A.toFixed(2)} m²`;
+
+      let U, Q, temps = [], activeLayers = [], formulas = [];
+
+      if (wallMode === "single") {
+        const kappa = parseFloat(document.getElementById("cMaterial").value);
+        const d = parseFloat(document.getElementById("cThick").value);
+        const opt = document.getElementById("cMaterial").selectedOptions[0];
+        const mName = lang === "zh" ? opt.dataset.nameZh : opt.dataset.nameEn;
+
+        document.getElementById("valKappa").textContent = `${kappa} W m⁻¹ K⁻¹`;
+        document.getElementById("valThick").textContent = `${d.toFixed(3)} m (${(d * 100).toFixed(1)} cm)`;
+
+        U = kappa / d;
+        Q = U * A * dT;
+        temps = [TH, TC];
+        const MCOL = { "1.10": "#94a3b8", "0.95": "#c26d53", "1.05": "#7dd3fc", "0.44": "#a8b3c4", "0.14": "#b7791f", "0.039": "#eab308", "0.025": "#e0f2fe", "50": "#64748b" };
+        activeLayers = [{ name: mName, u: U, color: MCOL[document.getElementById("cMaterial").value] || "#94a3b8", widthFrac: 1, d }];
+
+        formulas = [
+          `U = κ / d = ${kappa} / ${d.toFixed(3)} = ${fmtU(U)} W m⁻² K⁻¹`,
+          `Q / t = κ · A(T_H − T_C) / d = ${kappa} × ${A.toFixed(2)} × (${TH.toFixed(1)} − ${TC.toFixed(1)}) / ${d.toFixed(3)} = ${Q.toFixed(1)} W`
+        ];
+
+        document.getElementById("resJunction").textContent = lang === "zh" ? "單層均勻溫度梯度" : "Linear temp gradient";
+        document.getElementById("condInsight").innerHTML = lang === "zh"
+          ? `<strong>關鍵概念：</strong> 導熱率 κ 只取決於物料；熱傳送係數 U = κ/d 同時取決於物料與厚度。增加厚度 d 或改用低 κ 物料（如礦棉）可有效降低熱傳導速率。`
+          : `<strong>Key Insight:</strong> Thermal conductivity κ depends solely on the material, whereas U-value (U = κ/d) depends on both material and thickness. Increasing thickness d or switching to a low-κ insulator (like mineral wool) reduces Q/t.`;
+      } else {
+        const count = wallMode === "comp3" ? 3 : 2;
+        const Ls = compLayers.slice(0, count);
+        const Us = Ls.map(layerU);
+        U = 1 / Us.reduce((acc, u) => acc + 1 / u, 0);
+        Q = U * A * dT;
+        const flux = U * dT; // heat flow per unit area, same through every layer
+
+        temps = [TH];
+        let curT = TH;
+        for (let i = 0; i < count; i++) {
+          curT = curT - flux / Us[i];
+          temps.push(curT);
+        }
+
+        const totalD = Ls.reduce((acc, l) => acc + l.d, 0);
+        activeLayers = Ls.map((l, i) => ({
+          name: lang === "zh" ? l.nameZh : l.nameEn,
+          u: Us[i],
+          color: l.color,
+          widthFrac: l.d / totalD,
+          d: l.d,
+          drop: temps[i] - temps[i + 1]
+        }));
+
+        formulas.push(Ls.map((l, i) => `U<sub>${i + 1}</sub> = κ/d = ${l.k} / ${+l.d.toFixed(4)} = ${fmtU(Us[i])}`).join(" ;&nbsp; ") + " W m⁻² K⁻¹");
+        const invStr = Us.map(u => `1/${fmtU(u)}`).join(" + ");
+        formulas.push(`1 / U = ${invStr}  ⇒  U = ${U.toFixed(3)} W m⁻² K⁻¹`);
+        formulas.push(`Q / t = U · A · (T_H − T_C) = ${U.toFixed(3)} × ${A.toFixed(2)} × (${TH.toFixed(1)} − ${TC.toFixed(1)}) = ${Q.toFixed(1)} W`);
+        if (count === 2) {
+          formulas.push(`U₁(T_H − T_j) = U₂(T_j − T_C)  ⇒  T_j = ${temps[1].toFixed(1)} °C`);
+          document.getElementById("resJunction").textContent = `T_j = ${temps[1].toFixed(1)} °C`;
+        } else {
+          formulas.push(`T_j1 = ${temps[1].toFixed(2)} °C  |  T_j2 = ${temps[2].toFixed(2)} °C`);
+          document.getElementById("resJunction").textContent = `T_j1=${temps[1].toFixed(1)}°, T_j2=${temps[2].toFixed(1)}°`;
+        }
+        const drops = activeLayers.map(l => `${l.name}: ${l.drop.toFixed(2)} °C`).join(" · ");
+
+        document.getElementById("condInsight").innerHTML = lang === "zh"
+          ? `<strong>穩態傳導（例題 3、DSE 2015 Q3.6）：</strong> 穩態時，流經每一層的熱傳導速率 Q/t 都相同；U 值較低（隔熱較好）的一層，溫度下降較大。下圖橫軸按真實厚度繪畫，所以斜率反映 κ：κ 愈小，溫度梯度愈陡。<br>各層溫度下降：${drops}`
+          : `<strong>Steady state (Ex. 3, DSE 2015 Q3.6):</strong> the rate of heat flow Q/t is the same through every layer, and the layer with the lower U-value (better insulator) has the larger temperature drop. The graph below is drawn to true thickness, so the slope shows κ: the smaller κ, the steeper the temperature gradient.<br>Temperature drop in each layer: ${drops}`;
+      }
+
+      document.getElementById("resHeatRate").textContent = `${Q.toFixed(1)} W`;
+      document.getElementById("resHeatFlux").textContent = `${(Q / A).toFixed(1)} W m⁻²`;
+      document.getElementById("resUVal").textContent = `${U >= 10 ? U.toFixed(2) : U.toFixed(3)} W m⁻² K⁻¹`;
+      document.getElementById("resDT").textContent = `${dT.toFixed(1)} °C`;
+      document.getElementById("condFormulas").innerHTML = formulas.map(f => `<div class="formula-line">${f}</div>`).join("");
+
+      condData = { TH, TC, A, U, Q, layers: activeLayers, temps };
+      redraw = true;
+    }
+
+    // Shared 3D Math & Shading Helpers
+    function hexToRgb(hex) {
+      const h = hex.replace("#", "");
+      return [
+        parseInt(h.substring(0, 2), 16),
+        parseInt(h.substring(2, 4), 16),
+        parseInt(h.substring(4, 6), 16)
+      ];
+    }
+
+    function shadeColor(hex, factor, alpha = 1) {
+      const [r, g, b] = hexToRgb(hex);
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      return `rgba(${clamp(r * factor)}, ${clamp(g * factor)}, ${clamp(b * factor)}, ${alpha})`;
+    }
+
+    function makeProjector(yaw, pitch, cx, cy, scale, fov = 560, dist = 340) {
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      return function(x, y, z) {
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosP - z1 * sinP;
+        const z2 = y * sinP + z1 * cosP;
+        const persp = fov / (fov + z2 * scale + dist);
+        return { x: cx + x1 * scale * persp, y: cy - y2 * scale * persp, z: z2, persp };
+      };
+    }
+
+    function collectBoxFaces(x0, x1, y0, y1, z0, z1, baseHex, alpha = 1, stroke = "#334155") {
+      const v = [
+        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+      ];
+      // Faces with outward normals & lighting multipliers
+      return [
+        { pts: [v[4], v[5], v[6], v[7]], shade: 0.96, color: baseHex, alpha, stroke }, // Front (+z)
+        { pts: [v[1], v[0], v[3], v[2]], shade: 0.72, color: baseHex, alpha, stroke }, // Back (-z)
+        { pts: [v[3], v[2], v[6], v[7]], shade: 1.12, color: baseHex, alpha, stroke }, // Top (+y)
+        { pts: [v[0], v[1], v[5], v[4]], shade: 0.62, color: baseHex, alpha, stroke }, // Bottom (-y)
+        { pts: [v[5], v[1], v[2], v[6]], shade: 0.84, color: baseHex, alpha, stroke }, // Right (+x)
+        { pts: [v[0], v[4], v[7], v[3]], shade: 0.88, color: baseHex, alpha, stroke }  // Left (-x)
+      ];
+    }
+
+    function renderFaceList(ctx, faces, proj) {
+      const projected = faces.map(f => {
+        const p = f.pts.map(pt => proj(pt[0], pt[1], pt[2]));
+        const depth = p.reduce((s, q) => s + q.z, 0) / p.length;
+        return { ...f, p, depth };
+      });
+      projected.sort((a, b) => b.depth - a.depth);
+      projected.forEach(f => {
+        ctx.fillStyle = f.rawFill ? f.rawFill : shadeColor(f.color, f.shade, f.alpha);
+        ctx.beginPath();
+        f.p.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.closePath();
+        ctx.fill();
+        if (f.stroke) {
+          ctx.strokeStyle = f.stroke;
+          ctx.lineWidth = f.lineWidth || 1.1;
+          ctx.stroke();
+        }
+      });
+    }
+
+    function drawWavyRay3D(ctx, p1, p2, proj, color, width, phase, amp = 0.05) {
+      const steps = 22;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      let prev, last;
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const wx = p1[0] + (p2[0] - p1[0]) * frac;
+        const wy = p1[1] + (p2[1] - p1[1]) * frac + Math.sin(frac * 20 - phase) * amp;
+        const wz = p1[2] + (p2[2] - p1[2]) * frac;
+        const pt = proj(wx, wy, wz);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+        if (i === steps - 1) prev = pt;
+        if (i === steps) last = pt;
+      }
+      ctx.stroke();
+      if (prev && last) {
+        const ang = Math.atan2(last.y - prev.y, last.x - prev.x);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(last.x, last.y);
+        ctx.lineTo(last.x - 9 * Math.cos(ang - 0.42), last.y - 9 * Math.sin(ang - 0.42));
+        ctx.lineTo(last.x - 9 * Math.cos(ang + 0.42), last.y - 9 * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Animated 3D Conduction Canvas + Live Temperature Profile
+    const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+    function hidpi(cv) {
+      cv._lw = cv.width; cv._lh = cv.height;
+      cv.width = cv._lw * DPR; cv.height = cv._lh * DPR;
+    }
+    const cCanvas = document.getElementById("conductionCanvas");
+    const cCtx = cCanvas.getContext("2d");
+    hidpi(cCanvas);
+    let animPhase = 0;
+    const wallCam = { yaw: -0.46, pitch: 0.28, dragging: false, lx: 0, ly: 0 };
+
+    cCanvas.addEventListener("pointerdown_disabled", e => {
+      wallCam.dragging = true;
+      wallCam.lx = e.clientX;
+      wallCam.ly = e.clientY;
+      cCanvas.style.cursor = "grabbing";
+    });
+    window.addEventListener("resize", () => { redraw = true; });
+    window.addEventListener("pointerup", () => {
+      wallCam.dragging = false;
+      cCanvas.style.cursor = "grab";
+    });
+    window.addEventListener("pointermove", e => {
+      if (!wallCam.dragging) return;
+      wallCam.yaw = Math.max(-1.25, Math.min(1.25, wallCam.yaw + (e.clientX - wallCam.lx) * 0.01));
+      wallCam.pitch = Math.max(0.05, Math.min(0.85, wallCam.pitch + (e.clientY - wallCam.ly) * 0.008));
+      wallCam.lx = e.clientX;
+      wallCam.ly = e.clientY;
+      redraw = true;
+    });
+
+    /* ---------- Shared 2D drawing helpers (textbook style) ---------- */
+    const FAM = () => getComputedStyle(document.body).fontFamily;
+    const FNT = (wt, sz) => `${wt} ${sz}px ${FAM()}`;
+    function prep(cv, hgt) {
+      const wd = Math.max(320, cv.clientWidth || cv.parentElement.clientWidth || 760);
+      cv.style.height = hgt + "px";
+      cv.style.cursor = "default";
+      const PW = Math.round(wd * DPR), PH = Math.round(hgt * DPR);
+      if (cv.width !== PW) cv.width = PW;
+      if (cv.height !== PH) cv.height = PH;
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, wd, hgt);
+      return { ctx, w: wd, h: hgt };
+    }
+    function arrow2(ctx, x1, y1, x2, y2, color, lw = 3, head = 0, outline = false) {
+      const len = Math.hypot(x2 - x1, y2 - y1); if (len < 2) return;
+      head = head || Math.max(9, lw * 2.6);
+      const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const bx = x2 - ux * head, by = y2 - uy * head;
+      const draw = (col, extra) => {
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw + extra; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(bx, by); ctx.stroke();
+        const hw = head * 0.62 + extra / 2;
+        ctx.beginPath(); ctx.moveTo(x2 + ux * extra / 2, y2 + uy * extra / 2);
+        ctx.lineTo(bx - uy * hw, by + ux * hw); ctx.lineTo(bx + uy * hw, by - ux * hw); ctx.closePath(); ctx.fill();
+      };
+      if (outline) draw("rgba(255,255,255,0.9)", 4);
+      draw(color, 0);
+    }
+    function pill(ctx, text, x, y, { bg = "#ffffff", fg = "#1e2430", border = "#cbd5e1", size = 12, weight = 700, align = "center" } = {}) {
+      ctx.font = FNT(weight, size);
+      const tw = ctx.measureText(text).width, ph = size + 10, pw = tw + 16;
+      let x0 = align === "center" ? x - pw / 2 : align === "left" ? x : x - pw;
+      ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(x0, y - ph / 2, pw, ph, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, x0 + pw / 2, y + 0.5);
+      return { x0, x1: x0 + pw };
+    }
+    function hatch(ctx, x, y, wd, ht, color, gap = 9) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, wd, ht); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = 1;
+      for (let k = -ht; k < wd + ht; k += gap) { ctx.beginPath(); ctx.moveTo(x + k, y + ht); ctx.lineTo(x + k + ht, y); ctx.stroke(); }
+      ctx.restore();
+    }
+    function niceStepT(span) { const raw = span / 4, m = 10 ** Math.floor(Math.log10(raw)), f = raw / m; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * m; }
+    function fmtThick(d) { return d >= 0.01 ? `${+(d * 100).toFixed(1)} cm` : `${+(d * 1000).toFixed(1)} mm`; }
+    function materialStyle(color) {
+      if (color === "#7dd3fc") return "glass";
+      if (color === "#e0f2fe") return "air";
+      if (color === "#eab308") return "wool";
+      return "solid";
+    }
+
+    /* ---------- Module 1: wall cross-section + aligned temperature graph ---------- */
+    function drawConductionCanvas() {
+      const { ctx, w, h } = prep(cCanvas, 510);
+      const L = condData.layers, TH = condData.TH, TC = condData.TC, Q = condData.Q, A = condData.A;
+      const leftHot = TH >= TC;
+      const hotCol = "#c2410c", coldCol = "#0369a1";
+      const wallTop = 92, wallBot = 252;
+      // wall width on screen
+      let wpx;
+      if (wallMode === "single") { const d = L[0].d; wpx = Math.max(56, Math.min(300, 56 + (d / 0.5) * 244)); }
+      else wpx = Math.min(w * 0.44, 340);
+      const x0 = (w - wpx) / 2, x1 = x0 + wpx;
+      // side backgrounds
+      const gl = ctx.createLinearGradient(0, 0, x0, 0);
+      gl.addColorStop(0, leftHot ? "#fde7df" : "#dff1fd"); gl.addColorStop(1, "#ffffff");
+      ctx.fillStyle = gl; ctx.fillRect(0, 0, x0, 276);
+      const gr = ctx.createLinearGradient(x1, 0, w, 0);
+      gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, leftHot ? "#dff1fd" : "#fde7df");
+      ctx.fillStyle = gr; ctx.fillRect(x1, 0, w - x1, 276);
+      // side temperature labels
+      const sideW = x0;
+      const bigSz = Math.max(15, Math.min(24, sideW / 4.4));
+      const sideLbl = (x, title, temp, col) => {
+        ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = col; ctx.font = FNT(700, 13); ctx.fillText(title, x, wallTop + 4);
+        ctx.font = FNT(800, bigSz); ctx.fillText(`${temp.toFixed(1)} °C`, x, wallTop + 10 + bigSz);
+      };
+      sideLbl(x0 / 2, lang === "zh" ? "外表面 T_H" : "Surface T_H", TH, leftHot ? hotCol : coldCol);
+      sideLbl(x1 + (w - x1) / 2, lang === "zh" ? "內表面 T_C" : "Surface T_C", TC, leftHot ? coldCol : hotCol);
+
+      // layers
+      let cx = x0; const bounds = [x0];
+      L.forEach(l => {
+        const lw = wpx * l.widthFrac, st = materialStyle(l.color);
+        ctx.fillStyle = st === "air" ? "#f0f9ff" : st === "glass" ? "#bfe6fb" : l.color;
+        ctx.fillRect(cx, wallTop, lw, wallBot - wallTop);
+        if (st === "solid") hatch(ctx, cx, wallTop, lw, wallBot - wallTop, "rgba(30,41,59,0.22)");
+        if (st === "wool") { ctx.save(); ctx.beginPath(); ctx.rect(cx, wallTop, lw, wallBot - wallTop); ctx.clip(); ctx.strokeStyle = "rgba(146,64,14,0.45)"; ctx.lineWidth = 1.2;
+          for (let yy = wallTop + 8; yy < wallBot; yy += 12) { ctx.beginPath(); for (let xx = cx; xx <= cx + lw; xx += 4) ctx.lineTo(xx, yy + Math.sin(xx / 4) * 3); ctx.stroke(); } ctx.restore(); }
+        if (st === "air") { ctx.fillStyle = "rgba(2,132,199,0.35)"; for (let yy = wallTop + 10; yy < wallBot; yy += 14) for (let xx = cx + 5; xx < cx + lw - 2; xx += 12) { ctx.beginPath(); ctx.arc(xx + ((yy / 14) % 2) * 6, yy, 1.4, 0, 7); ctx.fill(); } }
+        if (st === "glass") { ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + lw * 0.35, wallTop + 10); ctx.lineTo(cx + lw * 0.35, wallBot - 10); ctx.stroke(); }
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5; ctx.strokeRect(cx, wallTop, lw, wallBot - wallTop);
+        cx += lw; bounds.push(cx);
+      });
+      // layer names above, thickness below (stagger if narrow)
+      L.forEach((l, i) => {
+        const mx = (bounds[i] + bounds[i + 1]) / 2, lw = bounds[i + 1] - bounds[i];
+        const narrow = L.length > 1 && lw < 90;
+        const up = narrow && i % 2 === 1 ? 20 : 0;
+        ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#1e2430"; ctx.font = FNT(700, 13); ctx.fillText(l.name, mx, wallTop - 26 - up);
+        ctx.fillStyle = "#5b4d78"; ctx.font = FNT(700, 12); ctx.fillText(`U = ${fmtU(l.u)}`, mx, wallTop - 10 - up);
+        // dimension line
+        const dy = wallBot + 16 + (narrow && i % 2 === 1 ? 16 : 0);
+        ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(bounds[i] + 1, dy); ctx.lineTo(bounds[i + 1] - 1, dy);
+        ctx.moveTo(bounds[i] + 1, dy - 4); ctx.lineTo(bounds[i] + 1, dy + 4); ctx.moveTo(bounds[i + 1] - 1, dy - 4); ctx.lineTo(bounds[i + 1] - 1, dy + 4); ctx.stroke();
+        ctx.fillStyle = "#334155"; ctx.font = FNT(600, 12); ctx.textBaseline = "top"; ctx.fillText(`d = ${fmtThick(l.d)}`, mx, dy + 3);
+      });
+      // heat-flow arrows
+      if (Math.abs(Q) > 0.05) {
+        // number of arrows grows with Q/t (log scale: ~1 W → 1 arrow, ~20 W → 2, ~800 W → 5, very large → 7)
+        const flux = Math.abs(Q / A);
+        const n = Math.max(1, Math.min(7, Math.round(1 + 1.6 * Math.log10(1 + Math.abs(Q) / 5))));
+        const lw = Math.max(2.5, Math.min(n > 4 ? 8 : 11, 2 + 2.4 * Math.log10(1 + flux)));
+        const ax0 = leftHot ? x0 - 60 : x1 + 60, ax1 = leftHot ? x1 + 60 : x0 - 60;
+        const yA = wallTop + 58, yB = wallBot - 14;
+        for (let k = 0; k < n; k++) {
+          const y = n === 1 ? (yA + yB) / 2 : yA + (yB - yA) * k / (n - 1);
+          arrow2(ctx, ax0, y, ax1, y, "#e5533d", lw, 0, true);
+        }
+        ctx.font = FNT(500, 11); ctx.fillStyle = "#64748b"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        ctx.fillText(lang === "zh" ? "箭咀數目：熱傳導速率 Q/t；箭咀粗幼：每 m² 的熱流" : "Number of arrows: rate of heat transfer Q/t · thickness: heat flow per m²", 10, 300);
+      }
+      ctx.textBaseline = "middle";
+      pill(ctx, (lang === "zh" ? "熱流 " : "Heat flow ") + `Q/t = ${Math.abs(Q).toFixed(1)} W  ·  A = ${A.toFixed(2)} m²`, w / 2, 20,
+        { bg: "#fff1ee", fg: "#b42318", border: "#f5b4a7", size: 13 });
+
+      // ---- temperature graph aligned to the wall ----
+      const gTop = 330, gBot = 480, gx0 = Math.max(56, x0 - 100), gx1 = Math.min(w - 20, x1 + 100);
+      ctx.fillStyle = "#334155"; ctx.font = FNT(700, 13); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.fillText(lang === "zh" ? "温度變化（按真實厚度繪畫）" : "Temperature (drawn to true thickness)", gx0, gTop - 14);
+      const tMin = Math.min(TH, TC), tMax = Math.max(TH, TC), pad = Math.max(1, (tMax - tMin) * 0.15);
+      const lo = tMin - pad, hi = tMax + pad, Y = t => gBot - (t - lo) / (hi - lo) * (gBot - gTop);
+      // layer bands
+      L.forEach((l, i) => { ctx.fillStyle = shadeColor(l.color === "#e0f2fe" ? "#7dd3fc" : l.color, 1, 0.16); ctx.fillRect(bounds[i], gTop, bounds[i + 1] - bounds[i], gBot - gTop); });
+      // grid + ticks
+      const st = niceStepT(hi - lo);
+      ctx.font = FNT(500, 11); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (let t = Math.ceil(lo / st) * st; t <= hi + 1e-9; t += st) {
+        ctx.strokeStyle = "#e5e9f0"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx0, Y(t)); ctx.lineTo(gx1, Y(t)); ctx.stroke();
+        ctx.fillStyle = "#64748b"; ctx.fillText(+t.toFixed(2) + "", gx0 - 6, Y(t));
+      }
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(gx0, gTop); ctx.lineTo(gx0, gBot); ctx.lineTo(gx1, gBot); ctx.stroke();
+      ctx.save(); ctx.translate(gx0 - 40, (gTop + gBot) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillStyle = "#334155"; ctx.font = FNT(700, 12); ctx.fillText("T / °C", 0, 0); ctx.restore();
+      // guide lines from wall boundaries
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1;
+      bounds.forEach(bx => { ctx.beginPath(); ctx.moveTo(bx, wallBot + 4); ctx.lineTo(bx, gBot); ctx.stroke(); });
+      ctx.setLineDash([]);
+      // temperature line
+      const T = condData.temps;
+      ctx.strokeStyle = "#e5533d"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(bounds[0], Y(T[0])); T.forEach((t, i) => ctx.lineTo(bounds[i], Y(t))); ctx.stroke();
+      T.forEach((t, i) => {
+        const px = bounds[i], py = Y(t);
+        ctx.fillStyle = i === 0 || i === T.length - 1 ? "#5b4d78" : "#d97706";
+        ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+        const isEnd = i === 0 || i === T.length - 1;
+        const label = isEnd ? `${t.toFixed(1)} °C` : `T${T.length > 3 ? "j" + i : "j"} = ${t.toFixed(1)} °C`;
+        ctx.font = FNT(700, 12); ctx.textBaseline = "middle";
+        if (i === 0) { ctx.textAlign = "right"; ctx.fillStyle = "#1e2430"; ctx.fillText(label, px - 9, py); }
+        else if (i === T.length - 1) { ctx.textAlign = "left"; ctx.fillStyle = "#1e2430"; ctx.fillText(label, px + 9, py); }
+        else pill(ctx, label, px, py + (i % 2 ? -18 : 18), { bg: "#fffbeb", fg: "#92400e", border: "#fcd34d", size: 11 });
+      });
+      // drop per layer (composite)
+      if (L.length > 1) {
+        L.forEach((l, i) => {
+          const mx = (bounds[i] + bounds[i + 1]) / 2;
+          ctx.fillStyle = "#475569"; ctx.font = FNT(600, 11); ctx.textAlign = "center"; ctx.textBaseline = "top";
+          ctx.fillText(`ΔT = ${(T[i] - T[i + 1]).toFixed(2)} °C`, mx, gBot + 6 + (bounds[i + 1] - bounds[i] < 90 && i % 2 ? 12 : 0));
+        });
+      }
+    }
+
+    /* ============================================================
+       MODULE 2: 3D BUILDING ENVELOPE & OTTV SIMULATOR
+       ============================================================ */
+    let ottvState = {
+      W: 20, D: 20, H: 58.75,
+      wwr: 14.9,
+      uWall: 0.6, uRoof: 0.4,
+      dT: 5,
+      winMode: "flux", // "flux" | "uval"
+      winFlux: 130,
+      winU: 5.7,
+      limit: 21,
+      dse2021Mode: false,
+      winCount: 160,
+      yaw: -0.62,
+      pitch: 0.38
+    };
+
+    let ottvRes = { Awall: 4000, Aroof: 400, Awin: 700, Atot: 5100, Qwall: 12000, Qroof: 800, Qwin: 91000, Qtot: 103800, ottv: 20.35 };
+
+    ["bWidth", "bDepth", "bHeight", "bWinRatio", "bUWall", "bURoof", "bDT", "bWinMode", "bWinFlux", "bWinU", "bWinCount"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        if (id === "bWinCount") {
+          ottvState.winCount = parseInt(document.getElementById("bWinCount").value, 10);
+        } else {
+          ottvState.W = parseFloat(document.getElementById("bWidth").value);
+          ottvState.D = parseFloat(document.getElementById("bDepth").value);
+          ottvState.H = parseFloat(document.getElementById("bHeight").value);
+          ottvState.wwr = parseFloat(document.getElementById("bWinRatio").value);
+          ottvState.uWall = parseFloat(document.getElementById("bUWall").value);
+          ottvState.uRoof = parseFloat(document.getElementById("bURoof").value);
+          ottvState.dT = parseFloat(document.getElementById("bDT").value);
+          ottvState.winMode = document.getElementById("bWinMode").value;
+          ottvState.winFlux = parseFloat(document.getElementById("bWinFlux").value);
+          ottvState.winU = parseFloat(document.getElementById("bWinU").value);
+        }
+        updateOTTV();
+      });
+    });
+
+    document.getElementById("btnReset3DView").addEventListener("click", () => {
+      ottvState.yaw = -0.62;
+      ottvState.pitch = 0.38;
+      redraw = true;
+    });
+
+    document.getElementById("btnLoadEx6Quick").addEventListener("click", () => loadPreset("ex6"));
+
+    function updateOTTV() {
+      const s = ottvState;
+      document.getElementById("winFluxGroup").style.display = s.winMode !== "uval" ? "block" : "none";
+      document.getElementById("winUValGroup").style.display = s.winMode !== "flux" ? "block" : "none";
+
+      const grossWall = 2 * (s.W + s.D) * s.H;
+      const Aroof = s.W * s.D;
+      let Awin;
+      if (s.dse2021Mode) {
+        Awin = Math.min(grossWall, s.winCount * 6); // 2m x 3m = 6 m^2 each
+        s.wwr = (Awin / grossWall) * 100;
+        document.getElementById("bWinRatio").value = s.wwr.toFixed(1);
+        document.getElementById("valWinCount").textContent = `${s.winCount} (${Awin} m²)`;
+      } else {
+        Awin = grossWall * (s.wwr / 100);
+      }
+      const Awall = Math.max(0, grossWall - Awin);
+      const Atot = Awall + Aroof + Awin;
+
+      const Qwall = s.uWall * Awall * s.dT;
+      const Qroof = s.uRoof * Aroof * s.dT;
+      const QwinRad = s.winMode !== "uval" ? s.winFlux * Awin : 0;
+      const QwinCond = s.winMode !== "flux" ? s.winU * Awin * s.dT : 0;
+      const Qwin = QwinRad + QwinCond;
+      const Qtot = Qwall + Qroof + Qwin;
+      const ottv = Atot > 0 ? Qtot / Atot : 0;
+
+      ottvRes = { Awall, Aroof, Awin, Atot, Qwall, Qroof, Qwin, Qtot, ottv };
+      redraw = true;
+
+      // Update labels
+      document.getElementById("valBWidth").textContent = `${s.W} m`;
+      document.getElementById("valBDepth").textContent = `${s.D} m`;
+      document.getElementById("valBHeight").textContent = `${s.H.toFixed(1)} m`;
+      document.getElementById("valWWR").textContent = `${s.wwr.toFixed(1)}% (${Math.round(Awin)} m²)`;
+      document.getElementById("valUWall").textContent = `${s.uWall.toFixed(2)} W m⁻² K⁻¹`;
+      document.getElementById("valURoof").textContent = `${s.uRoof.toFixed(2)} W m⁻² K⁻¹`;
+      document.getElementById("valBDT").textContent = `${s.dT.toFixed(1)} °C`;
+      document.getElementById("valWinFlux").textContent = `${s.winFlux} W m⁻²`;
+      document.getElementById("valWinU").textContent = `${s.winU.toFixed(1)} W m⁻² K⁻¹`;
+
+      const pass = ottv <= s.limit;
+      const kpiCard = document.getElementById("kpiOttvCard");
+      kpiCard.className = "kpi-card " + (pass ? "pass" : "fail");
+      document.getElementById("resOTTV").textContent = `${ottv.toFixed(2)} W m⁻²`;
+      document.getElementById("resOTTVStatus").textContent = pass
+        ? (lang === "zh" ? `符合法規 (≤ ${s.limit} W m⁻²)` : `PASS (≤ ${s.limit} W m⁻²)`)
+        : (lang === "zh" ? `超出上限 (> ${s.limit} W m⁻²)` : `EXCEEDS LIMIT (> ${s.limit} W m⁻²)`);
+
+      const badge = document.getElementById("ottvBadge");
+      badge.className = "badge " + (pass ? "badge-pass" : "badge-fail");
+      badge.textContent = lang === "zh" ? `香港法規上限：≤ ${s.limit} W m⁻²` : `HK Regulation: ≤ ${s.limit} W m⁻²`;
+
+      document.getElementById("resTotalQ").textContent = `${(Qtot / 1000).toFixed(1)} kW`;
+      document.getElementById("resTotalArea").textContent = `${lang === "zh" ? "總外殼面積" : "Total Area"} A_T = ${Math.round(Atot)} m²`;
+
+      const winPct = Qtot > 0 ? (Qwin / Qtot) * 100 : 0;
+      document.getElementById("resWinShare").textContent = `${winPct.toFixed(1)}%`;
+      document.getElementById("resWinWatts").textContent = `${(Qwin / 1000).toFixed(1)} kW ${lang === "zh" ? "經窗戶進入" : "via windows"}`;
+
+      // Gauge
+      const maxGauge = 50;
+      document.getElementById("gaugeLimitLine").style.left = `${(s.limit / maxGauge) * 100}%`;
+      document.getElementById("gaugeLimitLbl").textContent = `${s.limit} W m⁻²`;
+      document.getElementById("ottvLimitText").textContent = lang === "zh" ? `法規上限：${s.limit} W m⁻²` : `Regulation Limit: ${s.limit} W m⁻²`;
+      document.getElementById("gaugeMarker").style.left = `${Math.min(100, (ottv / maxGauge) * 100)}%`;
+
+      // Breakdown Bar
+      const wPct = Qtot > 0 ? (Qwall / Qtot) * 100 : 0;
+      const rPct = Qtot > 0 ? (Qroof / Qtot) * 100 : 0;
+      document.getElementById("barWall").style.width = `${wPct}%`;
+      document.getElementById("barRoof").style.width = `${rPct}%`;
+      document.getElementById("barWin").style.width = `${winPct}%`;
+      document.getElementById("legWall").textContent = `${lang === "zh" ? "牆壁傳導" : "Walls"}: ${(Qwall / 1000).toFixed(1)} kW (${wPct.toFixed(1)}%)`;
+      document.getElementById("legRoof").textContent = `${lang === "zh" ? "屋頂傳導" : "Roof"}: ${(Qroof / 1000).toFixed(1)} kW (${rPct.toFixed(1)}%)`;
+      document.getElementById("legWin").textContent = `${lang === "zh" ? "窗戶得熱" : "Windows"}: ${(Qwin / 1000).toFixed(1)} kW (${winPct.toFixed(1)}%)`;
+
+      // Live Formula
+      const f1 = `Q_C/t (Walls+Roof) = ${s.uWall}×${Math.round(Awall)}×${s.dT} + ${s.uRoof}×${Math.round(Aroof)}×${s.dT} = ${Math.round(Qwall + Qroof).toLocaleString()} W`;
+      const f2 = s.winMode === "flux"
+        ? `Q_S/t (${lang === "zh" ? "窗戶輻射" : "windows, radiation"}) = ${s.winFlux} × ${Math.round(Awin)} = ${Math.round(Qwin).toLocaleString()} W`
+        : s.winMode === "uval"
+        ? `Q/t (${lang === "zh" ? "窗戶傳導" : "windows, conduction"}) = ${s.winU} × ${Math.round(Awin)} × ${s.dT} = ${Math.round(Qwin).toLocaleString()} W`
+        : `Q/t (${lang === "zh" ? "窗戶" : "windows"}) = ${s.winU} × ${Math.round(Awin)} × ${s.dT} + ${s.winFlux} × ${Math.round(Awin)} = ${Math.round(QwinCond).toLocaleString()} + ${Math.round(QwinRad).toLocaleString()} = ${Math.round(Qwin).toLocaleString()} W`;
+      const f3 = `OTTV = (${Math.round(Qwall + Qroof).toLocaleString()} + ${Math.round(Qwin).toLocaleString()}) ÷ ${Math.round(Atot).toLocaleString()} = ${ottv.toFixed(2)} W m⁻²`;
+
+      const hkNote = lang === "zh"
+        ? "註：香港計算 OTTV 時通常略去經窗戶的熱傳導（遠小於輻射得熱），但課本題目可能會計算在內（p.97）。"
+        : "Note: in Hong Kong, conduction through windows is usually neglected in OTTV because it is small compared with radiation, but textbook questions may include it (p.97).";
+      document.getElementById("ottvFormulas").innerHTML = [f1, f2, f3].map(f => `<div class="formula-line">${f}</div>`).join("") + `<div class="kpi-sub" style="margin-top:6px">${hkNote}</div>`;
+    }
+
+    // 3D Building Canvas (Pure 2D perspective projection with drag-to-rotate)
+    const bCanvas = document.getElementById("buildingCanvas");
+    const bCtx = bCanvas.getContext("2d");
+    hidpi(bCanvas);
+    let isDragging3D = false, lastMX = 0, lastMY = 0;
+
+    bCanvas.addEventListener("pointerdown_disabled", e => {
+      isDragging3D = true;
+      lastMX = e.clientX;
+      lastMY = e.clientY;
+      bCanvas.style.cursor = "grabbing";
+    });
+    window.addEventListener("pointerup", () => {
+      isDragging3D = false;
+      bCanvas.style.cursor = "grab";
+    });
+    window.addEventListener("pointermove", e => {
+      if (!isDragging3D) return;
+      ottvState.yaw += (e.clientX - lastMX) * 0.01;
+      ottvState.pitch = Math.max(0.1, Math.min(1.15, ottvState.pitch + (e.clientY - lastMY) * 0.008));
+      lastMX = e.clientX;
+      lastMY = e.clientY;
+      redraw = true;
+    });
+
+    function project3D(x, y, z, cx, cy, scale) {
+      const cosY = Math.cos(ottvState.yaw), sinY = Math.sin(ottvState.yaw);
+      const cosP = Math.cos(ottvState.pitch), sinP = Math.sin(ottvState.pitch);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const y2 = y * cosP - z1 * sinP;
+      const z2 = y * sinP + z1 * cosP;
+      const fov = 520;
+      const persp = fov / (fov + z2 * scale + 260);
+      return { x: cx + x1 * scale * persp, y: cy - y2 * scale * persp, z: z2 };
+    }
+
+    function drawBuilding3D() {
+      const { ctx, w, h } = prep(bCanvas, 420);
+      const S = ottvState, R = ottvRes;
+      // sky & ground
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#dbeefe"); sky.addColorStop(0.75, "#f5f9ff"); sky.addColorStop(1, "#e9edf2");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      // isometric geometry
+      const c30 = Math.cos(Math.PI / 6), W = S.W, D = S.D, H = S.H;
+      const s = Math.min((w * 0.46) / ((W + D) * c30), (h * 0.66) / (H + (W + D) * 0.5));
+      const ox = w * 0.40 - (W - D) * c30 * s / 2, oy = h * 0.9 - (W + D) * 0.5 * s;
+      const P = (x, y, z) => ({ x: ox + (x - z) * c30 * s, y: oy - y * s + (x + z) * 0.5 * s });
+      const poly = (pts, fill, stroke = "#475569", lw = 1.4) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
+      // ground
+      ctx.fillStyle = "#d8dee6"; ctx.fillRect(0, h * 0.9 - 2, w, h);
+      poly([P(0, 0, 0), P(W, 0, 0), P(W, 0, D), P(0, 0, D)].map(p => ({ x: p.x - 10, y: p.y + 4 })), "rgba(15,23,42,0.12)", null);
+      // faces: A (z = D, right-front), B (x = W, left-front), roof
+      const faceA = [P(0, 0, D), P(W, 0, D), P(W, H, D), P(0, H, D)];
+      const faceB = [P(W, 0, 0), P(W, 0, D), P(W, H, D), P(W, H, 0)];
+      const roof = [P(0, H, 0), P(W, H, 0), P(W, H, D), P(0, H, D)];
+      poly(faceB, "#c9d3df"); poly(faceA, "#e3e9f1"); poly(roof, "#f3f6fa");
+      // windows on a face: map (u along face, v up)
+      const f = Math.min(0.8, S.wwr / 100);
+      const drawWindows = (len, map) => {
+        if (f <= 0.005) return;
+        const rows = Math.max(1, Math.min(14, Math.round(H / 4))), cols = Math.max(2, Math.min(12, Math.round(len / 4.5)));
+        let wh = 0.62, ww = f / wh; if (ww > 0.92) { ww = 0.92; wh = Math.min(0.92, f / ww); }
+        for (let r = 0; r < rows; r++) for (let cI = 0; cI < cols; cI++) {
+          const u0 = (cI + (1 - ww) / 2) / cols, u1 = (cI + (1 + ww) / 2) / cols;
+          const v0 = (r + (1 - wh) / 2) / rows, v1 = (r + (1 + wh) / 2) / rows;
+          poly([map(u0, v0), map(u1, v0), map(u1, v1), map(u0, v1)], "#8ccbed", "#3b82b6", 0.8);
+        }
+      };
+      drawWindows(W, (u, v) => P(u * W, v * H, D));
+      drawWindows(D, (u, v) => P(W, v * H, u * D));
+      // roof-top plant room
+      poly([P(W * 0.3, H, D * 0.3), P(W * 0.6, H, D * 0.3), P(W * 0.6, H, D * 0.6), P(W * 0.3, H, D * 0.6)].map(p => p), "#cfd8e3");
+      // dimension labels
+      const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      const dA = mid(P(0, 0, D), P(W, 0, D)), dB = mid(P(W, 0, 0), P(W, 0, D)), dH = mid(P(0, 0, D), P(0, H, D));
+      pill(ctx, `${lang === "zh" ? "闊" : "W"} ${S.W} m`, dA.x - 34, dA.y + 20, { size: 11 });
+      pill(ctx, `${lang === "zh" ? "深" : "D"} ${S.D} m`, dB.x + 34, dB.y + 20, { size: 11 });
+      pill(ctx, `${lang === "zh" ? "高" : "H"} ${S.H.toFixed(1)} m`, dH.x - 44, dH.y, { size: 11 });
+      // conduction arrows (red) into roof and left wall; thickness ~ share
+      const tot = Math.max(1, R.Qtot), lwOf = q => 2 + 7 * Math.sqrt(q / tot);
+      if (R.Qroof > 1) [0.3, 0.7].forEach(k => { const t = P(W * k, H, D * (1 - k)); arrow2(ctx, t.x, t.y - 56, t.x, t.y - 6, "#dc2626", lwOf(R.Qroof), 0, true); });
+      if (R.Qwall > 1) [0.35, 0.7].forEach(k => { const t = P(W * 0.45, H * k, D); arrow2(ctx, t.x - 78, t.y - 20, t.x - 6, t.y, "#dc2626", lwOf(R.Qwall), 0, true); });
+      // sun + radiation (orange) into windows on face A
+      const sx = w - 64, sy = 58;
+      const glow = ctx.createRadialGradient(sx, sy, 6, sx, sy, 50); glow.addColorStop(0, "rgba(251,191,36,0.9)"); glow.addColorStop(1, "rgba(251,191,36,0)");
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, 50, 0, 7); ctx.fill();
+      ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(sx, sy, 18, 0, 7); ctx.fill();
+      if (R.Qwin > 1 && f > 0.005) [0.25, 0.55].forEach(k => {
+        const t = P(W, H * (0.82 - k * 0.6), D * 0.4);
+        const x1 = sx - 26, y1 = sy + 18;
+        const len = Math.hypot(t.x - x1, t.y - y1), ang = Math.atan2(t.y - y1, t.x - x1);
+        ctx.save(); ctx.translate(x1, y1); ctx.rotate(ang);
+        ctx.strokeStyle = "#ea8a00"; ctx.lineWidth = Math.max(2, Math.min(4, lwOf(R.Qwin) * 0.45)); ctx.beginPath();
+        for (let xx = 0; xx <= len - 14; xx += 3) { const yy = Math.sin(xx * 0.18) * 4; xx ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+        ctx.stroke(); ctx.restore();
+        arrow2(ctx, t.x + Math.cos(ang + Math.PI) * 16, t.y + Math.sin(ang + Math.PI) * 16, t.x, t.y, "#ea8a00", Math.max(2, Math.min(4, lwOf(R.Qwin) * 0.45)), 13);
+      });
+      // legend + OTTV
+      const pass = R.ottv <= S.limit;
+      pill(ctx, `OTTV = ${R.ottv.toFixed(1)} W m⁻²  ${pass ? "✓" : "✗"}`, 14, 24, { align: "left", size: 14, bg: pass ? "#e6f7ee" : "#fee2e2", fg: pass ? "#0f7a45" : "#b91c1c", border: pass ? "#9ae0bc" : "#fca5a5" });
+      ctx.font = FNT(700, 12); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      arrow2(ctx, 16, 58, 46, 58, "#dc2626", 3); ctx.fillStyle = "#b91c1c";
+      ctx.fillText(lang === "zh" ? `熱傳導（牆 ${(R.Qwall / 1000).toFixed(1)} kW、屋頂 ${(R.Qroof / 1000).toFixed(1)} kW）` : `Conduction (walls ${(R.Qwall / 1000).toFixed(1)} kW, roof ${(R.Qroof / 1000).toFixed(1)} kW)`, 54, 58);
+      ctx.strokeStyle = "#ea8a00"; ctx.lineWidth = 3; ctx.beginPath(); for (let xx = 16; xx <= 40; xx += 2) { const yy = 80 + Math.sin(xx * 0.5) * 3; xx === 16 ? ctx.moveTo(xx, yy) : ctx.lineTo(xx, yy); } ctx.stroke();
+      arrow2(ctx, 38, 80, 46, 80, "#ea8a00", 3); ctx.fillStyle = "#b45309";
+      ctx.fillText(lang === "zh" ? `經窗（${(R.Qwin / 1000).toFixed(1)} kW）` : `Through windows (${(R.Qwin / 1000).toFixed(1)} kW)`, 54, 80);
+      ctx.fillStyle = "#64748b"; ctx.font = FNT(500, 11);
+      ctx.fillText(lang === "zh" ? "箭咀粗幼代表得熱多少" : "Arrow thickness shows the size of each heat gain", 16, 102);
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 10 * Math.cos(ang - 0.45), y2 - 10 * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - 10 * Math.cos(ang + 0.45), y2 - 10 * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ============================================================
+       MODULE 3: GREEN BUILDING MAKEOVER & RAY DIAGRAM
+       ============================================================ */
+    // u: window U-value (Table 3.1a); solar: assumed solar heat gain through the window (W m^-2, west-facing)
+    const GLAZING_DATA = {
+      single:     { u: 5.6, solar: 160, irRef: 0.08, irAbs: 0.07, uvRef: 0.10, visTrans: 0.90, lightEn: "High (90%)", lightZh: "高 (90%)", expEn: "Ordinary single-glazed glass lets most solar IR radiation pass straight into the building and has a high U-value (5.6 W m⁻² K⁻¹, Table 3.1a).", expZh: "普通單層玻璃讓大部分紅外線輻射直接進入室內，而且 U 值高（5.6 W m⁻² K⁻¹，表 3.1a）。" },
+      double:     { u: 2.8, solar: 155, irRef: 0.09, irAbs: 0.08, uvRef: 0.12, visTrans: 0.86, lightEn: "High (86%)", lightZh: "高 (86%)", expEn: "Double glazing traps a thin layer of air (κ = 0.025) between two panes, so the U-value halves to 2.8 W m⁻² K⁻¹ and conduction drops. But solar radiation passes through almost as much as before — the U-value has nothing to do with radiation (Example 5, p.94). Watch the OTTV: only the conduction part falls.", expZh: "雙層玻璃窗在兩塊玻璃之間夾着一層空氣（κ = 0.025），U 值減半至 2.8 W m⁻² K⁻¹，熱傳導減少。但太陽輻射穿過的份量幾乎一樣——U 值與輻射無關（例題 5，p.94）。留意 OTTV：只有傳導部分下降。" },
+      tinted:     { u: 5.6, solar: 118, irRef: 0.10, irAbs: 0.55, uvRef: 0.25, visTrans: 0.50, lightEn: "Reduced (50%)", lightZh: "減少 (50%)", expEn: "Tinted glass absorbs all types of solar radiation, but it is not very effective: about half of the absorbed energy is re-emitted into the interior, and less daylight enters (Table 3.1b).", expZh: "有色玻璃吸收各類太陽輻射，但效果不太好：吸收的能量約有一半會再放射入室內，而且進入的可見光減少（表 3.1b）。" },
+      reflective: { u: 5.6, solar: 62,  irRef: 0.65, irAbs: 0.10, uvRef: 0.65, visTrans: 0.42, lightEn: "Reduced (42%)", lightZh: "減少 (42%)", expEn: "Reflective glass reflects all types of solar radiation, so it cuts heat gain effectively, but it also reduces the daylight entering the building (Table 3.1b).", expZh: "反光玻璃反射各類太陽輻射，能有效減少得熱，但進入室內的可見光亦會減少（表 3.1b）。" },
+      lowe:       { u: 5.6, solar: 52,  irRef: 0.82, irAbs: 0.05, uvRef: 0.85, visTrans: 0.78, lightEn: "Slightly reduced (78%)", lightZh: "輕微減少 (78%)", expEn: "Low-e glass has a very thin metallic coating that mainly reflects IR and UV radiation, while most visible light still enters for natural lighting (Table 3.1b).", expZh: "低放射率 (low-e) 玻璃有極薄的金屬塗層，主要反射紅外線和紫外線，大部分可見光仍可進入作自然照明（表 3.1b）。" },
+      film:       { u: 5.6, solar: 56,  irRef: 0.80, irAbs: 0.06, uvRef: 0.90, visTrans: 0.76, lightEn: "Slightly reduced (76%)", lightZh: "輕微減少 (76%)", expEn: "Solar control window film is easy and cheap to put on an existing window. Like low-e glass, it mainly reflects IR and UV radiation while letting most visible light through (p.101).", expZh: "太陽隔熱膜可方便、低成本地貼在現有窗上。它與 low-e 玻璃一樣，主要反射紅外線和紫外線，讓大部分可見光通過（p.101）。" }
+    };
+
+    const ORIENT_MULT = { west: 1.0, east: 0.86, south: 0.72, north: 0.55 };
+
+    ["mGlazing", "mOrient", "chkInsulation", "chkPaint", "chkRoof", "chkShading"].forEach(id => {
+      document.getElementById(id).addEventListener("change", updateMakeover);
+    });
+
+    document.getElementById("btnResetMakeover").addEventListener("click", () => {
+      document.getElementById("mGlazing").value = "single";
+      document.getElementById("mOrient").value = "west";
+      document.getElementById("chkInsulation").checked = false;
+      document.getElementById("chkPaint").checked = false;
+      document.getElementById("chkRoof").checked = false;
+      document.getElementById("chkShading").checked = false;
+      updateMakeover();
+    });
+
+    function updateMakeover() {
+      const Aw = 3000, Ar = 500, Ag = 1000, At = 4500;
+      // Baseline: Wall U=2.6, Roof U=2.0, window U=5.6 (conduction), dT=6.5, single-glazed west (160 W/m2 radiation)
+      const baseQ = 2.6 * Aw * 6.5 + 2.0 * Ar * 6.5 + 5.6 * Ag * 6.5 + 160 * Ag;
+      const baseOTTV = baseQ / At;
+
+      const gKey = document.getElementById("mGlazing").value;
+      const g = GLAZING_DATA[gKey];
+      const orient = document.getElementById("mOrient").value;
+      const hasInsul = document.getElementById("chkInsulation").checked;
+      const hasPaint = document.getElementById("chkPaint").checked;
+      const hasRoof = document.getElementById("chkRoof").checked;
+      const hasShade = document.getElementById("chkShading").checked;
+
+      document.getElementById("uItemInsulation").classList.toggle("active", hasInsul);
+      document.getElementById("uItemPaint").classList.toggle("active", hasPaint);
+      document.getElementById("uItemRoof").classList.toggle("active", hasRoof);
+      document.getElementById("uItemShading").classList.toggle("active", hasShade);
+
+      const wallU = hasInsul ? 0.3 : 2.6;
+      const roofU = hasRoof ? 0.5 : 2.0;
+      const wallDT = hasPaint ? 4.5 : 6.5;
+      const roofDT = (hasRoof ? 3.5 : 6.5) - (hasPaint && !hasRoof ? 1.5 : 0);
+      const shadeMult = hasShade ? 0.72 : 1.0;
+
+      const winFlux = g.solar * ORIENT_MULT[orient] * shadeMult;
+      const qWallM = wallU * Aw * wallDT, qRoofM = roofU * Ar * roofDT, qWinCondM = g.u * Ag * 6.5, qWinRadM = winFlux * Ag;
+      const newQ = qWallM + qRoofM + qWinCondM + qWinRadM;
+      const newOTTV = newQ / At;
+      const savedKW = (baseQ - newQ) / 1000;
+      const savedPct = ((baseOTTV - newOTTV) / baseOTTV) * 100;
+
+      document.getElementById("mBaseOTTV").textContent = `${baseOTTV.toFixed(1)} W m⁻²`;
+      document.getElementById("mNewOTTV").textContent = `${newOTTV.toFixed(1)} W m⁻²`;
+      const pass = newOTTV <= 21;
+      redraw = true;
+      document.getElementById("mNewCard").className = "kpi-card " + (pass ? "pass" : "fail");
+      document.getElementById("mNewStatus").textContent = pass
+        ? (lang === "zh" ? "符合香港法規 (≤ 21 W m⁻²)" : "PASS HK Limit (≤ 21 W m⁻²)")
+        : (lang === "zh" ? "超出上限 (> 21 W m⁻²)" : "FAIL (> 21 W m⁻²)");
+
+      document.getElementById("mSavedKW").textContent = `${Math.max(0, savedKW).toFixed(1)} kW`;
+      document.getElementById("mSavedPct").textContent = `${Math.max(0, savedPct).toFixed(1)}% ${lang === "zh" ? "減少" : "reduction"}`;
+
+      document.getElementById("rayLightBadge").textContent = (lang === "zh" ? "可見光透射：" : "Visible Light: ") + (lang === "zh" ? g.lightZh : g.lightEn);
+      const kW = v => (v / 1000).toFixed(1);
+      document.getElementById("rayExplanation").innerHTML = (lang === "zh" ? g.expZh : g.expEn) +
+        `<br><span style="font-family:var(--mono);font-size:0.8rem">${lang === "zh" ? "得熱" : "Heat gain"}: ${lang === "zh" ? "牆" : "walls"} ${kW(qWallM)} kW + ${lang === "zh" ? "屋頂" : "roof"} ${kW(qRoofM)} kW + ${lang === "zh" ? "窗傳導" : "window conduction"} ${kW(qWinCondM)} kW + ${lang === "zh" ? "窗輻射" : "window radiation"} ${kW(qWinRadM)} kW</span>`;
+
+      // Highlight matching row in Table 3.1b
+      document.querySelectorAll("#glazingTable tbody tr").forEach(tr => {
+        tr.classList.toggle("active-row", tr.dataset.g === gKey);
+      });
+    }
+
+    // Animated 3D Window & Solar Ray Diagram Canvas (IR, Visible, UV)
+    const rCanvas = document.getElementById("rayCanvas");
+    const rCtx = rCanvas.getContext("2d");
+    hidpi(rCanvas);
+    const winCam = { yaw: -0.44, pitch: 0.24, dragging: false, lx: 0, ly: 0 };
+
+    rCanvas.addEventListener("pointerdown_disabled", e => {
+      winCam.dragging = true;
+      winCam.lx = e.clientX;
+      winCam.ly = e.clientY;
+      rCanvas.style.cursor = "grabbing";
+    });
+    window.addEventListener("pointerup", () => {
+      winCam.dragging = false;
+      rCanvas.style.cursor = "grab";
+    });
+    window.addEventListener("pointermove", e => {
+      if (!winCam.dragging) return;
+      winCam.yaw = Math.max(-1.15, Math.min(1.15, winCam.yaw + (e.clientX - winCam.lx) * 0.01));
+      winCam.pitch = Math.max(0.02, Math.min(0.8, winCam.pitch + (e.clientY - winCam.ly) * 0.008));
+      winCam.lx = e.clientX;
+      winCam.ly = e.clientY;
+    });
+
+    function drawRayCanvas() {
+      const { ctx, w, h } = prep(rCanvas, 430);
+      const gKey = document.getElementById("mGlazing").value, g = GLAZING_DATA[gKey];
+      const hasInsul = document.getElementById("chkInsulation").checked, hasPaint = document.getElementById("chkPaint").checked;
+      const hasShade = document.getElementById("chkShading").checked;
+      const cx = w * 0.5;
+      // backgrounds
+      ctx.fillStyle = "#fff8e6"; ctx.fillRect(0, 0, cx, h);
+      ctx.fillStyle = "#eaf5fe"; ctx.fillRect(cx, 0, w - cx, h);
+      ctx.font = FNT(800, 13); ctx.textBaseline = "top";
+      ctx.fillStyle = "#92400e"; ctx.textAlign = "left"; ctx.fillText(lang === "zh" ? "室外（陽光）" : "OUTDOORS (sunlight)", 14, 12);
+      ctx.fillStyle = "#0369a1"; ctx.textAlign = "right"; ctx.fillText(lang === "zh" ? "室內（冷氣房間）" : "INDOORS (air-conditioned)", w - 14, 12);
+      // wall above / below the window
+      const winTop = 122, winBot = 348, wallHalf = 20;
+      const wallFill = hasPaint ? "#f8fafc" : "#9aa5b4";
+      const wallBlock = (y0, y1) => {
+        ctx.fillStyle = wallFill; ctx.fillRect(cx - wallHalf, y0, wallHalf * 2, y1 - y0);
+        hatch(ctx, cx - wallHalf, y0, wallHalf * 2, y1 - y0, "rgba(30,41,59,0.25)", 8);
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5; ctx.strokeRect(cx - wallHalf, y0, wallHalf * 2, y1 - y0);
+        if (hasInsul) { ctx.fillStyle = "#facc15"; ctx.fillRect(cx + wallHalf, y0, 12, y1 - y0); ctx.strokeStyle = "#a16207"; ctx.strokeRect(cx + wallHalf, y0, 12, y1 - y0); }
+      };
+      wallBlock(50, winTop); wallBlock(winBot, h - 30);
+      ctx.font = FNT(600, 11); ctx.textBaseline = "middle"; ctx.fillStyle = "#334155"; ctx.textAlign = "right";
+      ctx.fillText(hasPaint ? (lang === "zh" ? "淺色外牆" : "light-coloured wall") : (lang === "zh" ? "外牆" : "wall"), cx - wallHalf - 6, 64);
+      if (hasInsul) { ctx.textAlign = "left"; ctx.fillStyle = "#a16207"; ctx.fillText(lang === "zh" ? "礦棉隔熱層" : "mineral wool", cx + wallHalf + 16, 64); }
+      // sun-shading device
+      if (hasShade) {
+        ctx.fillStyle = "#64748b"; ctx.fillRect(cx - wallHalf - 110, winTop - 10, 110, 10);
+        ctx.strokeStyle = "#334155"; ctx.strokeRect(cx - wallHalf - 110, winTop - 10, 110, 10);
+        // blocked direct beam
+        arrow2(ctx, cx - wallHalf - 150, winTop - 48, cx - wallHalf - 60, winTop - 12, "rgba(234,179,8,0.9)", 6);
+        var shadeLbl = { x: cx - wallHalf - 114, y: winTop - 5 };
+      }
+      // glass
+      const glassFill = gKey === "tinted" ? "rgba(71,85,105,0.75)" : gKey === "reflective" ? "rgba(203,213,225,0.95)" : "rgba(125,211,252,0.55)";
+      let gxL, gxR;
+      if (gKey === "double") {
+        ctx.fillStyle = glassFill; ctx.fillRect(cx - 16, winTop, 8, winBot - winTop); ctx.fillRect(cx + 8, winTop, 8, winBot - winTop);
+        ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.2; ctx.strokeRect(cx - 16, winTop, 8, winBot - winTop); ctx.strokeRect(cx + 8, winTop, 8, winBot - winTop);
+        ctx.fillStyle = "#f0f9ff"; ctx.fillRect(cx - 8, winTop, 16, winBot - winTop);
+        ctx.save(); ctx.translate(cx, (winTop + winBot) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = "#0369a1"; ctx.font = FNT(700, 11); ctx.textAlign = "center"; ctx.fillText(lang === "zh" ? "空氣層" : "air gap", 0, 0); ctx.restore();
+        gxL = cx - 16; gxR = cx + 16;
+      } else {
+        ctx.fillStyle = glassFill; ctx.fillRect(cx - 7, winTop, 14, winBot - winTop);
+        ctx.strokeStyle = gKey === "reflective" ? "#64748b" : "#0284c7"; ctx.lineWidth = 1.2; ctx.strokeRect(cx - 7, winTop, 14, winBot - winTop);
+        if (gKey === "lowe" || gKey === "film") {
+          ctx.fillStyle = gKey === "lowe" ? "#7c3aed" : "#059669"; ctx.fillRect(cx - 10, winTop, 3, winBot - winTop);
+        }
+        gxL = gKey === "lowe" || gKey === "film" ? cx - 10 : cx - 7; gxR = cx + 7;
+      }
+      // glass name tag
+      const gName = { single: ["單層玻璃", "single glazing"], double: ["雙層玻璃", "double glazing"], tinted: ["有色玻璃", "tinted glass"], reflective: ["反光玻璃", "reflective glass"], lowe: ["Low-e 玻璃（塗層）", "low-e glass (coating)"], film: ["太陽隔熱膜", "solar control film"] }[gKey];
+      pill(ctx, lang === "zh" ? gName[0] : gName[1], cx, winBot + 16, { size: 12, bg: "#ffffff" });
+
+      // rays
+      const clamp01 = v => Math.max(0, Math.min(1, v));
+      const tintAbsVis = gKey === "tinted" ? 0.4 : 0.03;
+      const rays = [
+        { y: 172, col: "#dc2626", name: lang === "zh" ? "紅外線（熱）" : "IR (heat)", ref: g.irRef, abs: g.irAbs },
+        { y: 236, col: "#d97706", name: lang === "zh" ? "可見光" : "visible light", ref: clamp01(1 - g.visTrans - tintAbsVis), abs: tintAbsVis },
+        { y: 300, col: "#7c3aed", name: lang === "zh" ? "紫外線" : "UV", ref: g.uvRef, abs: gKey === "tinted" ? 0.4 : 0.04 }
+      ];
+      const slope = 0.3, xs = Math.max(30, cx - 260);
+      rays.forEach(r => {
+        r.trans = clamp01(1 - r.ref - r.abs);
+        const yStart = r.y - (gxL - xs) * slope;
+        const wIn = 9;
+        arrow2(ctx, xs, yStart, gxL - 1, r.y, r.col, wIn, 16);
+        ctx.font = FNT(700, 12); ctx.fillStyle = r.col; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+        ctx.fillText(r.name, xs, yStart - 8);
+        // reflected
+        if (r.ref > 0.02) {
+          const ex = gxL - 90, ey = r.y + 90 * slope;
+          arrow2(ctx, gxL - 3, r.y + 2, ex, ey, r.col, Math.max(1.5, wIn * r.ref), 0);
+          r.refLbl = { x: ex - 4, y: ey + 4, t: `${lang === "zh" ? "反射" : "reflected"} ${Math.round(r.ref * 100)}%` };
+        }
+        // absorbed glow in glass
+        if (r.abs > 0.05) {
+          const gl2 = ctx.createRadialGradient(cx, r.y, 2, cx, r.y, 16 + 22 * r.abs);
+          gl2.addColorStop(0, `rgba(239,68,68,${0.25 + r.abs * 0.6})`); gl2.addColorStop(1, "rgba(239,68,68,0)");
+          ctx.fillStyle = gl2; ctx.beginPath(); ctx.arc(cx, r.y, 16 + 22 * r.abs, 0, 7); ctx.fill();
+        }
+        // transmitted
+        const tx1 = Math.min(w - 90, cx + 260), ty1 = r.y + (tx1 - gxR) * slope;
+        ctx.globalAlpha = 0.35 + 0.65 * r.trans;
+        arrow2(ctx, gxR + 1, r.y, tx1, ty1, r.col, Math.max(1.5, wIn * r.trans), 0);
+        ctx.globalAlpha = 1;
+        ctx.font = FNT(700, 11); ctx.fillStyle = r.col; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(`${lang === "zh" ? "進入" : "enters"} ${Math.round(r.trans * 100)}%`, tx1 + 6, ty1);
+      });
+      // labels on top, on white tags so the rays never hide them
+      rays.forEach(r => { if (r.refLbl) pill(ctx, r.refLbl.t, r.refLbl.x, r.refLbl.y, { align: "right", size: 11, fg: r.col, border: r.col }); });
+      if (hasShade) pill(ctx, lang === "zh" ? "遮陽裝置擋住部分直射陽光" : "shading device blocks some direct sun", cx - wallHalf - 114, winTop - 5, { align: "right", size: 11, fg: "#92400e", border: "#fcd34d", bg: "#fffbeb" });
+      if (gKey === "tinted") {
+        ctx.setLineDash([5, 4]);
+        arrow2(ctx, cx + 10, 204, cx + 60, 204, "#ef4444", 2.5); arrow2(ctx, cx - 10, 204, cx - 60, 204, "#ef4444", 2.5);
+        ctx.setLineDash([]);
+        ctx.font = FNT(700, 11); ctx.fillStyle = "#b91c1c"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(lang === "zh" ? "吸收的能量約一半再放射入室內" : "half of the absorbed energy is re-emitted inside", cx + 66, 204);
+      }
+      ctx.font = FNT(500, 11); ctx.fillStyle = "#64748b"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+      ctx.fillText(lang === "zh" ? "箭咀粗幼代表能量多少；百分比為示意數值。" : "Arrow thickness shows how much energy; percentages are illustrative.", 14, h - 8);
+    }
+
+    function drawWavyRay(ctx, x1, y1, x2, y2, color, width, phase) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.translate(x1, y1);
+      ctx.rotate(ang);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let x = 0; x <= len - 8; x += 3) {
+        const y = Math.sin(x * 0.22 - phase) * 3.5;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      // Arrowhead
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(len, 0);
+      ctx.lineTo(len - 9, -4.5);
+      ctx.lineTo(len - 9, 4.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ============================================================
+       MODULE 4: ONE-CLICK PRESETS & CONTAINER OFFICE SIMULATOR
+       ============================================================ */
+    function loadPreset(id) {
+      ottvState.dse2021Mode = false;
+      ottvState.limit = 21;
+      document.getElementById("dseWindowCountGroup").style.display = "none";
+
+      if (id === "ex1") {
+        switchTab("conduction");
+        wallMode = "single";
+        document.querySelectorAll("[data-wallmode]").forEach(b => b.classList.toggle("active", b.dataset.wallmode === "single"));
+        document.getElementById("singleWallControls").style.display = "block";
+        document.getElementById("compositeWallControls").style.display = "none";
+        document.getElementById("cTH").value = 33;
+        document.getElementById("cTC").value = 25;
+        document.getElementById("cArea").value = 9;
+        document.getElementById("cMaterial").value = "1.10";
+        document.getElementById("cThick").value = 0.10;
+        updateConduction();
+        showPresetBanner(
+          "<strong>Loaded Example 1 (p. 88):</strong> Concrete wall (A = 9 m², d = 10 cm, κ = 1.10, 33 °C → 25 °C) gives Q/t = 792 W.",
+          "<strong>已載入例題 1 (p. 88)：</strong> 混凝土牆（A = 9 m²、d = 10 cm、κ = 1.10、33 °C → 25 °C），得 Q/t = 792 W。"
+        );
+      } else if (id === "ex3") {
+        switchTab("conduction");
+        wallMode = "comp2";
+        document.querySelectorAll("[data-wallmode]").forEach(b => b.classList.toggle("active", b.dataset.wallmode === "comp2"));
+        document.getElementById("singleWallControls").style.display = "none";
+        document.getElementById("compositeWallControls").style.display = "block";
+        document.getElementById("cTH").value = 32;
+        document.getElementById("cTC").value = 25;
+        document.getElementById("cArea").value = 10;
+        compLayers[0] = { nameEn: "Concrete", nameZh: "混凝土", k: 1.10, d: 0.20, color: "#94a3b8" };
+        compLayers[1] = { nameEn: "Wood fibre", nameZh: "木纖維", k: 0.0475, d: 0.05, color: "#d9a05b" };
+        renderCompositeInputs();
+        updateConduction();
+        showPresetBanner(
+          "<strong>Loaded Example 3 (p. 92):</strong> Concrete (U = 5.5) + wood fibre (U = 0.95) → overall U = 0.810 W m⁻² K⁻¹, junction T_j = 31.0 °C. The textbook gives only the U-values, so κ and d here are chosen to match them (concrete 1.10 W m⁻¹ K⁻¹, 20 cm; wood fibre 0.0475 W m⁻¹ K⁻¹, 5 cm).",
+          "<strong>已載入例題 3 (p. 92)：</strong> 混凝土 (U = 5.5) + 木纖維 (U = 0.95) → 整體 U = 0.810 W m⁻² K⁻¹，交界温度 T_j = 31.0 °C。課本只給出 U 值，這裏的 κ 和 d 是配合這些 U 值而選取的（混凝土 1.10 W m⁻¹ K⁻¹、20 cm；木纖維 0.0475 W m⁻¹ K⁻¹、5 cm）。"
+        );
+      } else if (id === "ex31q8") {
+        switchTab("conduction");
+        wallMode = "comp3";
+        document.querySelectorAll("[data-wallmode]").forEach(b => b.classList.toggle("active", b.dataset.wallmode === "comp3"));
+        document.getElementById("singleWallControls").style.display = "none";
+        document.getElementById("compositeWallControls").style.display = "block";
+        document.getElementById("cTH").value = 33;
+        document.getElementById("cTC").value = 25;
+        document.getElementById("cArea").value = 0.48;
+        compLayers[0] = { nameEn: "Glass", nameZh: "玻璃", k: 1.05, d: 0.003, color: "#7dd3fc" };
+        compLayers[1] = { nameEn: "Air gap", nameZh: "空氣層", k: 0.025, d: 0.005, color: "#e0f2fe" };
+        compLayers[2] = { nameEn: "Glass", nameZh: "玻璃", k: 1.05, d: 0.003, color: "#7dd3fc" };
+        renderCompositeInputs();
+        updateConduction();
+        showPresetBanner(
+          "<strong>Loaded Ex 3.1 Q8 (p. 105):</strong> Double-glazed window (80 cm × 60 cm, 3 mm glass + 5 mm air + 3 mm glass) → Overall U = 4.86 W m⁻² K⁻¹, Q/t = 18.7 W. Notice almost all the temperature drop occurs across the air gap!",
+          "<strong>已載入練習 3.1 Q8 (p. 105)：</strong> 雙層玻璃窗 (80 cm × 60 cm，3 mm 玻璃 + 5 mm 空氣 + 3 mm 玻璃) → 整體 U = 4.86 W m⁻² K⁻¹，Q/t = 18.7 W。留意幾乎所有溫度降都發生在空氣層！"
+        );
+      } else if (id === "ex6") {
+        switchTab("ottv");
+        ottvState.W = 20; ottvState.D = 20; ottvState.H = 58.75; // 2*(20+20)*58.75 = 4700 gross wall -> 700 win + 4000 wall + 400 roof = 5100
+        ottvState.wwr = (700 / 4700) * 100;
+        ottvState.uWall = 0.6; ottvState.uRoof = 0.4; ottvState.dT = 5;
+        ottvState.winMode = "flux"; ottvState.winFlux = 130;
+        syncOTTVInputs();
+        updateOTTV();
+        showPresetBanner(
+          "<strong>Loaded Example 6 (p. 97):</strong> Building tower with Walls 4000 m² (U=0.6), Roof 400 m² (U=0.4), Windows 700 m² (130 W m⁻²), ΔT = 5 °C → OTTV = 20.4 W m⁻² (Passes HK ≤ 21 W m⁻²).",
+          "<strong>已載入例題 6 (p. 97)：</strong> 大廈牆 4000 m² (U=0.6)、屋頂 400 m² (U=0.4)、窗 700 m² (130 W m⁻²)、ΔT = 5 °C → OTTV = 20.4 W m⁻²（符合香港 ≤ 21 W m⁻² 規定）。"
+        );
+      } else if (id === "dse2021") {
+        switchTab("ottv");
+        ottvState.W = 35; ottvState.D = 40; ottvState.H = 50;
+        ottvState.uWall = 2.0; ottvState.uRoof = 2.0; ottvState.dT = 10;
+        ottvState.winMode = "uval"; ottvState.winU = 5.7;
+        ottvState.limit = 24;
+        ottvState.dse2021Mode = true;
+        ottvState.winCount = 160;
+        document.getElementById("dseWindowCountGroup").style.display = "block";
+        document.getElementById("bWinCount").value = 160;
+        syncOTTVInputs();
+        updateOTTV();
+        showPresetBanner(
+          "<strong>Loaded HKDSE 2021 Paper 2 Q3.4 (p. 125):</strong> 35 m × 40 m × 50 m building, OTTV limit 24 W m⁻². Drag the Window Count slider between 160 and 161 to see the exact threshold!",
+          "<strong>已載入 HKDSE 2021 卷二 Q3.4 (p. 125)：</strong> 35 m × 40 m × 50 m 混凝土大廈，OTTV 上限 24 W m⁻²。拖動窗戶數目滑桿比較 160 扇與 161 扇的臨界點！"
+        );
+      }
+    }
+
+    function syncOTTVInputs() {
+      document.getElementById("bWidth").value = ottvState.W;
+      document.getElementById("bDepth").value = ottvState.D;
+      document.getElementById("bHeight").value = ottvState.H;
+      document.getElementById("bWinRatio").value = ottvState.wwr.toFixed(1);
+      document.getElementById("bUWall").value = ottvState.uWall;
+      document.getElementById("bURoof").value = ottvState.uRoof;
+      document.getElementById("bDT").value = ottvState.dT;
+      document.getElementById("bWinMode").value = ottvState.winMode;
+      document.getElementById("bWinFlux").value = ottvState.winFlux;
+      document.getElementById("bWinU").value = ottvState.winU;
+    }
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => loadPreset(btn.dataset.preset));
+    });
+
+    document.getElementById("btnScrollContainer").addEventListener("click", () => {
+      document.getElementById("containerOfficeCard").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Container Office Mini-Simulator (DSE Practice 1, p. 95)
+    ["coAirT", "coPeople", "coEquip", "chkCoSun"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateContainerOffice);
+      document.getElementById(id).addEventListener("change", updateContainerOffice);
+    });
+
+    document.getElementById("btnCoPartA").addEventListener("click", () => {
+      document.getElementById("coAirT").value = 32;
+      document.getElementById("coPeople").value = 4;
+      document.getElementById("coEquip").value = 80;
+      document.getElementById("chkCoSun").checked = false;
+      updateContainerOffice();
+    });
+
+    document.getElementById("btnCoPartCi").addEventListener("click", () => {
+      document.getElementById("coAirT").value = 35;
+      document.getElementById("coPeople").value = 4;
+      document.getElementById("coEquip").value = 80;
+      document.getElementById("chkCoSun").checked = false;
+      updateContainerOffice();
+    });
+
+    document.getElementById("btnCoPartCii").addEventListener("click", () => {
+      document.getElementById("coAirT").value = 32;
+      document.getElementById("coPeople").value = 4;
+      document.getElementById("coEquip").value = 80;
+      document.getElementById("chkCoSun").checked = true;
+      updateContainerOffice();
+    });
+
+    function updateContainerOffice() {
+      const airT = parseFloat(document.getElementById("coAirT").value);
+      const people = parseInt(document.getElementById("coPeople").value, 10);
+      const equip = parseFloat(document.getElementById("coEquip").value);
+      const sun = document.getElementById("chkCoSun").checked;
+
+      document.getElementById("coSunLabel").classList.toggle("active", sun);
+
+      const effTH = airT + (sun ? 6 : 0);
+      const TC = 25;
+      const qSteel = 0.5 * 52 * (effTH - TC);
+      const qWinDoor = 772 + (sun ? 300 : 0);
+      const qEnv = qSteel + qWinDoor;
+      const qInt = people * 120 + equip;
+      const qTotal = qEnv + qInt;
+
+      document.getElementById("valCoTH").textContent = sun ? `${effTH} °C (${airT}°C + 6°C sun)` : `${airT} °C`;
+      document.getElementById("valCoPeople").textContent = `${people}`;
+      document.getElementById("valCoEquip").textContent = `${equip} W`;
+
+      document.getElementById("coResEnv").textContent = `${Math.round(qEnv)} W`;
+      document.getElementById("coResEnvSub").textContent = lang === "zh"
+        ? `鋼壁及屋頂：${Math.round(qSteel)} W + 窗門：${qWinDoor} W`
+        : `Steel: ${Math.round(qSteel)} W + Win/Door: ${qWinDoor} W`;
+      document.getElementById("coResInt").textContent = `${Math.round(qInt)} W`;
+      document.getElementById("coResIntSub").textContent = `${people} × 120 W + ${equip} W`;
+      document.getElementById("coResAC").textContent = `${Math.round(qTotal)} W`;
+
+      const ok = qTotal <= 1514;
+      document.getElementById("coCapCard").className = "kpi-card " + (ok ? "pass" : "fail");
+      document.getElementById("coResACSub").textContent = ok
+        ? (lang === "zh" ? "1514 W 冷氣機足以維持 25 °C" : "1514 W AC is sufficient for 25 °C")
+        : (lang === "zh" ? `超出 1514 W 冷氣機 (+${Math.round(qTotal - 1514)} W)` : `Exceeds 1514 W AC (+${Math.round(qTotal - 1514)} W)`);
+
+      const badge = document.getElementById("coStatusBadge");
+      badge.className = "badge " + (ok ? "badge-pass" : "badge-fail");
+      badge.textContent = ok
+        ? (lang === "zh" ? "1514 W 冷氣足夠" : "1514 W AC Sufficient")
+        : (lang === "zh" ? "1514 W 冷氣不足！" : "1514 W AC Insufficient!");
+
+      const f1 = `(a) Q_steel = U·A·(T_H − T_C) = 0.5 × 52 × (${effTH} − 25) = ${Math.round(qSteel)} W  ⇒  Q_env = ${Math.round(qSteel)} + ${qWinDoor} = ${Math.round(qEnv)} W`;
+      const f2 = `(b) Min Cooling Capacity = ${Math.round(qEnv)} + (${people} × 120) + ${equip} = ${Math.round(qTotal)} W`;
+      document.getElementById("coFormulas").innerHTML = [f1, f2].map(f => `<div class="formula-line">${f}</div>`).join("");
+    }
+
+
+    /* ============================================================
+       EXAMPLE 4 / EXAMPLE 5 CARDS
+       ============================================================ */
+    function renderEx4Solution() {
+      const el = document.getElementById("solEx4");
+      el.innerHTML = lang === "zh"
+        ? `應用 Q/t = UA(T<sub>H</sub> − T<sub>C</sub>)。<br>
+           經所有窗的熱傳導速率 = 2.8 × (552 × 8.7) × 8 = <b>108 000 W</b><br>
+           經牆（不計窗）的熱傳導速率 = 4.2 × (50 × 170 − 552 × 8.7) × 8 = <b>124 000 W</b><br>
+           經整幅有窗的牆的總熱傳導速率 = 108 000 + 124 000 = <b>232 000 W</b><br>
+           <span style="color:var(--muted)">要點：計算牆的面積時，要先減去窗的面積。</span>`
+        : `Apply Q/t = UA(T<sub>H</sub> − T<sub>C</sub>).<br>
+           Through all the windows: 2.8 × (552 × 8.7) × 8 = <b>108 000 W</b><br>
+           Through the wall (excluding windows): 4.2 × (50 × 170 − 552 × 8.7) × 8 = <b>124 000 W</b><br>
+           Total through the wall with windows = 108 000 + 124 000 = <b>232 000 W</b><br>
+           <span style="color:var(--muted)">Key point: subtract the window area before working out the wall area.</span>`;
+    }
+    document.querySelectorAll("[data-sol]").forEach(b => b.addEventListener("click", () => {
+      document.getElementById(b.dataset.sol).classList.toggle("open");
+    }));
+    document.getElementById("btnEx5").addEventListener("click", () => {
+      switchTab("makeover");
+      document.getElementById("mGlazing").value = "double";
+      updateMakeover();
+      showPresetBanner(
+        "<strong>Example 5 (p.94):</strong> Compare <em>Single-glazed</em> and <em>Double-glazed</em> in the menu. Double glazing halves the window U-value, so only the <b>conduction</b> part of the heat gain falls; the <b>radiation</b> through the glass is almost the same. A lamp heats the box mainly by radiation, so the temperature rise is about the same.",
+        "<strong>例題 5 (p.94)：</strong> 在選單比較「單層玻璃」與「雙層玻璃」。雙層玻璃令窗的 U 值減半，所以只有<b>傳導</b>部分的得熱減少；穿過玻璃的<b>輻射</b>幾乎一樣。燈主要以輻射令箱子變熱，所以温度上升差不多。"
+      );
+    });
+
+    /* ============================================================
+       MODULE 5: CALCULATION CHALLENGE
+       ============================================================ */
+    const L2 = (zh, en) => lang === "zh" ? zh : en;
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const f1 = v => Number(v).toFixed(1), f2 = v => Number(v).toFixed(2);
+    const sig = (v, n = 3) => { if (v === 0) return "0"; const d = n - 1 - Math.floor(Math.log10(Math.abs(v))); return d > 0 ? v.toFixed(Math.min(d, 5)) : String(Math.round(v)); };
+    const MATS = [
+      { zh: "混凝土", en: "concrete", k: 1.10 }, { zh: "磚", en: "brick", k: 0.95 },
+      { zh: "輕質混凝土", en: "light weight concrete", k: 0.44 }, { zh: "木材", en: "wood", k: 0.14 }
+    ];
+    const PQ_TYPES = [
+      { id: "mix", zh: "混合", en: "Mixed" },
+      { id: "single", zh: "單層牆熱傳導", en: "Single wall" },
+      { id: "uval", zh: "U 值", en: "U-value" },
+      { id: "comp", zh: "複合牆／雙層玻璃", en: "Composite wall / double glazing" },
+      { id: "ottv", zh: "OTTV", en: "OTTV" },
+      { id: "ac", zh: "冷氣機製冷量", en: "Cooling capacity" },
+      { id: "tf", zh: "是非題", en: "True or false" }
+    ];
+    const TF = [
+      { zh: "導熱率較高的物料是較好的熱導體。", en: "A material with a higher thermal conductivity is a better conductor of heat.", a: true,
+        ezh: "κ 愈大，傳熱愈快（p.87）。", een: "The larger κ, the faster heat is conducted (p.87)." },
+      { zh: "牆的導熱率 κ 取決於牆的厚度。", en: "The thermal conductivity κ of a wall depends on its thickness.", a: false,
+        ezh: "κ 只由物料決定，與厚度無關（p.90）。", een: "κ is decided by the material only, not the thickness (p.90)." },
+      { zh: "牆的 U 值取決於牆的厚度。", en: "The U-value of a wall depends on its thickness.", a: true,
+        ezh: "U = κ/d，由物料和厚度決定（p.90）。", een: "U = κ/d, so it depends on both material and thickness (p.90)." },
+      { zh: "牆的 U 值取決於牆兩邊的温度差。", en: "The U-value of a wall depends on the temperature difference across it.", a: false,
+        ezh: "U 值只由物料和厚度決定（練習 3.1 Q2）。", een: "The U-value depends only on the material and thickness (Exercise 3.1 Q2)." },
+      { zh: "OTTV 是一天內經建築物外殼傳送的總熱量。", en: "OTTV is the total amount of heat transferred through the building envelope in one day.", a: false,
+        ezh: "OTTV 是每單位面積的平均得熱率，單位 W m⁻²（p.96）。", een: "OTTV is the average rate of heat gain per unit area, in W m⁻² (p.96)." },
+      { zh: "窗的朝向會影響建築物的 OTTV。", en: "The orientation of the windows affects the OTTV of a building.", a: true,
+        ezh: "朝向影響經窗進入的太陽輻射（p.97、103）。", een: "Orientation changes the solar radiation entering through the windows (p.97, 103)." },
+      { zh: "雙層玻璃窗能大幅減少經窗進入的太陽輻射。", en: "A double-glazed window greatly reduces the solar radiation entering through it.", a: false,
+        ezh: "雙層玻璃主要減少熱傳導；穿過的輻射差不多（例題 5）。", een: "Double glazing mainly reduces conduction; the radiation passing through is about the same (Example 5)." },
+      { zh: "有色玻璃減少得熱的效果很好，因為它吸收太陽輻射。", en: "Tinted glass is very effective at reducing heat gain because it absorbs solar radiation.", a: false,
+        ezh: "玻璃吸收的能量約一半會再放射入室內，效果不太好（表 3.1b）。", een: "About half of the absorbed energy is re-emitted into the room, so it is not very effective (Table 3.1b)." },
+      { zh: "Low-e 玻璃主要反射紅外線和紫外線，讓大部分可見光通過。", en: "Low-e glass mainly reflects IR and UV radiation and lets most visible light through.", a: true,
+        ezh: "見表 3.1b。", een: "See Table 3.1b." },
+      { zh: "穩態時，流經複合牆每一層的熱傳導速率相同。", en: "In steady state, the rate of heat flow is the same through every layer of a composite wall.", a: true,
+        ezh: "沒有能量積聚在任何一點（例題 3）。", een: "No energy builds up at any point (Example 3)." },
+      { zh: "雙層複合牆中，U 值較低的一層温度下降較大。", en: "In a two-layer wall, the layer with the lower U-value has the larger temperature drop.", a: true,
+        ezh: "Q/t = UAΔT 相同，U 較小則 ΔT 較大（DSE 2015 Q3.6）。", een: "Q/t = UAΔT is the same for both, so a smaller U means a larger ΔT (DSE 2015 Q3.6)." },
+      { zh: "夏天晚上室外温度下降，建築物的總熱傳送速率會減少。", en: "When the outdoor temperature falls on a summer night, the rate of heat transfer through the building envelope falls.", a: true,
+        ezh: "温差減小，傳導減少；亦沒有太陽輻射（快測 3）。", een: "The temperature difference is smaller and there is no sunlight (Quick check 3)." }
+    ];
+    let pq = { type: "mix", q: null, answered: false, ok: null, input: "", score: 0, total: 0 };
+
+    function genQ(type) {
+      const t = type === "mix" ? pick(["single", "uval", "energy", "comp", "comp", "ottv", "ac", "tf"]) : type;
+      if (t === "single" || t === "energy") {
+        const m = pick(MATS), d = pick([5, 10, 12, 15, 20, 25]) / 100, A = pick([4, 6, 9, 10.5, 12, 18, 20]);
+        const TH = pick([30, 31, 32, 33, 34, 35, 36]), TC = pick([22, 23, 24, 25, 26]);
+        const Q = m.k * A * (TH - TC) / d;
+        if (t === "single") return {
+          given: () => [L2(`牆由${m.zh}造成，κ = ${f2(m.k)} W m⁻¹ K⁻¹`, `The wall is made of ${m.en}, κ = ${f2(m.k)} W m⁻¹ K⁻¹`),
+                        L2(`厚度 ${d * 100} cm，面積 ${A} m²`, `Thickness ${d * 100} cm, area ${A} m²`),
+                        L2(`兩邊表面温度 ${TH} °C 及 ${TC} °C`, `Surface temperatures ${TH} °C and ${TC} °C`)],
+          ask: () => L2("求經牆的熱傳導速率。", "Find the rate of heat transfer by conduction through the wall."),
+          ans: Q, unit: "W",
+          sol: () => `Q/t = κA(T<sub>H</sub> − T<sub>C</sub>)/d = ${f2(m.k)} × ${A} × (${TH} − ${TC}) / ${d} = <b>${sig(Q)} W</b>` };
+        const h = pick([4, 6, 8, 10]);
+        const E = Q * h / 1000;
+        return {
+          given: () => [L2(`${m.zh}牆，κ = ${f2(m.k)} W m⁻¹ K⁻¹，厚 ${d * 100} cm，面積 ${A} m²`, `A ${m.en} wall: κ = ${f2(m.k)} W m⁻¹ K⁻¹, ${d * 100} cm thick, area ${A} m²`),
+                        L2(`T<sub>H</sub> = ${TH} °C，T<sub>C</sub> = ${TC} °C`, `T<sub>H</sub> = ${TH} °C, T<sub>C</sub> = ${TC} °C`)],
+          ask: () => L2(`${h} 小時內經牆進入房間的能量是多少 kW h？`, `How much energy enters the room through the wall in ${h} hours? Give the answer in kW h.`),
+          ans: E, unit: "kW h",
+          sol: () => `Q/t = ${m.k} × ${A} × (${TH} − ${TC}) / ${d} = ${sig(Q)} W<br>E = ${sig(Q)} W × ${h} h = ${sig(Q * h)} W h = <b>${sig(E)} kW h</b>` };
+      }
+      if (t === "uval") {
+        const m = pick(MATS), d = pick([5, 10, 12, 15, 20, 30]) / 100, U = m.k / d;
+        return {
+          given: () => [L2(`物料：${m.zh}，κ = ${f2(m.k)} W m⁻¹ K⁻¹`, `Material: ${m.en}, κ = ${f2(m.k)} W m⁻¹ K⁻¹`), L2(`厚度 = ${d * 100} cm`, `Thickness = ${d * 100} cm`)],
+          ask: () => L2("求該牆的 U 值。", "Find the U-value of the wall."), ans: U, unit: "W m⁻² K⁻¹",
+          sol: () => `U = κ/d = ${m.k} / ${d} = <b>${sig(U)} W m⁻² K⁻¹</b>` };
+      }
+      if (t === "comp") {
+        const kind = pick(["U", "Tj", "dg"]);
+        if (kind === "dg") {
+          const g = pick([3, 4, 5]) / 1000, a = pick([5, 6, 8, 10, 12]) / 1000;
+          const U = 1 / (2 * g / 1.05 + a / 0.025);
+          return {
+            given: () => [L2(`雙層玻璃窗：兩層 ${g * 1000} mm 玻璃 (κ = 1.05 W m⁻¹ K⁻¹)`, `Double-glazed window: two ${g * 1000} mm glass panes (κ = 1.05 W m⁻¹ K⁻¹)`),
+                          L2(`中間空氣層厚 ${a * 1000} mm (κ = 0.025 W m⁻¹ K⁻¹)`, `Air gap ${a * 1000} mm thick (κ = 0.025 W m⁻¹ K⁻¹)`)],
+            ask: () => L2("求窗的 U 值。（練習 3.1 Q8）", "Find the U-value of the window. (Exercise 3.1 Q8)"), ans: U, unit: "W m⁻² K⁻¹",
+            sol: () => `U<sub>glass</sub> = 1.05 / ${g} = ${sig(1.05 / g)} ; U<sub>air</sub> = 0.025 / ${a} = ${sig(0.025 / a)}<br>1/U = 2/${sig(1.05 / g)} + 1/${sig(0.025 / a)} ⇒ <b>U = ${sig(U)} W m⁻² K⁻¹</b>` };
+        }
+        const U1 = pick([5.5, 4.2, 3.0, 2.6]), U2 = pick([0.95, 0.8, 0.6, 1.2]);
+        const TH = pick([30, 31, 32, 33, 34]), TC = pick([22, 23, 24, 25]);
+        const U = 1 / (1 / U1 + 1 / U2), Tj = (U1 * TH + U2 * TC) / (U1 + U2);
+        const given = () => [L2(`牆由兩層組成，U₁ = ${U1}、U₂ = ${U2} W m⁻² K⁻¹，兩層之間沒有空隙`, `A wall has two layers with U₁ = ${U1} and U₂ = ${U2} W m⁻² K⁻¹, no air gap between them`),
+                             L2(`層 1 外側維持 ${TH} °C，層 2 外側維持 ${TC} °C`, `The outer side of layer 1 is kept at ${TH} °C and that of layer 2 at ${TC} °C`)];
+        if (kind === "U") return { given, ask: () => L2("求整幅牆的 U 值。", "Find the U-value of the whole wall."), ans: U, unit: "W m⁻² K⁻¹",
+          sol: () => `1/U = 1/U₁ + 1/U₂ = 1/${U1} + 1/${U2} ⇒ <b>U = ${sig(U)} W m⁻² K⁻¹</b>` };
+        return { given, ask: () => L2("求兩層交界處的温度 T<sub>j</sub>。", "Find the temperature T<sub>j</sub> at the junction of the two layers."), ans: Tj, unit: "°C",
+          sol: () => `U₁A(${TH} − T<sub>j</sub>) = U₂A(T<sub>j</sub> − ${TC})<br>${U1}(${TH} − T<sub>j</sub>) = ${U2}(T<sub>j</sub> − ${TC}) ⇒ <b>T<sub>j</sub> = ${Tj.toFixed(1)} °C</b>` };
+      }
+      if (t === "ottv") {
+        const Aw = pick([2000, 2500, 3000, 3500, 4000]), Uw = pick([0.6, 1.2, 2.0, 2.4]);
+        const Ar = pick([300, 400, 500, 600]), Ur = pick([0.4, 0.8, 2.0]);
+        const Ag = pick([500, 600, 700, 800, 1000]), qs = pick([100, 120, 130, 150, 168]), dT = pick([5, 6, 8, 10]);
+        const Qc = Uw * Aw * dT + Ur * Ar * dT, Qs = qs * Ag, O = (Qc + Qs) / (Aw + Ar + Ag);
+        return {
+          given: () => [L2(`牆（不計窗）：面積 ${Aw} m²，U = ${f1(Uw)} W m⁻² K⁻¹`, `Walls (excluding windows): ${Aw} m², U = ${f1(Uw)} W m⁻² K⁻¹`),
+                        L2(`屋頂：面積 ${Ar} m²，U = ${f1(Ur)} W m⁻² K⁻¹`, `Roof: ${Ar} m², U = ${f1(Ur)} W m⁻² K⁻¹`),
+                        L2(`窗：總面積 ${Ag} m²，每單位面積得熱率 ${qs} W m⁻²`, `Windows: total area ${Ag} m², heat gain per unit area ${qs} W m⁻²`),
+                        L2(`等效温差 = ${dT} °C`, `Equivalent temperature difference = ${dT} °C`)],
+          ask: () => L2("求建築物的 OTTV。（例題 6）", "Find the OTTV of the building. (Example 6)"), ans: O, unit: "W m⁻²",
+          sol: () => `Q<sub>C</sub>/t = ${f1(Uw)} × ${Aw} × ${dT} + ${f1(Ur)} × ${Ar} × ${dT} = ${sig(Qc, 4)} W<br>Q<sub>S</sub>/t = ${qs} × ${Ag} = ${Qs} W<br>OTTV = (${sig(Qc, 4)} + ${Qs}) ÷ (${Aw} + ${Ar} + ${Ag}) = <b>${sig(O)} W m⁻²</b>` };
+      }
+      if (t === "ac") {
+        const A = pick([40, 45, 52, 60]), U = pick([0.5, 0.8, 1.0]), TH = pick([32, 33, 34, 35]), TC = 25;
+        const win = pick([500, 640, 772, 850]), n = pick([2, 3, 4, 5, 6]), eq = pick([60, 80, 120, 200]);
+        const env = U * A * (TH - TC) + win, cap = env + n * 120 + eq;
+        return {
+          given: () => [L2(`貨櫃辦公室的鋼牆及屋頂總面積 ${A} m²，U = ${f1(U)} W m⁻² K⁻¹`, `A container office: steel walls and roof of total area ${A} m², U = ${f1(U)} W m⁻² K⁻¹`),
+                        L2(`外表面 ${TH} °C，內表面由冷氣機維持 ${TC} °C`, `Exterior surface ${TH} °C, interior surface kept at ${TC} °C by an air conditioner`),
+                        L2(`經門窗的總熱傳送速率 ${win} W；地板可略去`, `Total rate of heat transfer through the windows and door: ${win} W; floor negligible`),
+                        L2(`室內 ${n} 人，每人每秒產生 120 J 熱能；電器每秒產生 ${eq} J`, `${n} people inside, each giving out 120 J per second; equipment gives out ${eq} J per second`)],
+          ask: () => L2("估算冷氣機的最低製冷量。（DSE 訓練 1）", "Estimate the minimum cooling capacity of the air conditioner. (DSE practice 1)"), ans: cap, unit: "W",
+          sol: () => `${L2("外殼", "Envelope")}: ${U} × ${A} × (${TH} − ${TC}) + ${win} = ${sig(env, 4)} W<br>${L2("最低製冷量", "Minimum cooling capacity")} = ${sig(env, 4)} + ${n} × 120 + ${eq} = <b>${sig(cap, 4)} W</b>` };
+      }
+      const item = pick(TF);
+      return { tf: true, item };
+    }
+
+    function renderPQ() {
+      document.getElementById("pqTypes").innerHTML = PQ_TYPES.map(tp =>
+        `<button type="button" class="btn btn-sm ${pq.type === tp.id ? "btn-primary" : ""}" data-pqt="${tp.id}">${L2(tp.zh, tp.en)}</button>`).join("");
+      document.querySelectorAll("[data-pqt]").forEach(b => b.onclick = () => { pq.type = b.dataset.pqt; newPQ(); });
+      document.getElementById("pqScore").textContent = L2(`得分 ${pq.score} / ${pq.total}`, `Score ${pq.score} / ${pq.total}`);
+      const q = pq.q, body = document.getElementById("pqBody");
+      if (!q) { body.innerHTML = ""; return; }
+      const next = `<button type="button" class="btn btn-primary" id="pqNext">${L2("下一題 →", "Next question →")}</button>`;
+      if (q.tf) {
+        const it = q.item;
+        body.innerHTML = `<div class="pq-q"><b>${L2("是非題：", "True or false:")}</b> ${L2(it.zh, it.en)}</div>
+          <div class="pq-row">
+            <button type="button" class="btn pq-opt ${pq.answered ? (it.a ? "right" : (pq.input === "T" ? "wrong" : "")) : ""}" data-tf="T" ${pq.answered ? "disabled" : ""}>✓ ${L2("正確", "True")}</button>
+            <button type="button" class="btn pq-opt ${pq.answered ? (!it.a ? "right" : (pq.input === "F" ? "wrong" : "")) : ""}" data-tf="F" ${pq.answered ? "disabled" : ""}>✗ ${L2("錯誤", "False")}</button>
+          </div>
+          ${pq.answered ? `<div class="pq-fb ${pq.ok ? "ok" : "bad"}">${pq.ok ? L2("<b>✔ 正確！</b>", "<b>✔ Correct!</b>") : L2("<b>✘ 未對。</b>", "<b>✘ Not quite.</b>")} ${L2(it.ezh, it.een)}</div><div class="pq-row">${next}</div>` : ""}`;
+        body.querySelectorAll("[data-tf]").forEach(b => b.onclick = () => {
+          pq.input = b.dataset.tf; pq.answered = true; pq.ok = (pq.input === "T") === it.a; pq.total++; if (pq.ok) pq.score++; renderPQ();
+        });
+      } else {
+        body.innerHTML = `<div class="pq-q"><b>${L2("已知：", "Given:")}</b><ul>${q.given().map(g => `<li>${g}</li>`).join("")}</ul><b>${q.ask()}</b></div>
+          <div class="pq-row"><input type="number" step="any" id="pqIn" placeholder="${L2("答案", "answer")}" value="${pq.answered ? pq.input : ""}" ${pq.answered ? "disabled" : ""}><span>${q.unit}</span>
+          ${pq.answered ? next : `<button type="button" class="btn btn-primary" id="pqCheck">${L2("檢查", "Check")}</button>`}</div>
+          ${pq.answered ? `<div class="pq-fb ${pq.ok ? "ok" : "bad"}">${pq.ok ? L2("<b>✔ 正確！</b>", "<b>✔ Correct!</b>") : L2("<b>✘ 未對。</b>", "<b>✘ Not quite.</b>")} ${L2("答案", "Answer")}: <b>${q.unit === "°C" ? q.ans.toFixed(1) : sig(q.ans)} ${q.unit}</b><br>${q.sol()}</div>` : ""}`;
+        const inp = document.getElementById("pqIn");
+        const check = () => {
+          const v = parseFloat(inp.value); if (!isFinite(v)) return;
+          pq.input = inp.value; pq.answered = true;
+          pq.ok = q.unit === "°C" ? Math.abs(v - q.ans) <= 0.15 : Math.abs(v - q.ans) <= Math.abs(q.ans) * 0.02;
+          pq.total++; if (pq.ok) pq.score++; renderPQ();
+        };
+        if (!pq.answered) { document.getElementById("pqCheck").onclick = check; inp.onkeydown = e => { if (e.key === "Enter") check(); }; }
+      }
+      const nb = document.getElementById("pqNext"); if (nb) nb.onclick = newPQ;
+    }
+    function newPQ() { pq.q = genQ(pq.type); pq.answered = false; pq.ok = null; pq.input = ""; renderPQ(); }
+    newPQ();
+
+    /* ============================================================
+       MAIN ANIMATION LOOP
+       ============================================================ */
+    function animate() {
+      animPhase += 1;
+      if (redraw) {
+        if (currentTab === "conduction") drawConductionCanvas();
+        if (currentTab === "ottv") drawBuilding3D();
+        if (currentTab === "makeover") drawRayCanvas();
+        redraw = false;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Initialize everything
+    applyLanguage();
+    animate();
+  </script>
+</body>
+</html>
