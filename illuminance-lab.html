@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光通量與照明度模擬實驗室 — HKDSE 物理 E3 第 2 章</title>
+<style>
+  :root{
+    --brand:#005CA9; --brand-dark:#004580; --brand-light:#e8f2fb;
+    --rose:#9F5262; --rose-light:#fdf6f7; --cyan:#009FE3; --magenta:#A71580;
+    --red:#E30413; --yellow:#FFED00; --green:#00873e;
+    --bg:#f4f6f9; --surface:#fff; --border:#dce3ec; --ink:#1e242b; --muted:#5a6470;
+    --radius:12px; --radius-sm:8px;
+    --shadow:0 2px 8px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+    --font:"Helvetica Neue",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"PingFang HK","Microsoft JhengHei",sans-serif;
+    --math:"Cambria Math","Times New Roman",Times,serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  button:disabled,input:disabled{cursor:not-allowed;opacity:.45}
+
+  /* Header */
+  .app-header{background:linear-gradient(135deg,var(--brand) 0%,#00437d 100%);color:#fff;border-bottom:3px solid var(--rose)}
+  .header-inner{max-width:1360px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+  .brand-block{display:flex;align-items:center;gap:12px}
+  .chapter-badge{background:var(--rose);color:#fff;font-weight:700;font-size:12.5px;padding:5px 10px;border-radius:6px;white-space:nowrap}
+  .header-title{margin:0;font-size:21px;font-weight:700}
+  .header-sub{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.84)}
+  .header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .hbtn{font-size:13.5px;font-weight:700;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:7px 14px}
+  .hbtn:hover{background:rgba(255,255,255,.25)}
+  .hbtn.on{background:#fff;color:var(--rose)}
+  .lang-switch{display:inline-flex;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:3px;gap:3px}
+  .lang-btn{font-size:13px;font-weight:700;color:rgba(255,255,255,.88);background:transparent;border:none;border-radius:6px;padding:5px 12px}
+  .lang-btn.active{background:#fff;color:var(--brand)}
+
+  /* Tabs */
+  .scenario-bar{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+  .scenario-inner{max-width:1360px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;overflow-x:auto}
+  .tab-btn{font-size:13.5px;font-weight:600;color:var(--muted);background:#f1f5f9;border:1px solid transparent;border-radius:8px;padding:8px 13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .tab-btn:hover{background:var(--brand-light);color:var(--brand)}
+  .tab-btn.active{background:var(--brand);color:#fff;border-color:var(--brand-dark)}
+  .tab-tag{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.08)}
+  .tab-btn.active .tab-tag{background:rgba(255,255,255,.22)}
+
+  /* Layout */
+  .main{max-width:1360px;margin:0 auto;padding:18px 20px 36px;display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:1060px){.main{grid-template-columns:340px 1fr;align-items:start}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .side{display:flex;flex-direction:column;gap:18px}
+
+  /* Panel */
+  .panel-title{margin:0 0 4px;font-size:16.5px;font-weight:700;color:var(--brand)}
+  .panel-desc{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .preset-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .preset-btn{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc;color:var(--brand)}
+  .preset-btn:hover:not(:disabled){background:var(--brand-light);border-color:var(--brand)}
+  .preset-btn.active{background:var(--rose);border-color:var(--rose);color:#fff}
+  .control-group{margin-bottom:13px}
+  .control-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;font-size:13.5px}
+  .control-label{font-weight:600}
+  .control-val{font-family:var(--mono);font-weight:700;color:var(--brand);font-size:13px}
+  input[type=range]{width:100%;accent-color:var(--brand);margin:4px 0}
+  .control-hint{font-size:12px;color:var(--muted);margin:1px 0 0}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .toggle-row input{width:16px;height:16px;accent-color:var(--brand)}
+  .segmented{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:14px}
+  .seg-btn{font-size:12.5px;font-weight:600;padding:7px 6px;border-radius:7px;border:1px solid var(--border);background:#f8fafc;color:var(--muted)}
+  .seg-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .concept-note{margin-top:12px;padding:12px;border-radius:var(--radius-sm);background:var(--rose-light);border-left:3px solid var(--rose);font-size:13px;color:#3a2b2f}
+  .concept-note strong{color:var(--rose);display:block;margin-bottom:3px}
+
+  /* Table 2.2a guide */
+  .guide h4{margin:0 0 8px;font-size:14px;color:var(--brand)}
+  .guide-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;font-size:12.5px}
+  .guide-grid .hd{font-weight:700;color:var(--muted);text-align:center;padding:2px}
+  .guide-grid .rh{font-weight:700;color:var(--muted);display:flex;align-items:center;padding-right:4px}
+  .gcell{border:1px solid var(--border);border-radius:7px;padding:6px 4px;text-align:center;font-family:var(--math);font-size:14px;background:#fafbfc;color:#6b7280}
+  .gcell.on{background:#fff6d6;border-color:#e8b400;color:var(--ink);box-shadow:0 0 0 2px rgba(232,180,0,.25);font-weight:700}
+  .guide p{margin:8px 0 0;font-size:12px;color:var(--muted)}
+
+  /* Workspace */
+  .work{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .viewport-card{padding:0;overflow:hidden;background:#0c1424;border-color:#1e293b}
+  .viewport-wrap{position:relative;width:100%;height:440px;touch-action:none;user-select:none;cursor:grab}
+  .viewport-wrap:active{cursor:grabbing}
+  @media(min-width:1060px){.viewport-wrap{height:480px}}
+  #sceneCanvas{display:block;width:100%;height:100%}
+  .hud-tl{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none;max-width:62%}
+  .meter-box{background:rgba(15,23,42,.88);border:1px solid rgba(0,159,227,.55);border-radius:10px;padding:8px 14px;color:#f8fafc;min-width:150px}
+  .meter-label{font-size:11px;letter-spacing:.04em;color:#93c5fd;font-weight:700}
+  .meter-reading{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--yellow);line-height:1.2;margin-top:2px}
+  .meter-reading.hidden-val{color:#f97316}
+  .meter-sub{font-family:var(--mono);font-size:11px;color:#cbd5e1;margin-top:2px}
+  .hud-tr{position:absolute;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:36%}
+  .cam-btn{font-size:12px;font-weight:600;color:#e2e8f0;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.35);border-radius:6px;padding:5px 9px}
+  .cam-btn:hover{background:rgba(0,92,169,.85);border-color:var(--cyan);color:#fff}
+  .cam-btn.active{background:rgba(0,92,169,.72);border-color:rgba(0,159,227,.7);color:#fff}
+  .hud-bl{position:absolute;bottom:10px;left:12px;font-size:12px;color:rgba(226,232,240,.75);background:rgba(15,23,42,.65);padding:4px 9px;border-radius:6px;pointer-events:none}
+
+  .bottom-grid{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:820px){.bottom-grid{grid-template-columns:1fr 1.1fr}}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .section-head h3{margin:0;font-size:15px;color:var(--brand)}
+  .graph-wrap{width:100%;height:240px;position:relative}
+  #graphCanvas{display:block;width:100%;height:100%}
+  .graph-locked{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:600;background:#f8fafc;border:1px dashed var(--border);border-radius:8px;text-align:center;padding:10px}
+  .mini-btn{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:#f1f5f9;color:var(--muted)}
+  .mini-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .graph-toggle{display:inline-flex;gap:4px;flex-wrap:wrap}
+
+  /* Working (textbook style) */
+  .work-box{background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-size:14px;line-height:1.85}
+  .work-box .eq{font-family:var(--math);font-size:16px}
+  .work-box i{font-family:var(--math);font-style:italic}
+  .work-main{font-family:var(--math);font-size:17px;font-weight:700;color:var(--brand);padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed #cbd5e1}
+  .work-result{margin-top:6px;padding-top:6px;border-top:1px solid #cbd5e1;font-weight:700;color:var(--magenta);font-size:15px}
+  .work-box table{border-collapse:collapse;font-size:13px;width:100%;margin-top:4px}
+  .work-box th,.work-box td{border:1px solid var(--border);padding:3px 6px;text-align:center}
+  .work-box th{background:#eef2f7}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-family:var(--math)}
+  .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px;line-height:1.25}
+  .frac>span:last-child{padding:0 3px;line-height:1.25}
+
+  /* Challenge */
+  .ch-q{background:#fff8ec;border:1px solid #f5d9a8;border-left:4px solid #F08C00;border-radius:8px;padding:10px 12px;font-size:14px}
+  .ch-q ul{margin:6px 0 6px;padding-left:20px}
+  .ch-q .ask{font-weight:700;font-size:15px}
+  .ch-row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .ch-row input{font:inherit;font-size:16px;width:150px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:7px}
+  .btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 12px;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.orange{background:#F08C00;border-color:#F08C00;color:#fff}
+  .fb{margin-top:10px;padding:9px 12px;border-radius:8px;font-size:14px}
+  .fb.ok{background:#e6f5ec;border-left:4px solid var(--green)}
+  .fb.bad{background:#fdecee;border-left:4px solid var(--red)}
+  .score{font-family:var(--mono);font-weight:700;color:#a35b00;font-size:13px}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-block">
+      <span class="chapter-badge" id="badge"></span>
+      <div>
+        <h1 class="header-title" id="hTitle"></h1>
+        <p class="header-sub" id="hSub"></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="hbtn" id="chBtn"></button>
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="zh">中文</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="scenario-bar">
+  <div class="scenario-inner" id="scenarioTabs"></div>
+</nav>
+
+<main class="main">
+  <div class="side">
+    <aside class="card" id="controlPanel"></aside>
+    <section class="card guide" id="guideCard"></section>
+  </div>
+
+  <div class="work">
+    <section class="card viewport-card">
+      <div class="viewport-wrap" id="viewportWrap">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="hud-tl" id="hudMeters"></div>
+        <div class="hud-tr">
+          <button class="cam-btn active" id="btnLabels"></button>
+          <button class="cam-btn" data-cam="iso"></button>
+          <button class="cam-btn" data-cam="side"></button>
+          <button class="cam-btn" data-cam="top"></button>
+          <button class="cam-btn" data-cam="zoomIn">+</button>
+          <button class="cam-btn" data-cam="zoomOut">−</button>
+        </div>
+        <div class="hud-bl" id="camHint"></div>
+      </div>
+    </section>
+
+    <div class="bottom-grid">
+      <section class="card">
+        <div class="section-head"><h3 id="workTitle"></h3><span class="score" id="scoreBox"></span></div>
+        <div id="workBox"></div>
+      </section>
+      <section class="card">
+        <div class="section-head"><h3 id="graphTitle"></h3><div class="graph-toggle" id="graphToggle"></div></div>
+        <div class="graph-wrap">
+          <canvas id="graphCanvas"></canvas>
+          <div class="graph-locked" id="graphLocked" style="display:none"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+// =========================================================================
+// 0. Language & formatting helpers
+// =========================================================================
+const state = {
+  lang:"zh", mode:"desk", showLabels:true,
+  camera:{yaw:-.52,pitch:.34,dist:8,target:{x:0,y:1,z:0}},
+  desk:{flux:7500,height:2.0,offsetX:1.5,tiltDeg:0,showSphere:false,graphAxis:"r"},
+  parallel:{flux:10,areaPerp:0.025,dist:1.8,angleDeg:33.9},
+  tunnel:{layout:"s",flux:10000,height:10,spacing:5,sensorX:0,
+          totalFlux:60000,tuHeight:5,nT:12,nU:4,show:"t"},
+  mirror:{flux:6000,height:3,sepD:8,reflectivity:100,showVirtual:true},
+  eye:{compareBy:"power",lambdaA:640,lambdaB:555,powerW:5,targetFlux:1000},
+  eff:{sub:"table",fluxLevel:800,hours:5,price:1.1,
+       aP:150,aF:11000,bP:135,bF:10000},
+  ch:{on:false,answered:false,ok:null,input:"",score:0,total:0,ask:null}
+};
+const tr=(zh,en)=>state.lang==="zh"?zh:en;
+const $=id=>document.getElementById(id);
+function sf(v,n=3){
+  if(!isFinite(v)) return "—";
+  if(v===0) return "0";
+  const d=n-1-Math.floor(Math.log10(Math.abs(v)));
+  return d>0 ? v.toFixed(Math.min(d,6)) : String(Math.round(v));
+}
+const fx=(v,d)=>Number(v).toFixed(d);
+const I=s=>`<i>${s}</i>`;
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const locked=()=>state.ch.on && !state.ch.answered;
+const Q=(v)=>locked()?"?":v;
+
+// =========================================================================
+// 1. Eye sensitivity V(λ)
+// =========================================================================
+const CIE_V={400:.0004,410:.0012,420:.0040,430:.0116,440:.0230,450:.0380,460:.0600,470:.0910,480:.1390,490:.2080,
+  500:.3230,510:.5030,520:.7100,530:.8620,540:.9540,550:.9950,555:1.0000,560:.9950,570:.9520,580:.8700,
+  590:.7570,600:.6310,610:.5030,620:.3810,630:.2650,640:.1750,650:.1070,660:.0610,670:.0320,680:.0170,690:.0082,700:.0041};
+function V(nm){
+  if(nm<=400) return CIE_V[400]; if(nm>=700) return CIE_V[700];
+  if(nm>=550&&nm<=555){const t=(nm-550)/5;return CIE_V[550]*(1-t)+CIE_V[555]*t;}
+  if(nm>555&&nm<=560){const t=(nm-555)/5;return CIE_V[555]*(1-t)+CIE_V[560]*t;}
+  const lo=Math.floor(nm/10)*10,hi=lo+10,t=(nm-lo)/10;return CIE_V[lo]*(1-t)+CIE_V[hi]*t;
+}
+function wlRGB(nm){
+  let r=0,g=0,b=0;
+  if(nm<440){r=-(nm-440)/60;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=-(nm-510)/20}
+  else if(nm<580){r=(nm-510)/70;g=1}else if(nm<645){r=1;g=-(nm-645)/65}else{r=1}
+  let f=1; if(nm<420) f=.3+.7*(nm-380)/40; else if(nm>660) f=.3+.7*(750-nm)/90;
+  const c=x=>Math.round(255*Math.pow(Math.max(0,x*f),.8));
+  return {r:c(r),g:c(g),b:c(b)};
+}
+function wlName(nm){
+  const n=[[450,"紫光","violet"],[495,"藍光","blue"],[530,"青綠光","cyan-green"],[570,"黃綠光","yellow-green"],[595,"黃光","yellow"],[625,"橙光","orange"],[999,"紅光","red"]];
+  for(const [m,z,e] of n) if(nm<m) return tr(z,e);
+}
+
+// =========================================================================
+// 2. Tabs
+// =========================================================================
+const TABS=[
+  {mode:"desk",    zh:"1. 點光源（書桌）", en:"1. Point source (desk)", tag:{zh:"例題 3、4",en:"Ex 3, 4"}},
+  {mode:"parallel",zh:"2. 平行光束（電筒）",en:"2. Parallel beam (torch)",tag:{zh:"例題 2",en:"Ex 2"}},
+  {mode:"tunnel",  zh:"3. 隧道照明",       en:"3. Tunnel lighting",      tag:{zh:"DSE 2018",en:"DSE 2018"}},
+  {mode:"mirror",  zh:"4. 平面鏡反射",     en:"4. Plane mirror",         tag:{zh:"DSE 2022",en:"DSE 2022"}},
+  {mode:"eye",     zh:"5. 光通量與人眼",   en:"5. Flux & the eye",       tag:{zh:"555 nm",en:"555 nm"}},
+  {mode:"eff",     zh:"6. 光視效能",       en:"6. Luminous efficacy",    tag:{zh:"lm W⁻¹",en:"lm W⁻¹"}},
+];
+const DEFAULT_CAMS={
+  desk:{yaw:-.52,pitch:.34,dist:7.5,target:{x:.6,y:1.1,z:0}},
+  parallel:{yaw:-.45,pitch:.28,dist:6.2,target:{x:0,y:.9,z:0}},
+  tunnel:{yaw:-.42,pitch:.25,dist:23,target:{x:0,y:4.5,z:0}},
+  tunnelTU:{yaw:-.30,pitch:.30,dist:36,target:{x:0,y:2.5,z:0}},
+  mirror:{yaw:-.38,pitch:.24,dist:17.5,target:{x:0,y:.8,z:0}},
+  eye:{yaw:-.22,pitch:.26,dist:7.8,target:{x:0,y:1.2,z:0}},
+  eff:{yaw:-.18,pitch:.28,dist:9.5,target:{x:0,y:1.3,z:0}},
+};
+function camKey(){return state.mode==="tunnel"&&state.tunnel.layout==="tu"?"tunnelTU":state.mode}
+function setCamera(){const c=DEFAULT_CAMS[camKey()];state.camera={yaw:c.yaw,pitch:c.pitch,dist:c.dist,target:{...c.target}}}
+
+// =========================================================================
+// 3. Lightweight 3D engine
+// =========================================================================
+const sceneCanvas=$("sceneCanvas"), sctx=sceneCanvas.getContext("2d");
+const graphCanvas=$("graphCanvas"), gctx=graphCanvas.getContext("2d");
+const FONT=()=>getComputedStyle(document.body).fontFamily;
+let W3=0,H3=0;
+function P(p){
+  const c=state.camera, dx=p.x-c.target.x, dy=p.y-c.target.y, dz=p.z-c.target.z;
+  const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
+  const x1=dx*cy-dz*sy, z1=dx*sy+dz*cy, y2=dy*cp-z1*sp, z2=dy*sp+z1*cp;
+  const depth=c.dist+z2; if(depth<=.15) return null;
+  const s=Math.min(W3,H3)*.92/depth;
+  return {x:W3*.5+x1*s,y:H3*.52-y2*s,depth,scale:s};
+}
+function poly(pts,fill,stroke,lw=1){
+  const pr=[];for(const p of pts){const q=P(p);if(!q)return;pr.push(q)}
+  sctx.beginPath();sctx.moveTo(pr[0].x,pr[0].y);for(let i=1;i<pr.length;i++)sctx.lineTo(pr[i].x,pr[i].y);sctx.closePath();
+  if(fill){sctx.fillStyle=fill;sctx.fill()} if(stroke){sctx.strokeStyle=stroke;sctx.lineWidth=lw;sctx.stroke()}
+}
+function line(a,b,stroke,lw=1.5,dash=[]){
+  const pa=P(a),pb=P(b);if(!pa||!pb)return;
+  sctx.save();sctx.strokeStyle=stroke;sctx.lineWidth=lw;if(dash.length)sctx.setLineDash(dash);
+  sctx.beginPath();sctx.moveTo(pa.x,pa.y);sctx.lineTo(pb.x,pb.y);sctx.stroke();sctx.restore();
+}
+function arrow(a,b,color,lw=2){
+  const pa=P(a),pb=P(b);if(!pa||!pb)return;
+  sctx.save();sctx.strokeStyle=color;sctx.fillStyle=color;sctx.lineWidth=lw;
+  sctx.beginPath();sctx.moveTo(pa.x,pa.y);sctx.lineTo(pb.x,pb.y);sctx.stroke();
+  const ang=Math.atan2(pb.y-pa.y,pb.x-pa.x),hl=9;
+  sctx.beginPath();sctx.moveTo(pb.x,pb.y);
+  sctx.lineTo(pb.x-hl*Math.cos(ang-.42),pb.y-hl*Math.sin(ang-.42));
+  sctx.lineTo(pb.x-hl*Math.cos(ang+.42),pb.y-hl*Math.sin(ang+.42));
+  sctx.closePath();sctx.fill();sctx.restore();
+}
+let labels=[];
+function label(p,text,color="#f8fafc",bg="rgba(15,23,42,.76)",ox=0,oy=0){
+  if(!state.showLabels) return; const q=P(p); if(!q) return;
+  labels.push({ax:q.x,ay:q.y,x:q.x+ox,y:q.y+oy,text,color,bg});
+}
+function flushLabels(){
+  if(!state.showLabels||!labels.length){labels=[];return}
+  sctx.save(); sctx.font="600 12px "+FONT();
+  const padX=7,bh=21,margin=8,gap=6;
+  const wr=$("viewportWrap").getBoundingClientRect(), obs=[];
+  for(const sel of [".hud-tl",".hud-tr",".hud-bl"]){
+    const r=document.querySelector(sel).getBoundingClientRect();
+    if(r.width>0&&r.height>0) obs.push({x1:r.left-wr.left-6,y1:r.top-wr.top-6,x2:r.right-wr.left+6,y2:r.bottom-wr.top+6});
+  }
+  const placed=[], ov=(a,b)=>!(a.x2<=b.x1||a.x1>=b.x2||a.y2<=b.y1||a.y1>=b.y2);
+  const items=labels.map(l=>({...l,bw:sctx.measureText(l.text).width+padX*2})).sort((a,b)=>a.ay-b.ay);
+  for(const it of items){
+    const hw=it.bw/2,hh=bh/2;
+    const cl=(cx,cy)=>({cx:Math.max(margin+hw,Math.min(W3-margin-hw,cx)),cy:Math.max(margin+hh,Math.min(H3-margin-hh,cy))});
+    const st=bh+gap, cands=[[0,0],[0,-st],[0,st],[it.bw*.65+10,0],[-it.bw*.65-10,0],[it.bw*.5,-st],[-it.bw*.5,-st],[it.bw*.5,st],[-it.bw*.5,st],[0,-2*st],[0,2*st],[it.bw+14,-st],[-it.bw-14,-st],[0,-3*st],[0,3*st]].map(([a,b])=>cl(it.x+a,it.y+b));
+    let ch=cands[0],best=Infinity;
+    for(const c of cands){
+      const bx={x1:c.cx-hw,y1:c.cy-hh,x2:c.cx+hw,y2:c.cy+hh};let hit=0;
+      for(const o of obs) if(ov(bx,o)) hit+=3; for(const p of placed) if(ov(bx,p)) hit+=2;
+      const sc=hit*100+Math.hypot(c.cx-it.x,c.cy-it.y)*.015; if(sc<best){best=sc;ch=c;if(!hit)break}
+    }
+    const fb={x1:ch.cx-hw,y1:ch.cy-hh,x2:ch.cx+hw,y2:ch.cy+hh}; placed.push(fb);
+    if(Math.hypot(ch.cx-it.ax,ch.cy-it.ay)>14){
+      sctx.strokeStyle="rgba(148,163,184,.55)";sctx.lineWidth=1;sctx.beginPath();
+      sctx.moveTo(it.ax,it.ay);sctx.lineTo(Math.max(fb.x1,Math.min(fb.x2,it.ax)),Math.max(fb.y1,Math.min(fb.y2,it.ay)));sctx.stroke();
+      sctx.fillStyle=it.color;sctx.beginPath();sctx.arc(it.ax,it.ay,2.5,0,7);sctx.fill();
+    }
+    sctx.fillStyle=it.bg;sctx.beginPath();sctx.roundRect(fb.x1,fb.y1,it.bw,bh,5);sctx.fill();
+    sctx.strokeStyle="rgba(148,163,184,.3)";sctx.lineWidth=1;sctx.stroke();
+    sctx.fillStyle=it.color;sctx.textAlign="center";sctx.textBaseline="middle";sctx.fillText(it.text,ch.cx,ch.cy+.5);
+  }
+  sctx.restore(); labels=[];
+}
+function box(cx,cy,cz,sx,sy,sz,col){
+  const hx=sx/2,hy=sy/2,hz=sz/2;
+  const v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([a,b,c])=>({x:cx+a*hx,y:cy+b*hy,z:cz+c*hz}));
+  const faces=[[[3,2,6,7],col.top],[[0,1,5,4],col.bottom||col.side],[[0,1,2,3],col.front],[[4,5,6,7],col.back||col.front],[[1,5,6,2],col.side],[[0,4,7,3],col.side]];
+  faces.map(([ix,f])=>{const pts=ix.map(i=>v[i]);let d=0;for(const p of pts){const q=P(p);if(!q)return null;d+=q.depth}return{pts,f,d}})
+    .filter(Boolean).sort((a,b)=>b.d-a.d).forEach(f=>poly(f.pts,f.f,col.stroke||"rgba(255,255,255,.12)",1));
+}
+function bulb(p,k,rgb={r:255,g:237,b:80},rad=14){
+  const q=P(p);if(!q)return;
+  const r=Math.max(8,Math.min(26,rad*(q.scale/55))), gr=r*(2.6+k*2.8);
+  const g=sctx.createRadialGradient(q.x,q.y,r*.2,q.x,q.y,gr);
+  g.addColorStop(0,`rgba(255,255,255,${.75+k*.25})`);g.addColorStop(.28,`rgba(${rgb.r},${rgb.g},${rgb.b},${.5+k*.4})`);g.addColorStop(1,`rgba(${rgb.r},${rgb.g},${rgb.b},0)`);
+  sctx.save();sctx.fillStyle=g;sctx.beginPath();sctx.arc(q.x,q.y,gr,0,7);sctx.fill();
+  sctx.fillStyle=`rgb(${Math.min(255,rgb.r+45)},${Math.min(255,rgb.g+45)},${Math.min(255,rgb.b+45)})`;
+  sctx.beginPath();sctx.arc(q.x,q.y,r*.65,0,7);sctx.fill();sctx.strokeStyle=`rgba(${rgb.r},${rgb.g},${rgb.b},.9)`;sctx.lineWidth=1.5;sctx.stroke();sctx.restore();
+}
+function grid(y,hx,hz,st){
+  for(let x=-hx;x<=hx+1e-3;x+=st) line({x,y,z:-hz},{x,y,z:hz},"rgba(148,163,184,.14)",1);
+  for(let z=-hz;z<=hz+1e-3;z+=st) line({x:-hx,y,z},{x:hx,y,z},"rgba(148,163,184,.14)",1);
+}
+
+// =========================================================================
+// 4. Scenes — each returns {hud, main, steps, result, givens, ask, answer, graph}
+// =========================================================================
+function sceneDesk(){
+  const d=state.desk, lamp={x:0,y:d.height,z:0}, tgt={x:d.offsetX,y:0,z:0};
+  grid(-.9,4.5,3,.9);
+  const x0=-1.2,x1=3.8,hz=1.1,cx=(x0+x1)/2,dw=x1-x0;
+  box(cx,-.06,0,dw,.12,hz*2,{top:"#334155",front:"#1e293b",side:"#263347",stroke:"rgba(148,163,184,.28)"});
+  for(const [lx,lz] of [[x0+.15,-.9],[x1-.15,-.9],[x0+.15,.9],[x1-.15,.9]]) box(lx,-.5,lz,.1,.78,.1,{top:"#475569",front:"#334155",side:"#1e293b"});
+  const nx=20,nz=8,dx=dw/nx,dz=2*hz/nz,ref=d.flux/(4*Math.PI*d.height*d.height);
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    const a=x0+i*dx,b=-hz+j*dz,xc=a+dx/2,zc=b+dz/2,r2=xc*xc+d.height*d.height+zc*zc,r=Math.sqrt(r2);
+    const E=d.flux*(d.height/r)/(4*Math.PI*r2), n=Math.min(1,Math.pow(E/ref,.8));
+    poly([{x:a,y:.005,z:b},{x:a+dx,y:.005,z:b},{x:a+dx,y:.005,z:b+dz},{x:a,y:.005,z:b+dz}],`rgba(255,235,90,${(n*.75).toFixed(3)})`,null);
+  }
+  const r=Math.hypot(d.height,d.offsetX);
+  if(d.showSphere){
+    for(let k=0;k<48;k++){
+      const a1=k/48*2*Math.PI,a2=(k+1)/48*2*Math.PI;
+      line({x:Math.cos(a1)*r,y:d.height,z:Math.sin(a1)*r},{x:Math.cos(a2)*r,y:d.height,z:Math.sin(a2)*r},"rgba(0,159,227,.28)",1);
+      line({x:Math.cos(a1)*r,y:d.height+Math.sin(a1)*r,z:0},{x:Math.cos(a2)*r,y:d.height+Math.sin(a2)*r,z:0},"rgba(0,159,227,.38)",1.2,[4,4]);
+      line({x:0,y:d.height+Math.sin(a1)*r,z:Math.cos(a1)*r},{x:0,y:d.height+Math.sin(a2)*r,z:Math.cos(a2)*r},"rgba(0,159,227,.22)",1,[4,4]);
+    }
+  }
+  line({x:0,y:d.height+1.1,z:0},lamp,"#94a3b8",2.5);
+  line(lamp,{x:0,y:.01,z:0},"rgba(226,232,240,.5)",1.5,[5,5]);
+  if(d.offsetX>.05) line({x:0,y:.02,z:0},{x:d.offsetX,y:.02,z:0},"#009FE3",2);
+  arrow(lamp,tgt,"#FFED00",2.4);
+  const tilt=d.tiltDeg*Math.PI/180, nxv=-Math.sin(tilt), nyv=Math.cos(tilt), ph=.22, tx=Math.cos(tilt)*ph, ty=Math.sin(tilt)*ph;
+  poly([{x:tgt.x-tx,y:.04-ty,z:-.18},{x:tgt.x+tx,y:.04+ty,z:-.18},{x:tgt.x+tx,y:.04+ty,z:.18},{x:tgt.x-tx,y:.04-ty,z:.18}],"#005CA9","#38bdf8",1.8);
+  const nEnd={x:tgt.x+nxv*.9,y:.04+nyv*.9,z:0};
+  arrow({x:tgt.x,y:.04,z:0},nEnd,"#E30413",2);
+  bulb(lamp,Math.min(1,d.flux/12000));
+
+  const alpha=Math.atan2(d.offsetX,d.height)*180/Math.PI;
+  const thetaDeg=Math.abs(alpha-d.tiltDeg), cosT=Math.max(0,Math.cos(thetaDeg*Math.PI/180));
+  const E=d.flux*cosT/(4*Math.PI*r*r), EX=d.flux/(4*Math.PI*d.height**2);
+  const atY=d.offsetX>.05;
+  const pt=atY?"Y":"X";
+  label(lamp,tr(`電燈 (${d.flux} lm)`,`Lamp (${d.flux} lm)`),"#FFED00",undefined,0,-34);
+  label({x:0,y:d.height*.5,z:0},`h = ${fx(d.height,1)} m`,"#cbd5e1",undefined,-56,0);
+  label({x:0,y:.02,z:0},tr("X（安娜的書桌）","X (Anna's desk)"),"#e2e8f0",undefined,-58,34);
+  if(atY){
+    label({x:d.offsetX*.5,y:.02,z:0},`XY = ${fx(d.offsetX,2)} m`,"#38bdf8",undefined,0,26);
+    label({x:d.offsetX*.52,y:d.height*.52,z:0},`r = ${sf(r)} m`,"#FFED00",undefined,46,-24);
+    label({x:d.offsetX,y:.02,z:0},tr("Y（比利的書桌）","Y (Billy's desk)"),"#38bdf8",undefined,56,34);
+  }
+  label(nEnd,tr(`法線 θ = ${fx(thetaDeg,1)}°`,`normal θ = ${fx(thetaDeg,1)}°`),"#fca5a5",undefined,48,-22);
+
+  const hud=[{label:tr(`${pt} 點的照明度`,`Illuminance at ${pt}`),value:Q(`${sf(E)} lx`),sub:`r = ${sf(r)} m · θ = ${fx(thetaDeg,1)}°`,secret:true}];
+  if(atY) hud.push({label:tr("正下方 X 點","Directly below, X"),value:Q(`${sf(EX)} lx`),sub:Q(`E_Y / E_X = ${fx(E/EX*100,1)}%`),color:"#38bdf8",secret:true});
+
+  const steps=[];
+  if(atY) steps.push(`${I("r")} = √(${I("h")}² + XY²) = √(${fx(d.height,1)}² + ${fx(d.offsetX,2)}²) = <b>${sf(r)} m</b>`);
+  else steps.push(`${I("r")} = ${I("h")} = <b>${fx(d.height,1)} m</b>`);
+  if(d.tiltDeg===0) steps.push(atY?`cos ${I("θ")} = ${frac(I("h"),I("r"))} = ${frac(fx(d.height,1),sf(r))} = <b>${fx(cosT,4)}</b>（${I("θ")} = ${fx(thetaDeg,1)}°）`:tr(`光垂直照射，${I("θ")} = 0°，cos ${I("θ")} = 1`,`Light hits normally: ${I("θ")} = 0°, cos ${I("θ")} = 1`));
+  else steps.push(tr(`光線與鉛垂線夾角 = tan⁻¹(XY/${I("h")}) = ${fx(alpha,1)}°；書本傾斜 ${d.tiltDeg}° → ${I("θ")} = ${fx(thetaDeg,1)}°，cos ${I("θ")} = <b>${fx(cosT,4)}</b>`,
+    `Ray makes tan⁻¹(XY/${I("h")}) = ${fx(alpha,1)}° with the vertical; surface tilted ${d.tiltDeg}° → ${I("θ")} = ${fx(thetaDeg,1)}°, cos ${I("θ")} = <b>${fx(cosT,4)}</b>`));
+  steps.push(`${I("E")} = ${frac(`${I("Φ")} cos ${I("θ")}`,`4π${I("r")}²`)} = ${frac(`${d.flux} × ${fx(cosT,4)}`,`4π × ${sf(r)}²`)}`);
+
+  return {hud, main:`${I("E")} = ${frac(`${I("Φ")} cos ${I("θ")}`,`4π${I("r")}²`)}`, steps, result:`${I("E")} = ${sf(E)} lx`,
+    caseKey: thetaDeg<.05?"pt0":"ptq",
+    givens:[tr(`電燈光通量 Φ = ${d.flux} lm（點光源，忽略反射）`,`Lamp flux Φ = ${d.flux} lm (point source, ignore reflection)`),
+            tr(`電燈在 X 點正上方 ${fx(d.height,1)} m`,`Lamp is ${fx(d.height,1)} m directly above X`),
+            ...(atY?[tr(`XY = ${fx(d.offsetX,1)} m（書桌水平）`,`XY = ${fx(d.offsetX,1)} m (desk horizontal)`)]:[])],
+    ask:tr(`求 ${pt} 點的照明度 E。`,`Find the illuminance E at ${pt}.`), answer:{v:E,unit:"lx"},
+    graph:()=>graphDesk(r,E,cosT)};
+}
+const Q21={d:[1.0,1.1,1.2,1.3,1.4,1.5],E:[119,102,81,73,60,55]};
+function graphDesk(r,E,cosT){
+  const d=state.desk;
+  if(d.graphAxis==="r"){
+    const pts=[];for(let v=.6;v<=4.5;v+=.05)pts.push({x:v,y:d.flux*cosT/(4*Math.PI*v*v)});
+    return {title:tr("平方反比定律：E 對 r","Inverse-square law: E against r"),
+      draw:()=>lineGraph({series:[{pts,color:"#005CA9",fill:"rgba(0,92,169,.1)"}],marker:{x:r,y:E,label:`(${sf(r)} m, ${sf(E)} lx)`},xLabel:tr("距離 r / m","distance r / m"),yLabel:"E / lx",xMin:0.5,xMax:4.5,yCap:E*4})};
+  }
+  if(d.graphAxis==="invR2"){
+    const pts=[{x:0,y:0},{x:1.2,y:d.flux*cosT*1.2/(4*Math.PI)}], inv=1/(r*r);
+    return {title:tr("直線圖：E 對 1/r²（手機小實驗 p.64）","Straight line: E against 1/r² (phone experiment p.64)"),
+      draw:()=>lineGraph({series:[{pts,color:"#9F5262"}],marker:{x:inv,y:E,label:`(${fx(inv,3)} m⁻², ${sf(E)} lx)`},xLabel:"1/r² / m⁻²",yLabel:"E / lx",xMin:0,xMax:1.2,
+        note:tr(`斜率 = Φ cos θ / 4π = ${sf(d.flux*cosT/(4*Math.PI))} lx m²`,`slope = Φ cos θ / 4π = ${sf(d.flux*cosT/(4*Math.PI))} lx m²`)})};
+  }
+  const xs=Q21.d.map(v=>1/(v*v)), sxy=xs.reduce((s,x,i)=>s+x*Q21.E[i],0), sxx=xs.reduce((s,x)=>s+x*x,0), k=sxy/sxx;
+  return {title:tr("實驗數據：複習 2 Q21（E 對 1/d²）","Experiment data: Revision 2 Q21 (E against 1/d²)"),
+    draw:()=>lineGraph({series:[{pts:[{x:0,y:0},{x:1.1,y:k*1.1}],color:"#9F5262",dashed:true}],points:xs.map((x,i)=>({x,y:Q21.E[i]})),
+      xLabel:"1/d² / m⁻²",yLabel:"E / lx",xMin:0,xMax:1.1,
+      note:tr(`最佳擬合直線斜率 ≈ ${sf(k)} lx m² → Φ = 4π × 斜率 ≈ ${sf(4*Math.PI*k)} lm`,`best-fit slope ≈ ${sf(k)} lx m² → Φ = 4π × slope ≈ ${sf(4*Math.PI*k)} lm`)})};
+}
+
+function sceneParallel(){
+  const p=state.parallel, th=p.angleDeg*Math.PI/180, cosT=Math.cos(th), bh=Math.sqrt(p.areaPerp)*1.45;
+  const tX=-p.dist*.55, bX=p.dist*.55, cY=1.1;
+  grid(0,3.8,2.5,.8);
+  box(tX-.55,cY,0,1.0,.42,.42,{top:"#64748b",front:"#475569",side:"#334155",stroke:"rgba(255,255,255,.18)"});
+  box(tX-.02,cY,0,.14,bh*2.1,bh*2.1,{top:"#94a3b8",front:"#64748b",side:"#FFED00",stroke:"#fde047"});
+  const BH=1.15,BZ=.95,bx=Math.sin(th),by=Math.cos(th);
+  poly([{x:bX-bx*BH,y:cY-by*BH,z:-BZ},{x:bX+bx*BH,y:cY+by*BH,z:-BZ},{x:bX+bx*BH,y:cY+by*BH,z:BZ},{x:bX-bx*BH,y:cY-by*BH,z:BZ}],"#1e293b","#64748b",2);
+  line({x:bX,y:0,z:0},{x:bX,y:cY-by*BH*.5,z:0},"#64748b",3);
+  const tn=Math.tan(th), hTx=bX+bh*tn, hBx=bX-bh*tn, hTy=cY+bh, hBy=cY-bh;
+  poly([{x:hBx,y:hBy,z:-bh},{x:hTx,y:hTy,z:-bh},{x:hTx,y:hTy,z:bh},{x:hBx,y:hBy,z:bh}],`rgba(255,237,60,${Math.max(.15,.85*cosT).toFixed(3)})`,"#FFED00",2);
+  poly([{x:tX+.05,y:hTy,z:-bh},{x:hTx,y:hTy,z:-bh},{x:hTx,y:hTy,z:bh},{x:tX+.05,y:hTy,z:bh}],"rgba(255,237,80,.14)",null);
+  poly([{x:tX+.05,y:hBy,z:bh},{x:hBx,y:hBy,z:bh},{x:hTx,y:hTy,z:bh},{x:tX+.05,y:hTy,z:bh}],"rgba(255,237,80,.18)",null);
+  for(const dy of [-bh,-bh*.5,0,bh*.5,bh]) arrow({x:tX+.08,y:cY+dy,z:0},{x:bX+dy*tn,y:cY+dy,z:0},"rgba(255,237,80,.9)",1.6);
+  const nEnd={x:bX-cosT*1.15,y:cY+Math.sin(th)*1.15,z:0};
+  arrow({x:bX,y:cY,z:0},nEnd,"#E30413",2.2);
+  const Ep=p.flux/p.areaPerp, A=p.areaPerp/cosT, E=Ep*cosT;
+  label({x:tX-.55,y:cY+.22,z:0},tr(`電筒 (${p.flux} lm)`,`Torch (${p.flux} lm)`),"#FFED00",undefined,-12,-32);
+  label(nEnd,tr(`法線 θ = ${fx(p.angleDeg,1)}°`,`normal θ = ${fx(p.angleDeg,1)}°`),"#fca5a5",undefined,-16,-24);
+  label({x:bX,y:cY-by*BH,z:0},tr(`受照面積 A = ${(A*1e4).toFixed(0)} cm²`,`lit area A = ${(A*1e4).toFixed(0)} cm²`),"#38bdf8",undefined,18,28);
+  return {hud:[{label:tr("表面的照明度 E","Illuminance on surface E"),value:Q(`${sf(E)} lx`),sub:Q(`E⊥ = ${sf(Ep)} lx × cos ${fx(p.angleDeg,1)}°`),secret:true},
+               {label:tr("受照面積 A","Lit area A"),value:`${(A*1e4).toFixed(0)} cm²`,sub:`A⊥ = ${(p.areaPerp*1e4).toFixed(0)} cm² (× ${fx(1/cosT,2)})`,color:"#38bdf8"}],
+    main:`${I("E")} = ${I("E")}<sub>⊥</sub> cos ${I("θ")} = ${frac(`${I("Φ")} cos ${I("θ")}`,`${I("A")}<sub>⊥</sub>`)}`,
+    steps:[`${I("E")}<sub>⊥</sub> = ${frac(I("Φ"),`${I("A")}<sub>⊥</sub>`)} = ${frac(p.flux,fx(p.areaPerp,3))} = <b>${sf(Ep)} lx</b>`,
+           tr(`斜照時受照面積 ${I("A")} = ${frac(`${I("A")}<sub>⊥</sub>`,`cos ${I("θ")}`)} = ${frac(fx(p.areaPerp,3),fx(cosT,4))} = <b>${sf(A)} m²</b>`,`Oblique: lit area ${I("A")} = ${frac(`${I("A")}<sub>⊥</sub>`,`cos ${I("θ")}`)} = ${frac(fx(p.areaPerp,3),fx(cosT,4))} = <b>${sf(A)} m²</b>`),
+           tr(`電筒距離 ${fx(p.dist,1)} m — 對平行光束的照明度<b>沒有影響</b>`,`Torch distance ${fx(p.dist,1)} m — has <b>no effect</b> for a parallel beam`),
+           `${I("E")} = ${sf(Ep)} × cos ${fx(p.angleDeg,1)}°`],
+    result:`${I("E")} = ${sf(E)} lx`, caseKey:p.angleDeg<.05?"par0":"parq",
+    givens:[tr(`電筒發出平行光束，光通量 Φ = ${p.flux} lm`,`A torch gives a parallel beam of flux Φ = ${p.flux} lm`),
+            tr(`光束垂直照射時受照面積 A⊥ = ${(p.areaPerp*1e4).toFixed(0)} cm²`,`Lit area when the beam is normal: A⊥ = ${(p.areaPerp*1e4).toFixed(0)} cm²`),
+            tr(`光束與平面法線的夾角 θ = ${fx(p.angleDeg,0)}°`,`Angle between beam and normal θ = ${fx(p.angleDeg,0)}°`)],
+    ask:tr("求平面上受照範圍的照明度 E。","Find the illuminance E of the lit region."), answer:{v:E,unit:"lx"},
+    graph:()=>{const pts=[];for(let a=0;a<=85;a+=1)pts.push({x:a,y:Ep*Math.cos(a*Math.PI/180)});
+      return {title:tr("朗伯餘弦定律：E 對 θ","Lambert's cosine law: E against θ"),
+        draw:()=>lineGraph({series:[{pts,color:"#005CA9",fill:"rgba(0,92,169,.1)"}],marker:{x:p.angleDeg,y:E,label:`(${fx(p.angleDeg,1)}°, ${sf(E)} lx)`},xLabel:tr("θ / 度","θ / °"),yLabel:"E / lx",xMin:0,xMax:90})}}};
+}
+
+function tunnelE(x,lamps,flux,h){let s=0;for(const lx of lamps){const r=Math.hypot(x-lx,h);s+=flux*(h/r)/(4*Math.PI*r*r)}return s}
+function sceneTunnel(){
+  const t=state.tunnel;
+  if(t.layout==="tu") return sceneTunnelTU();
+  const RX=10,RZ=4.2, lamps=[-t.spacing/2,t.spacing/2];
+  for(const rx of [-9,-4.5,0,4.5,9]) for(let k=0;k<16;k++){const a1=k/16*Math.PI,a2=(k+1)/16*Math.PI;
+    line({x:rx,y:Math.sin(a1)*t.height,z:Math.cos(a1)*RZ},{x:rx,y:Math.sin(a2)*t.height,z:Math.cos(a2)*RZ},"rgba(148,163,184,.22)",1.3);}
+  line({x:-RX,y:t.height,z:0},{x:RX,y:t.height,z:0},"#64748b",3);
+  poly([{x:-RX,y:0,z:-RZ},{x:RX,y:0,z:-RZ},{x:RX,y:0,z:RZ},{x:-RX,y:0,z:RZ}],"#1e293b","#475569",1.5);
+  const ref=tunnelE(0,lamps,t.flux,t.height);
+  const nx=28,nz=6,dx=2*RX/nx,dz=2*RZ/nz;
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    const a=-RX+i*dx,b=-RZ+j*dz,xc=a+dx/2,zc=b+dz/2;let s=0;
+    for(const lx of lamps){const r2=(xc-lx)**2+t.height**2+zc*zc,r=Math.sqrt(r2);s+=t.flux*(t.height/r)/(4*Math.PI*r2)}
+    poly([{x:a,y:.02,z:b},{x:a+dx,y:.02,z:b},{x:a+dx,y:.02,z:b+dz},{x:a,y:.02,z:b+dz}],`rgba(255,232,85,${(Math.min(1,Math.pow(s/ref,.9))*.7).toFixed(3)})`,null);
+  }
+  line({x:-RX,y:.04,z:0},{x:RX,y:.04,z:0},"rgba(255,255,255,.45)",1.5,[10,8]);
+  const sp={x:t.sensorX,y:.05,z:0}, cs=[];
+  for(const lx of lamps){const r=Math.hypot(t.sensorX-lx,t.height),c=t.height/r;cs.push({r,c,th:Math.acos(c)*180/Math.PI,E:t.flux*c/(4*Math.PI*r*r)});
+    arrow({x:lx,y:t.height,z:0},sp,"#FFED00",2); bulb({x:lx,y:t.height,z:0},Math.min(1,t.flux/12000),undefined,13);}
+  arrow(sp,{x:t.sensorX,y:t.height*.35,z:0},"#E30413",2);
+  line({x:0,y:t.height,z:0},{x:0,y:.05,z:0},"rgba(203,213,225,.4)",1.2,[5,5]);
+  poly([{x:t.sensorX-.35,y:.08,z:-.35},{x:t.sensorX+.35,y:.08,z:-.35},{x:t.sensorX+.35,y:.08,z:.35},{x:t.sensorX-.35,y:.08,z:.35}],"#005CA9","#38bdf8",2);
+  label(sp,tr(`測量點 (x = ${fx(t.sensorX,1)} m)`,`point (x = ${fx(t.sensorX,1)} m)`),"#38bdf8",undefined,0,32);
+  label({x:0,y:t.height,z:0},tr(`燈距 ${fx(t.spacing,1)} m · 高 ${fx(t.height,1)} m`,`lamps ${fx(t.spacing,1)} m apart · ${fx(t.height,1)} m high`),"#FFED00",undefined,0,-30);
+  const Et=cs[0].E+cs[1].E;
+  const atO=Math.abs(t.sensorX)<.05;
+  const tot=[],one=[];for(let x=-8;x<=8.001;x+=.2){tot.push({x,y:tunnelE(x,lamps,t.flux,t.height)});one.push({x,y:tunnelE(x,[lamps[0]],t.flux,t.height)})}
+  return {hud:[{label:tr(atO?"O 點的總照明度":"測量點的總照明度",atO?"Total illuminance at O":"Total illuminance at point"),value:Q(`${sf(Et)} lx`),sub:tr(`2 盞燈 × 每盞 ${t.flux} lm`,`2 lamps × ${t.flux} lm each`),secret:true}],
+    main:`${I("E")}<sub>${tr("總","total")}</sub> = ${I("E")}<sub>1</sub> + ${I("E")}<sub>2</sub> = Σ ${frac(`${I("Φ")} cos ${I("θ")}<sub>i</sub>`,`4π${I("r")}<sub>i</sub>²`)}`,
+    steps:[tr(`燈 1：${I("r")}₁ = √(${fx(t.height,1)}² + ${fx(Math.abs(t.sensorX-lamps[0]),2)}²) = ${sf(cs[0].r)} m，cos ${I("θ")}₁ = ${fx(cs[0].c,4)} → ${I("E")}₁ = <b>${sf(cs[0].E)} lx</b>`,`Lamp 1: ${I("r")}₁ = √(${fx(t.height,1)}² + ${fx(Math.abs(t.sensorX-lamps[0]),2)}²) = ${sf(cs[0].r)} m, cos ${I("θ")}₁ = ${fx(cs[0].c,4)} → ${I("E")}₁ = <b>${sf(cs[0].E)} lx</b>`),
+           tr(`燈 2：${I("r")}₂ = √(${fx(t.height,1)}² + ${fx(Math.abs(t.sensorX-lamps[1]),2)}²) = ${sf(cs[1].r)} m，cos ${I("θ")}₂ = ${fx(cs[1].c,4)} → ${I("E")}₂ = <b>${sf(cs[1].E)} lx</b>`,`Lamp 2: ${I("r")}₂ = √(${fx(t.height,1)}² + ${fx(Math.abs(t.sensorX-lamps[1]),2)}²) = ${sf(cs[1].r)} m, cos ${I("θ")}₂ = ${fx(cs[1].c,4)} → ${I("E")}₂ = <b>${sf(cs[1].E)} lx</b>`),
+           ...(atO?[tr(`（在中點 O，兩盞燈的貢獻相同：${I("E")} = 2 × ${frac(`${I("Φ")} cos ${I("θ")}`,`4π${I("r")}²`)}）`,`(At the mid-point O both lamps contribute equally: ${I("E")} = 2 × ${frac(`${I("Φ")} cos ${I("θ")}`,`4π${I("r")}²`)})`)]:[])],
+    result:`${I("E")}<sub>${tr("總","total")}</sub> = ${sf(cs[0].E)} + ${sf(cs[1].E)} = ${sf(Et)} lx`, caseKey:"ptq",
+    givens:[tr(`兩盞燈相距 ${fx(t.spacing,1)} m，裝在離地面 ${fx(t.height,1)} m 的天花`,`Two lamps ${fx(t.spacing,1)} m apart on a ceiling ${fx(t.height,1)} m above the road`),
+            tr(`每盞燈的光通量 Φ = ${t.flux} lm（點光源，忽略反射）`,`Each lamp: Φ = ${t.flux} lm (point sources, ignore reflection)`)],
+    ask:tr("求兩燈中間地面上 O 點的照明度。","Find the illuminance at O on the road, midway between the lamps."), answer:{v:Et,unit:"lx"},
+    graph:()=>({title:tr("隧道地面的照明度分佈 E(x)","Illuminance along the road E(x)"),
+      draw:()=>lineGraph({series:[{pts:tot,color:"#005CA9",fill:"rgba(0,92,169,.12)",name:tr("兩燈總和","both lamps")},{pts:one,color:"#9F5262",dashed:true,name:tr("只有燈 1","lamp 1 only")}],marker:{x:t.sensorX,y:Et,label:`${sf(Et)} lx`},xLabel:tr("沿路面位置 x / m","position along road x / m"),yLabel:"E / lx",xMin:-8,xMax:8})})};
+}
+function tuLamps(n,L){const a=[];for(let i=0;i<n;i++)a.push(-L/2+(i+.5)*L/n);return a}
+function tuStats(lamps,flux,h,L){
+  let mn=Infinity,mx=0,sum=0,c=0; const pts=[];
+  for(let x=-L/2;x<=L/2+1e-6;x+=.25){const e=tunnelE(x,lamps,flux,h);pts.push({x,y:e});if(Math.abs(x)<=L/4){mn=Math.min(mn,e);mx=Math.max(mx,e);sum+=e;c++}}
+  return {mn,mx,avg:sum/c,pts};
+}
+function sceneTunnelTU(){
+  const t=state.tunnel, L=40, RX=L/2, RZ=4, h=t.tuHeight;
+  const lt=tuLamps(t.nT,L), lu=tuLamps(t.nU,L), ft=t.totalFlux/t.nT, fu=t.totalFlux/t.nU;
+  const show=t.show==="t"?{lamps:lt,flux:ft}:{lamps:lu,flux:fu};
+  for(let rx=-RX;rx<=RX+1e-6;rx+=5) for(let k=0;k<14;k++){const a1=k/14*Math.PI,a2=(k+1)/14*Math.PI;
+    line({x:rx,y:Math.sin(a1)*h,z:Math.cos(a1)*RZ},{x:rx,y:Math.sin(a2)*h,z:Math.cos(a2)*RZ},"rgba(148,163,184,.2)",1.2);}
+  line({x:-RX,y:h,z:0},{x:RX,y:h,z:0},"#64748b",3);
+  poly([{x:-RX,y:0,z:-RZ},{x:RX,y:0,z:-RZ},{x:RX,y:0,z:RZ},{x:-RX,y:0,z:RZ}],"#1e293b","#475569",1.5);
+  const st=tuStats(show.lamps,show.flux,h,L), ref=Math.max(tuStats(lt,ft,h,L).mx,tuStats(lu,fu,h,L).mx);
+  const nx=80,nz=5,dx=2*RX/nx,dz=2*RZ/nz;
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+    const a=-RX+i*dx,b=-RZ+j*dz,xc=a+dx/2,zc=b+dz/2;let s=0;
+    for(const lx of show.lamps){const r2=(xc-lx)**2+h*h+zc*zc,r=Math.sqrt(r2);s+=show.flux*(h/r)/(4*Math.PI*r2)}
+    poly([{x:a,y:.02,z:b},{x:a+dx,y:.02,z:b},{x:a+dx,y:.02,z:b+dz},{x:a,y:.02,z:b+dz}],`rgba(255,232,85,${(Math.min(1,s/ref)*.78).toFixed(3)})`,null);
+  }
+  line({x:-RX,y:.04,z:0},{x:RX,y:.04,z:0},"rgba(255,255,255,.45)",1.5,[10,8]);
+  for(const lx of show.lamps) bulb({x:lx,y:h,z:0},Math.min(1,show.flux/30000),undefined,11);
+  label({x:0,y:h,z:0},t.show==="t"?tr(`圖 t：${t.nT} 盞 × ${sf(ft)} lm`,`Fig t: ${t.nT} lamps × ${sf(ft)} lm`):tr(`圖 u：${t.nU} 盞 × ${sf(fu)} lm`,`Fig u: ${t.nU} lamps × ${sf(fu)} lm`),"#FFED00",undefined,0,-30);
+  const sT=tuStats(lt,ft,h,L), sU=tuStats(lu,fu,h,L);
+  const U=s=>s.mn/s.mx*100;
+  return {hud:[{label:tr("圖 t（多燈）均勻度","Fig t (more lamps) uniformity"),value:`${U(sT).toFixed(0)}%`,sub:tr(`平均 ${sf(sT.avg)} lx`,`mean ${sf(sT.avg)} lx`)},
+               {label:tr("圖 u（少燈）均勻度","Fig u (fewer lamps) uniformity"),value:`${U(sU).toFixed(0)}%`,sub:tr(`平均 ${sf(sU.avg)} lx`,`mean ${sf(sU.avg)} lx`),color:"#38bdf8"}],
+    main:tr("總光通量相同 → 地面平均照明度相同","Same total flux → same mean illuminance"),
+    steps:[`<table><tr><th></th><th>${tr("燈數","lamps")}</th><th>${tr("每盞 Φ","Φ each")}</th><th>${tr("平均","mean")}</th><th>${tr("最低","min")}</th><th>${tr("最高","max")}</th><th>${tr("均勻度","uniformity")}</th></tr>
+      <tr><td>${tr("圖 t","Fig t")}</td><td>${t.nT}</td><td>${sf(ft)} lm</td><td>${sf(sT.avg)} lx</td><td>${sf(sT.mn)}</td><td>${sf(sT.mx)}</td><td><b>${U(sT).toFixed(0)}%</b></td></tr>
+      <tr><td>${tr("圖 u","Fig u")}</td><td>${t.nU}</td><td>${sf(fu)} lm</td><td>${sf(sU.avg)} lx</td><td>${sf(sU.mn)}</td><td>${sf(sU.mx)}</td><td><b>${U(sU).toFixed(0)}%</b></td></tr></table>`,
+      tr("（均勻度 = 最低 ÷ 最高照明度，只計算隧道中段，避開出入口。）","(Uniformity = min ÷ max, measured in the middle half of the tunnel, away from the ends.)"),
+      tr("<b>圖 t 的優點：</b>地面照明較均勻，減少司機看到的明暗交替。","<b>Advantage of Fig t:</b> more uniform lighting on the road, less alternating bright and dark for drivers."),
+      tr("<b>圖 t 的缺點：</b>需要較多盞燈，安裝及維修成本較高。","<b>Disadvantage of Fig t:</b> more lamps are needed, so installation and maintenance cost more.")],
+    result:tr("DSE 2018 卷二 Q3(b)(iii)","DSE 2018 Paper 2 Q3(b)(iii)"), caseKey:"ptq", noChallenge:true,
+    graph:()=>({title:tr("兩種安排的地面照明度","Road illuminance for the two arrangements"),
+      draw:()=>lineGraph({series:[{pts:sT.pts,color:"#005CA9",name:tr(`圖 t（${t.nT} 盞）`,`Fig t (${t.nT})`)},{pts:sU.pts,color:"#9F5262",name:tr(`圖 u（${t.nU} 盞）`,`Fig u (${t.nU})`)}],
+        hband:[-L/4,L/4],xLabel:tr("沿隧道位置 x / m","position along tunnel x / m"),yLabel:"E / lx",xMin:-20,xMax:20})})};
+}
+
+function sceneMirror(){
+  const m=state.mirror, hd=m.sepD/2, lamp={x:-hd,y:m.height,z:0}, img={x:-hd,y:-m.height,z:0}, book={x:hd,y:m.height,z:0}, M={x:0,y:0,z:0};
+  const MX=Math.max(5.5,hd+1.8),MZ=2.6;
+  poly([{x:-MX,y:0,z:-MZ},{x:MX,y:0,z:-MZ},{x:MX,y:0,z:MZ},{x:-MX,y:0,z:MZ}],"rgba(56,189,248,.18)","#38bdf8",2);
+  for(let g=-Math.floor(MX);g<=Math.floor(MX);g+=2) line({x:g,y:.01,z:-MZ},{x:g,y:.01,z:MZ},"rgba(186,230,253,.18)",1);
+  if(m.showVirtual){
+    line(lamp,img,"rgba(148,163,184,.5)",1.4,[5,5]); line(img,M,"rgba(255,237,80,.55)",2,[6,5]);
+    bulb(img,.35,{r:160,g:220,b:255},12);
+    label(img,tr(`燈的像（鏡下 ${fx(m.height,1)} m）`,`image of lamp (${fx(m.height,1)} m below)`),"#7dd3fc",undefined,-24,30);
+  }
+  arrow(lamp,M,"#FFED00",2.4); arrow(M,book,"#FFED00",2.4);
+  line({x:-hd,y:m.height+.55,z:0},{x:hd,y:m.height+.55,z:0},"#009FE3",1.6,[4,4]);
+  line({x:hd,y:0,z:0},book,"rgba(203,213,225,.45)",1.3,[4,4]);
+  box(book.x,book.y+.14,0,1.5,.22,1.1,{top:"#9F5262",front:"#7f3d4b",side:"#e2e8f0",bottom:"#fef08a",stroke:"#f8fafc"});
+  const nEnd={x:book.x,y:book.y-1.45,z:0}; arrow(book,nEnd,"#E30413",2.2);
+  bulb(lamp,Math.min(1,m.flux/10000));
+  const v=2*m.height, r=Math.hypot(m.sepD,v), c=v/r, th=Math.acos(c)*180/Math.PI, R=m.reflectivity/100, E=R*m.flux*c/(4*Math.PI*r*r);
+  label(lamp,tr(`燈 (${m.flux} lm)`,`Lamp (${m.flux} lm)`),"#FFED00",undefined,-28,-32);
+  label({x:book.x,y:book.y+.25,z:0},tr("書本（朝向鏡的一面）","Book (face towards mirror)"),"#f8fafc","rgba(159,82,98,.85)",26,-32);
+  label({x:0,y:m.height+.55,z:0},`${fx(m.sepD,1)} m`,"#38bdf8",undefined,0,-24);
+  label({x:hd*.5,y:m.height*.5,z:0},`r = ${sf(r)} m`,"#FFED00",undefined,-40,-18);
+  label(nEnd,tr(`法線 θ = ${fx(th,1)}°`,`normal θ = ${fx(th,1)}°`),"#fca5a5",undefined,54,16);
+  label({x:0,y:.02,z:MZ},tr(`鏡（反射 ${m.reflectivity}%）`,`mirror (reflects ${m.reflectivity}%)`),"#7dd3fc",undefined,0,26);
+  const isDSE=m.reflectivity===100&&m.flux===6000&&m.height===3&&m.sepD===8;
+  return {hud:[{label:tr("書本朝向鏡一面的照明度","Illuminance on book (mirror side)"),value:Q(`${sf(E)} lx`),sub:`r = ${sf(r)} m · θ = ${fx(th,1)}°`,secret:true},
+               {label:tr("燈的像到書本的垂直距離","Vertical distance, image to book"),value:`2h = ${fx(v,1)} m`,sub:`cos θ = 2h / r = ${fx(c,3)}`,color:"#38bdf8"}],
+    main:`${I("E")} = ${m.reflectivity<100?"R × ":""}${frac(`${I("Φ")} cos ${I("θ")}`,`4π${I("r")}²`)}`,
+    steps:[tr(`光好像從鏡下 ${fx(m.height,1)} m 的「燈的像」發出 → 垂直距離 = 2${I("h")} = <b>${fx(v,1)} m</b>`,`Reflected light seems to come from the image ${fx(m.height,1)} m below the mirror → vertical distance = 2${I("h")} = <b>${fx(v,1)} m</b>`),
+           `${I("r")} = √(${fx(m.sepD,1)}² + ${fx(v,1)}²) = <b>${sf(r)} m</b>`,
+           `cos ${I("θ")} = ${frac(`2${I("h")}`,I("r"))} = ${frac(fx(v,1),sf(r))} = <b>${fx(c,4)}</b>（${I("θ")} = ${fx(th,1)}°）`,
+           `${I("E")} = ${m.reflectivity<100?`${fx(R,2)} × `:""}${frac(`${m.flux} × ${fx(c,4)}`,`4π × ${sf(r)}²`)}`],
+    result:`${I("E")} = ${sf(E)} lx ${isDSE?tr("（DSE 2022 答案 A：2.9 lx）","(DSE 2022 answer A: 2.9 lx)"):""}`, caseKey:"ptq",
+    givens:[tr(`光通量 ${m.flux} lm 的燈置於水平鏡之上 ${fx(m.height,1)} m`,`A ${m.flux} lm lamp is ${fx(m.height,1)} m above a horizontal mirror`),
+            tr(`書本水平放置，與燈同一高度，水平距離 ${fx(m.sepD,1)} m`,`A book lies horizontally at the same height, ${fx(m.sepD,1)} m away horizontally`),
+            tr(`鏡把 ${m.reflectivity}% 光能反射`,`The mirror reflects ${m.reflectivity}% of the light`)],
+    ask:tr("求書本朝向鏡一面的照明度。","Find the illuminance on the side of the book facing the mirror."), answer:{v:E,unit:"lx"},
+    graph:()=>{const pts=[];for(let dv=1;dv<=12.001;dv+=.1){const rv=Math.hypot(dv,v);pts.push({x:dv,y:R*m.flux*(v/rv)/(4*Math.PI*rv*rv)})}
+      return {title:tr("反射照明度 E 對水平距離","Reflected illuminance against horizontal distance"),
+        draw:()=>lineGraph({series:[{pts,color:"#005CA9",fill:"rgba(0,92,169,.1)"}],marker:{x:m.sepD,y:E,label:`(${fx(m.sepD,1)} m, ${sf(E)} lx)`},xLabel:tr("水平距離 / m","horizontal distance / m"),yLabel:"E / lx",xMin:0,xMax:12})}}};
+}
+
+function sceneEye(){
+  const e=state.eye, vA=V(e.lambdaA), vB=V(e.lambdaB), cA=wlRGB(e.lambdaA), cB=wlRGB(e.lambdaB), K=683;
+  let fA,fB,pA,pB;
+  if(e.compareBy==="power"){pA=pB=e.powerW;fA=pA*K*vA;fB=pB*K*vB}else{fA=fB=e.targetFlux;pA=fA/(K*Math.max(4e-4,vA));pB=fB/(K*Math.max(4e-4,vB))}
+  const mxF=Math.max(fA,fB,100), visA=Math.pow(fA/mxF,.55), visB=Math.pow(fB/mxF,.55);
+  grid(0,4,2.5,.8);
+  box(0,1.3,0,.12,2.6,2.4,{top:"#475569",front:"#334155",side:"#1e293b"});
+  const B=[{cx:-1.6,c:cA,vis:visA,nm:e.lambdaA,f:fA,p:pA,tag:"A",sec:true},{cx:1.6,c:cB,vis:visB,nm:e.lambdaB,f:fB,p:pB,tag:"B",sec:false}];
+  for(const b of B){
+    poly([{x:b.cx-1.1,y:.02,z:-.9},{x:b.cx+1.1,y:.02,z:-.9},{x:b.cx+1.1,y:.02,z:.9},{x:b.cx-1.1,y:.02,z:.9}],`rgba(${b.c.r},${b.c.g},${b.c.b},${(.12+b.vis*.85).toFixed(3)})`,"rgba(255,255,255,.4)",1.5);
+    poly([{x:b.cx,y:2.3,z:0},{x:b.cx-1,y:.03,z:.7},{x:b.cx+1,y:.03,z:.7}],`rgba(${b.c.r},${b.c.g},${b.c.b},${(.06+b.vis*.22).toFixed(3)})`,null);
+    line({x:b.cx,y:2.9,z:0},{x:b.cx,y:2.3,z:0},"#94a3b8",2);
+    bulb({x:b.cx,y:2.3,z:0},b.vis,b.c,14+b.vis*8);
+    label({x:b.cx,y:2.3,z:0},tr(`燈 ${b.tag}：${b.nm} nm（${wlName(b.nm)}）`,`Lamp ${b.tag}: ${b.nm} nm (${wlName(b.nm)})`),"#fff",undefined,0,-34);
+    const fTxt=(b.sec&&e.compareBy==="power")?Q(sf(b.f)):sf(b.f), pTxt=(b.sec&&e.compareBy==="flux")?Q(sf(b.p)):sf(b.p);
+    label({x:b.cx,y:.02,z:.9},`Φ = ${fTxt} lm · P = ${pTxt} W`,"#e2e8f0",undefined,0,26);
+  }
+  const askFlux=e.compareBy==="power";
+  const msg=Math.abs(fA-fB)<1?tr("兩盞燈的光通量相同 → 看起來一樣亮。","Same luminous flux → they look equally bright."):
+    (fB>fA?tr(`燈 B 看起來比燈 A 亮約 ${sf(fB/Math.max(.1,fA),2)} 倍。`,`Lamp B looks about ${sf(fB/Math.max(.1,fA),2)} times as bright as lamp A.`):tr(`燈 A 看起來比燈 B 亮約 ${sf(fA/Math.max(.1,fB),2)} 倍。`,`Lamp A looks about ${sf(fA/Math.max(.1,fB),2)} times as bright as lamp B.`));
+  return {hud:[{label:tr(`燈 A (${e.lambdaA} nm)`,`Lamp A (${e.lambdaA} nm)`),value:askFlux?Q(`${sf(fA)} lm`):`${sf(fA)} lm`,sub:`V = ${fx(vA,3)} · P = ${askFlux?sf(pA):Q(sf(pA))} W`,color:`rgb(${cA.r},${cA.g},${cA.b})`,secret:true},
+               {label:tr(`燈 B (${e.lambdaB} nm)`,`Lamp B (${e.lambdaB} nm)`),value:`${sf(fB)} lm`,sub:`V = ${fx(vB,3)} · P = ${sf(pB)} W`,color:`rgb(${cB.r},${cB.g},${cB.b})`}],
+    main:`${I("Φ")} = 683 lm W⁻¹ × ${I("P")}<sub>${tr("可見光","light")}</sub> × ${I("V")}(${I("λ")})`,
+    steps:[tr(`燈 A (${e.lambdaA} nm)：${I("V")} = ${fx(vA,3)} → ${I("Φ")}<sub>A</sub> = <b>${sf(fA)} lm</b>，${I("P")} = ${sf(pA)} W`,`Lamp A (${e.lambdaA} nm): ${I("V")} = ${fx(vA,3)} → ${I("Φ")}<sub>A</sub> = <b>${sf(fA)} lm</b>, ${I("P")} = ${sf(pA)} W`),
+           tr(`燈 B (${e.lambdaB} nm)：${I("V")} = ${fx(vB,3)} → ${I("Φ")}<sub>B</sub> = <b>${sf(fB)} lm</b>，${I("P")} = ${sf(pB)} W`,`Lamp B (${e.lambdaB} nm): ${I("V")} = ${fx(vB,3)} → ${I("Φ")}<sub>B</sub> = <b>${sf(fB)} lm</b>, ${I("P")} = ${sf(pB)} W`),
+           tr("光通量相同的光源，不論顏色，看起來一樣亮（p.57）。","Sources with the same luminous flux look equally bright, whatever their colour (p.57).")],
+    result:msg, caseKey:null,
+    givens: askFlux?[tr(`燈 A 發出 ${e.lambdaA} nm 的單色光，可見光功率 P = ${fx(e.powerW,1)} W`,`Lamp A emits ${e.lambdaA} nm light with visible-light power P = ${fx(e.powerW,1)} W`),
+            tr(`人眼對此波長的相對敏感度 V = ${fx(vA,3)}`,`Relative eye sensitivity at this wavelength V = ${fx(vA,3)}`),
+            tr("555 nm 的光：1 W 對應 683 lm","At 555 nm, 1 W gives 683 lm")]:
+            [tr(`燈 A 發出 ${e.lambdaA} nm 的單色光，光通量 Φ = ${e.targetFlux} lm`,`Lamp A emits ${e.lambdaA} nm light with flux Φ = ${e.targetFlux} lm`),
+            tr(`人眼對此波長的相對敏感度 V = ${fx(vA,3)}`,`Relative eye sensitivity at this wavelength V = ${fx(vA,3)}`),
+            tr("555 nm 的光：1 W 對應 683 lm","At 555 nm, 1 W gives 683 lm")],
+    ask: askFlux?tr("求燈 A 的光通量。","Find the luminous flux of lamp A."):tr("求燈 A 發出的可見光功率。","Find the visible-light power of lamp A."),
+    answer: askFlux?{v:fA,unit:"lm"}:{v:pA,unit:"W"},
+    graph:()=>({title:tr("人眼對不同波長的相對敏感度 V(λ)（圖 2.2b）","Relative eye sensitivity V(λ) (Fig 2.2b)"),draw:()=>eyeGraph(e.lambdaA,vA,e.lambdaB,vB)})};
+}
+
+const TBL={450:[40,9,7],800:[60,14,10],1100:[75,19,17],1600:[100,23,20]};
+function sceneEff(){
+  const f=state.eff;
+  grid(0,4.5,2.5,.9);
+  let lamps;
+  if(f.sub==="table"){
+    const p=TBL[f.fluxLevel];
+    lamps=[{x:-2.6,name:tr("白熾燈","Incandescent"),P:p[0],F:f.fluxLevel,col:"#f59e0b"},{x:0,name:tr("緊湊型熒光燈","CFL"),P:p[1],F:f.fluxLevel,col:"#38bdf8"},{x:2.6,name:"LED",P:p[2],F:f.fluxLevel,col:"#22c55e"}];
+  } else {
+    lamps=[{x:-1.6,name:tr("燈 A","Lamp A"),P:f.aP,F:f.aF,col:"#f59e0b",sec:true},{x:1.6,name:tr("燈 B","Lamp B"),P:f.bP,F:f.bF,col:"#38bdf8"}];
+  }
+  const mxF=Math.max(...lamps.map(l=>l.F)), mxP=Math.max(...lamps.map(l=>l.P));
+  for(const l of lamps){
+    const vis=Math.pow(l.F/mxF,.6);
+    poly([{x:l.x-.9,y:.02,z:-.8},{x:l.x+.9,y:.02,z:-.8},{x:l.x+.9,y:.02,z:.4},{x:l.x-.9,y:.02,z:.4}],`rgba(255,240,170,${(.1+vis*.7).toFixed(3)})`,"rgba(255,255,255,.35)",1.2);
+    line({x:l.x,y:3.2,z:-.2},{x:l.x,y:2.5,z:-.2},"#94a3b8",2);
+    bulb({x:l.x,y:2.5,z:-.2},vis);
+    const hP=Math.max(.08,2.2*l.P/mxP);
+    box(l.x,hP/2,1.05,.55,hP,.55,{top:"#c07a8a",front:"#9F5262",side:"#7f3d4b",stroke:"rgba(255,255,255,.25)"});
+    label({x:l.x,y:2.5,z:-.2},`${l.name}`,"#fff",undefined,0,-34);
+    label({x:l.x,y:hP,z:1.05},`${l.P} W`,"#fda4af",undefined,0,-16);
+    const eff=l.F/l.P;
+    label({x:l.x,y:.02,z:-.8},`${sf(l.F)} lm · ${l.sec?Q(sf(eff)):sf(eff)} lm/W`,"#e2e8f0",undefined,0,-20);
+  }
+  const yearCost=P=>P*f.hours*365/1000*f.price;
+  if(f.sub==="table"){
+    const [a,b,c]=lamps, save=yearCost(a.P)-yearCost(c.P);
+    return {hud:lamps.map((l,i)=>({label:l.name,value:`${sf(l.F/l.P)} lm/W`,sub:tr(`${l.P} W · 每年 $${fx(yearCost(l.P),0)}`,`${l.P} W · $${fx(yearCost(l.P),0)} / year`),color:["#fbbf24","#38bdf8","#4ade80"][i]})),
+      main:`${tr("光視效能","Luminous efficacy")} = ${frac(tr("光通量 (lm)","luminous flux (lm)"),tr("輸入功率 (W)","input power (W)"))}`,
+      steps:[...lamps.map(l=>`${l.name}：${frac(l.F,l.P)} = <b>${sf(l.F/l.P)} lm W⁻¹</b>`),
+        tr(`每年電費 = 功率 (kW) × ${f.hours} 小時 × 365 日 × $${fx(f.price,2)}/kW h`,`Cost per year = power (kW) × ${f.hours} h × 365 days × $${fx(f.price,2)}/kW h`),
+        tr(`白熾燈：$${fx(yearCost(a.P),1)}　LED：$${fx(yearCost(c.P),1)}`,`Incandescent: $${fx(yearCost(a.P),1)}   LED: $${fx(yearCost(c.P),1)}`),
+        tr("理想燈把所有電能轉為 555 nm 的光，光視效能最高為 683 lm W⁻¹（p.71）。","An ideal lamp turning all its energy into 555 nm light would have the maximum efficacy, 683 lm W⁻¹ (p.71).")],
+      result:tr(`改用 LED 燈每年可節省 $${fx(save,1)}`,`Switching to LED saves $${fx(save,1)} per year`), caseKey:null, noChallengeHere:true,
+      graph:()=>({title:tr("每年電費比較（相同亮度）","Cost per year (same brightness)"),draw:()=>barGraph({bars:lamps.map(l=>({label:l.name,value:yearCost(l.P),color:l.col,text:`$${fx(yearCost(l.P),0)}`})),yLabel:tr("每年電費 / $","cost per year / $")})})};
+  }
+  const [A,B]=lamps, eA=A.F/A.P, eB=B.F/B.P, better=eA>eB?A:B;
+  return {hud:[{label:A.name,value:Q(`${sf(eA)} lm/W`),sub:`${A.F} lm · ${A.P} W`,color:"#fbbf24",secret:true},{label:B.name,value:`${sf(eB)} lm/W`,sub:`${B.F} lm · ${B.P} W`,color:"#38bdf8"}],
+    main:`${tr("光視效能","Luminous efficacy")} = ${frac(tr("光通量 (lm)","luminous flux (lm)"),tr("輸入功率 (W)","input power (W)"))}`,
+    steps:[`${A.name}：${frac(A.F,A.P)} = <b>${sf(eA)} lm W⁻¹</b>`,`${B.name}：${frac(B.F,B.P)} = <b>${sf(eB)} lm W⁻¹</b>`,
+      tr("光視效能較高 → 每瓦電功率產生較多光 → 較節能。","Higher efficacy → more light per watt → saves more energy.")],
+    result:Math.abs(eA-eB)<1e-6?tr("兩盞燈的光視效能相同。","Both lamps have the same efficacy."):tr(`應選 ${better.name}（光視效能較高）`,`Choose ${better.name} (higher efficacy)`), caseKey:null,
+    givens:[tr(`燈 A 的額定功率 ${A.P} W，光通量 ${A.F} lm`,`Lamp A: rated power ${A.P} W, luminous flux ${A.F} lm`)],
+    ask:tr("求燈 A 的光視效能。","Find the luminous efficacy of lamp A."), answer:{v:eA,unit:"lm W⁻¹"},
+    graph:()=>({title:tr("光視效能比較","Comparing efficacy"),draw:()=>barGraph({bars:lamps.map(l=>({label:l.name,value:l.F/l.P,color:l.col,text:locked()&&l.sec?"?":`${sf(l.F/l.P)}`})),yLabel:"lm W⁻¹"})})};
+}
+
+// =========================================================================
+// 5. Graphs
+// =========================================================================
+function niceStep(span,n=5){const raw=span/n,mag=10**Math.floor(Math.log10(raw)),f=raw/mag;return (f<1.5?1:f<3?2:f<7?5:10)*mag}
+const tickTxt=(v,st)=>{const d=Math.max(0,-Math.floor(Math.log10(st)+1e-9));return v.toFixed(Math.min(d,4))};
+function prepGraph(){
+  const r=graphCanvas.parentElement.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  graphCanvas.width=Math.max(10,Math.floor(r.width*dpr));graphCanvas.height=Math.max(10,Math.floor(r.height*dpr));
+  gctx.setTransform(dpr,0,0,dpr,0,0);gctx.clearRect(0,0,r.width,r.height);return {w:r.width,h:r.height};
+}
+function lineGraph({series=[],points=[],marker,xLabel,yLabel,xMin,xMax,yCap,note,hband}){
+  const {w,h}=prepGraph(), pad={l:58,r:16,t:note?30:14,b:40}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+  let ym=0; for(const s of series) for(const p of s.pts) if(p.x>=xMin&&p.x<=xMax) ym=Math.max(ym,p.y);
+  for(const p of points) ym=Math.max(ym,p.y); if(marker) ym=Math.max(ym,marker.y); if(yCap) ym=Math.min(ym,Math.max(yCap,marker?marker.y*1.3:0));
+  ym=ym*1.12||1; const ys=niceStep(ym), yMax=Math.ceil(ym/ys)*ys, xs=niceStep(xMax-xMin);
+  const X=x=>pad.l+(x-xMin)/(xMax-xMin)*pw, Y=y=>pad.t+ph-y/yMax*ph;
+  gctx.font="12px "+FONT();
+  if(hband){gctx.fillStyle="rgba(245,158,11,.08)";gctx.fillRect(X(hband[0]),pad.t,X(hband[1])-X(hband[0]),ph)}
+  for(let y=0;y<=yMax+1e-9;y+=ys){gctx.strokeStyle="#e2e8f0";gctx.lineWidth=1;gctx.beginPath();gctx.moveTo(pad.l,Y(y));gctx.lineTo(w-pad.r,Y(y));gctx.stroke();
+    gctx.fillStyle="#64748b";gctx.textAlign="right";gctx.textBaseline="middle";gctx.fillText(tickTxt(y,ys),pad.l-7,Y(y));}
+  for(let x=Math.ceil(xMin/xs)*xs;x<=xMax+1e-9;x+=xs){gctx.strokeStyle="#f1f5f9";gctx.beginPath();gctx.moveTo(X(x),pad.t);gctx.lineTo(X(x),pad.t+ph);gctx.stroke();
+    gctx.fillStyle="#64748b";gctx.textAlign="center";gctx.textBaseline="top";gctx.fillText(tickTxt(x,xs),X(x),pad.t+ph+6);}
+  gctx.strokeStyle="#64748b";gctx.lineWidth=1.3;gctx.beginPath();gctx.moveTo(pad.l,pad.t);gctx.lineTo(pad.l,pad.t+ph);gctx.lineTo(w-pad.r,pad.t+ph);gctx.stroke();
+  gctx.fillStyle="#334155";gctx.font="italic 600 12.5px "+FONT();gctx.textAlign="center";gctx.textBaseline="alphabetic";
+  gctx.fillText(xLabel,pad.l+pw/2,h-6);
+  gctx.save();gctx.translate(14,pad.t+ph/2);gctx.rotate(-Math.PI/2);gctx.fillText(yLabel,0,0);gctx.restore();
+  gctx.save();gctx.beginPath();gctx.rect(pad.l,pad.t-2,pw+2,ph+2);gctx.clip();
+  for(const s of series){
+    const pts=s.pts.filter(p=>p.x>=xMin-1e-9&&p.x<=xMax+1e-9); if(!pts.length) continue;
+    if(s.fill){gctx.beginPath();gctx.moveTo(X(pts[0].x),Y(0));for(const p of pts)gctx.lineTo(X(p.x),Y(p.y));gctx.lineTo(X(pts[pts.length-1].x),Y(0));gctx.closePath();gctx.fillStyle=s.fill;gctx.fill()}
+    gctx.strokeStyle=s.color;gctx.lineWidth=2.4;gctx.setLineDash(s.dashed?[6,4]:[]);gctx.beginPath();
+    pts.forEach((p,i)=>i?gctx.lineTo(X(p.x),Y(p.y)):gctx.moveTo(X(p.x),Y(p.y)));gctx.stroke();gctx.setLineDash([]);
+  }
+  gctx.restore();
+  for(const p of points){gctx.strokeStyle="#9F5262";gctx.lineWidth=2;const px=X(p.x),py=Y(p.y);gctx.beginPath();gctx.moveTo(px-5,py-5);gctx.lineTo(px+5,py+5);gctx.moveTo(px+5,py-5);gctx.lineTo(px-5,py+5);gctx.stroke()}
+  const named=series.filter(s=>s.name);
+  if(named.length){let lx=w-pad.r-6;gctx.font="600 12px "+FONT();gctx.textBaseline="middle";gctx.textAlign="right";
+    for(const s of named.slice().reverse()){const tw=gctx.measureText(s.name).width;gctx.fillStyle="#334155";gctx.fillText(s.name,lx,pad.t+10);
+      gctx.strokeStyle=s.color;gctx.lineWidth=2.4;gctx.setLineDash(s.dashed?[6,4]:[]);gctx.beginPath();gctx.moveTo(lx-tw-24,pad.t+10);gctx.lineTo(lx-tw-6,pad.t+10);gctx.stroke();gctx.setLineDash([]);lx-=tw+40;}}
+  if(note){gctx.font="600 12.5px "+FONT();gctx.fillStyle="#9F5262";gctx.textAlign="left";gctx.textBaseline="top";gctx.fillText(note,pad.l+4,4)}
+  if(marker&&marker.x>=xMin&&marker.x<=xMax&&marker.y<=yMax){
+    const mx=X(marker.x),my=Y(marker.y);
+    gctx.strokeStyle="rgba(227,4,19,.45)";gctx.setLineDash([3,3]);gctx.beginPath();gctx.moveTo(mx,pad.t+ph);gctx.lineTo(mx,my);gctx.lineTo(pad.l,my);gctx.stroke();gctx.setLineDash([]);
+    gctx.fillStyle="#E30413";gctx.beginPath();gctx.arc(mx,my,5.5,0,7);gctx.fill();gctx.strokeStyle="#fff";gctx.lineWidth=1.8;gctx.stroke();
+    const right=mx>pad.l+pw*.62;gctx.textAlign=right?"right":"left";gctx.textBaseline="bottom";gctx.fillStyle="#1e242b";gctx.font="700 12px "+FONT();
+    gctx.fillText(marker.label,right?mx-9:mx+9,Math.max(pad.t+16,my-7));
+  }
+}
+function barGraph({bars,yLabel}){
+  const {w,h}=prepGraph(), pad={l:58,r:16,t:18,b:40}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+  const ym=Math.max(...bars.map(b=>b.value))*1.15||1, ys=niceStep(ym), yMax=Math.ceil(ym/ys)*ys, Y=y=>pad.t+ph-y/yMax*ph;
+  gctx.font="12px "+FONT();
+  for(let y=0;y<=yMax+1e-9;y+=ys){gctx.strokeStyle="#e2e8f0";gctx.beginPath();gctx.moveTo(pad.l,Y(y));gctx.lineTo(w-pad.r,Y(y));gctx.stroke();
+    gctx.fillStyle="#64748b";gctx.textAlign="right";gctx.textBaseline="middle";gctx.fillText(tickTxt(y,ys),pad.l-7,Y(y));}
+  const bw=Math.min(90,pw/bars.length*.55);
+  bars.forEach((b,i)=>{const cx=pad.l+pw*(i+.5)/bars.length;gctx.fillStyle=b.color;gctx.fillRect(cx-bw/2,Y(b.value),bw,Y(0)-Y(b.value));
+    gctx.fillStyle="#1e242b";gctx.font="700 12.5px "+FONT();gctx.textAlign="center";gctx.textBaseline="bottom";gctx.fillText(b.text,cx,Y(b.value)-4);
+    gctx.font="600 12.5px "+FONT();gctx.textBaseline="top";gctx.fillStyle="#334155";gctx.fillText(b.label,cx,pad.t+ph+8);});
+  gctx.strokeStyle="#64748b";gctx.beginPath();gctx.moveTo(pad.l,pad.t);gctx.lineTo(pad.l,pad.t+ph);gctx.lineTo(w-pad.r,pad.t+ph);gctx.stroke();
+  gctx.save();gctx.translate(14,pad.t+ph/2);gctx.rotate(-Math.PI/2);gctx.fillStyle="#334155";gctx.font="italic 600 12.5px "+FONT();gctx.textAlign="center";gctx.fillText(yLabel,0,0);gctx.restore();
+}
+function eyeGraph(nA,vA,nB,vB){
+  const {w,h}=prepGraph(), pad={l:46,r:16,t:16,b:40}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+  const X=n=>pad.l+(n-400)/300*pw, Y=v=>pad.t+ph-v*ph;
+  for(let n=400;n<700;n+=2){const c=wlRGB(n);gctx.fillStyle=`rgba(${c.r},${c.g},${c.b},.72)`;gctx.fillRect(X(n),Y(V(n)),X(n+2.5)-X(n),pad.t+ph-Y(V(n)))}
+  gctx.strokeStyle="#1e242b";gctx.lineWidth=2;gctx.beginPath();for(let n=400;n<=700;n+=2)n===400?gctx.moveTo(X(n),Y(V(n))):gctx.lineTo(X(n),Y(V(n)));gctx.stroke();
+  gctx.strokeStyle="#64748b";gctx.lineWidth=1;gctx.beginPath();gctx.moveTo(pad.l,pad.t);gctx.lineTo(pad.l,pad.t+ph);gctx.lineTo(w-pad.r,pad.t+ph);gctx.stroke();
+  gctx.fillStyle="#475569";gctx.font="12px "+FONT();
+  for(const n of [400,450,500,555,600,650,700]){gctx.textAlign="center";gctx.textBaseline="top";gctx.fillText(n,X(n),pad.t+ph+6)}
+  for(const v of [0,.2,.4,.6,.8,1]){gctx.textAlign="right";gctx.textBaseline="middle";gctx.fillText(v.toFixed(1),pad.l-6,Y(v))}
+  gctx.fillStyle="#1e242b";gctx.font="italic 600 12.5px "+FONT();gctx.textAlign="center";gctx.textBaseline="alphabetic";gctx.fillText("λ / nm",pad.l+pw/2,h-6);
+  gctx.save();gctx.translate(13,pad.t+ph/2);gctx.rotate(-Math.PI/2);gctx.fillText(tr("相對敏感度","relative sensitivity"),0,0);gctx.restore();
+  for(const m of [{n:nA,v:vA,l:"A"},{n:nB,v:vB,l:"B"}]){const mx=X(m.n),my=Y(m.v);
+    gctx.strokeStyle="#0f172a";gctx.setLineDash([3,3]);gctx.beginPath();gctx.moveTo(mx,pad.t+ph);gctx.lineTo(mx,my);gctx.stroke();gctx.setLineDash([]);
+    gctx.fillStyle="#0f172a";gctx.beginPath();gctx.arc(mx,my,7,0,7);gctx.fill();gctx.fillStyle="#fff";gctx.font="700 10px "+FONT();gctx.textAlign="center";gctx.textBaseline="middle";gctx.fillText(m.l,mx,my+.5);}
+}
+
+// =========================================================================
+// 6. Control panels
+// =========================================================================
+function slider(id,label,val,min,max,step,hint=""){
+  return `<div class="control-group"><div class="control-header"><span class="control-label">${label}</span><span class="control-val" id="v_${id}"></span></div>
+    <input type="range" id="s_${id}" min="${min}" max="${max}" step="${step}" value="${val}">${hint?`<p class="control-hint">${hint}</p>`:""}</div>`;
+}
+const BIND={};
+function bind(id,obj,key,fmt){
+  const s=$("s_"+id),v=$("v_"+id); if(!s) return;
+  BIND[id]={obj,key,fmt}; v.textContent=fmt(obj[key]);
+  s.oninput=()=>{obj[key]=parseFloat(s.value);v.textContent=fmt(obj[key]);renderAll(false)};
+}
+const presetOn=(o,vals)=>Object.entries(vals).every(([k,v])=>Math.abs(o[k]-v)<1e-6)?"active":"";
+function buildControls(){
+  const pn=$("controlPanel"), m=state.mode;
+  if(m==="desk"){
+    const d=state.desk;
+    pn.innerHTML=`<h2 class="panel-title">${tr("點光源（書桌）","Point source (desk)")}</h2>
+      <p class="panel-desc">${tr("電燈在安娜書桌 X 點正上方。把測光儀由 X 移到比利書桌的 Y 點，觀察平方反比定律和朗伯餘弦定律（例題 3、4，p.63–65）。","A lamp hangs directly above X on Anna's desk. Move the light meter from X to Y on Billy's desk to see the inverse-square law and Lambert's cosine law (Examples 3 and 4, p.63–65).")}</p>
+      <div class="preset-row"><button class="preset-btn ${presetOn(d,{flux:7500,height:2,offsetX:0,tiltDeg:0})}" id="p1">${tr("例題 3：X 點","Ex 3: point X")}</button>
+      <button class="preset-btn ${presetOn(d,{flux:7500,height:2,offsetX:1.5,tiltDeg:0})}" id="p2">${tr("例題 4：Y 點","Ex 4: point Y")}</button></div>
+      ${slider("flux",tr("光通量 Φ","Luminous flux Φ"),d.flux,500,15000,100)}
+      ${slider("h",tr("電燈高度 h","Lamp height h"),d.height,.8,4,.1)}
+      ${slider("x",tr("水平距離 XY","Horizontal distance XY"),d.offsetX,0,3.5,.05,tr("0 = 測光儀在電燈正下方的 X 點。","0 = meter at X, directly below the lamp."))}
+      ${slider("tilt",tr("書本向電燈傾斜","Book tilted towards lamp"),d.tiltDeg,0,60,1,tr("參看單元練習 2.2 第 10 題（報紙稍稍傾側）。","See Exercise 2.2 Q10 (newspaper tilted slightly)."))}
+      <label class="toggle-row"><span>${tr("顯示 4πr² 球面","Show the 4πr² sphere")}</span><input type="checkbox" id="c_sph" ${d.showSphere?"checked":""}></label>
+      <div class="concept-note"><strong>${tr("重點（p.63–65）","Key point (p.63–65)")}</strong>${tr("離開 X 點時，r 增大（E ∝ 1/r²），同時 θ 增大（E 再乘以 cos θ），所以照明度下降得很快。平方反比定律只適用於點光源。","Moving away from X, r grows (E ∝ 1/r²) and θ grows (E is multiplied by cos θ), so illuminance drops quickly. The inverse-square law applies only to point sources.")}</div>`;
+    $("p1").onclick=()=>{Object.assign(d,{flux:7500,height:2,offsetX:0,tiltDeg:0});buildControls();renderAll()};
+    $("p2").onclick=()=>{Object.assign(d,{flux:7500,height:2,offsetX:1.5,tiltDeg:0});buildControls();renderAll()};
+    bind("flux",d,"flux",v=>`${v} lm`); bind("h",d,"height",v=>`${fx(v,1)} m`); bind("x",d,"offsetX",v=>`${fx(v,2)} m`); bind("tilt",d,"tiltDeg",v=>`${v}°`);
+    $("c_sph").onchange=e=>{d.showSphere=e.target.checked;renderAll(false)};
+  } else if(m==="parallel"){
+    const p=state.parallel;
+    pn.innerHTML=`<h2 class="panel-title">${tr("平行光束（電筒）","Parallel beam (torch)")}</h2>
+      <p class="panel-desc">${tr("平行光束的照明度與距離無關；斜照時受照面積變大，A = A⊥ / cos θ（例題 2，p.60–61）。","For a parallel beam, illuminance does not depend on distance; an oblique beam spreads over a larger area, A = A⊥ / cos θ (Example 2, p.60–61).")}</p>
+      <div class="preset-row"><button class="preset-btn ${presetOn(p,{flux:10,areaPerp:.025,angleDeg:0})}" id="p1">${tr("例題 2(a)：θ = 0°","Ex 2(a): θ = 0°")}</button>
+      <button class="preset-btn ${presetOn(p,{flux:10,areaPerp:.025,angleDeg:33.9})}" id="p2">${tr("例題 2(b)：θ = 33.9°","Ex 2(b): θ = 33.9°")}</button></div>
+      ${slider("pf",tr("光通量 Φ","Luminous flux Φ"),p.flux,5,100,1)}
+      ${slider("pa",tr("垂直照射的面積 A⊥","Area when normal A⊥"),p.areaPerp,.01,.08,.005)}
+      ${slider("pd",tr("電筒與平面的距離","Torch distance"),p.dist,.8,3.5,.1,tr("拉近或拉遠電筒——照明度不變！","Move the torch nearer or further — the illuminance stays the same!"))}
+      ${slider("pq",tr("光束與法線的夾角 θ","Angle to normal θ"),p.angleDeg,0,80,.1)}
+      <div class="concept-note"><strong>${tr("快測 7（p.61）","Quick check 7 (p.61)")}</strong>${tr("平面垂直於光束時照明度最大。對平行光束，把光源移近平面<b>不會</b>增加照明度。","Illuminance is greatest when the surface is perpendicular to the beam. For a parallel beam, moving the source closer does <b>not</b> increase the illuminance.")}</div>`;
+    $("p1").onclick=()=>{Object.assign(p,{flux:10,areaPerp:.025,angleDeg:0});buildControls();renderAll()};
+    $("p2").onclick=()=>{Object.assign(p,{flux:10,areaPerp:.025,angleDeg:33.9});buildControls();renderAll()};
+    bind("pf",p,"flux",v=>`${v} lm`); bind("pa",p,"areaPerp",v=>`${(v*1e4).toFixed(0)} cm²`); bind("pd",p,"dist",v=>`${fx(v,1)} m`); bind("pq",p,"angleDeg",v=>`${fx(v,1)}°`);
+  } else if(m==="tunnel"){
+    const t=state.tunnel;
+    pn.innerHTML=`<h2 class="panel-title">${tr("隧道照明（DSE 2018 卷二 Q3）","Tunnel lighting (DSE 2018 P2 Q3)")}</h2>
+      <div class="segmented"><button class="seg-btn ${t.layout==="s"?"active":""}" id="l1">${tr("(b)(i) 圖 s：兩盞燈","(b)(i) Fig s: two lamps")}</button>
+      <button class="seg-btn ${t.layout==="tu"?"active":""}" id="l2">${tr("(b)(iii) 圖 t 對 圖 u","(b)(iii) Fig t vs Fig u")}</button></div>`+
+      (t.layout==="s"?`<p class="panel-desc">${tr("兩盞燈在地面某點的照明度相加。","Add the illuminance from each lamp at a point on the road.")}</p>
+      <div class="preset-row"><button class="preset-btn ${presetOn(t,{flux:10000,height:10,spacing:5,sensorX:0})}" id="p1">${tr("DSE 2018 數據","DSE 2018 values")}</button></div>
+      ${slider("tf",tr("每盞燈的光通量 Φ","Flux of each lamp Φ"),t.flux,2000,20000,500)}
+      ${slider("th",tr("天花高度 h","Ceiling height h"),t.height,4,15,.5)}
+      ${slider("ts",tr("兩燈距離","Distance between lamps"),t.spacing,2,14,.5)}
+      ${slider("tx",tr("地面測量點位置 x","Measuring point x"),t.sensorX,-8,8,.2,tr("x = 0 是兩燈中間的 O 點。","x = 0 is point O, midway between the lamps."))}
+      <div class="concept-note"><strong>${tr("解題提示","Hint")}</strong>${tr("在 O 點兩盞燈的 r 和 θ 都相同，所以 E = 2 × Φ cos θ / (4πr²)。","At O both lamps have the same r and θ, so E = 2 × Φ cos θ / (4πr²).")}</div>`
+      :`<p class="panel-desc">${tr("圖 t 用較多、光通量較低的燈；圖 u 用較少、光通量較高的燈。兩者總光通量相同。","Fig t uses more lamps of lower flux; Fig u uses fewer lamps of higher flux. Total flux is the same.")}</p>
+      <div class="segmented"><button class="seg-btn ${t.show==="t"?"active":""}" id="v1">${tr("3D 顯示圖 t","Show Fig t")}</button><button class="seg-btn ${t.show==="u"?"active":""}" id="v2">${tr("3D 顯示圖 u","Show Fig u")}</button></div>
+      ${slider("tT",tr("總光通量","Total flux"),t.totalFlux,20000,120000,5000)}
+      ${slider("tH",tr("天花高度 h","Ceiling height h"),t.tuHeight,3,10,.5)}
+      ${slider("nT",tr("圖 t 的燈數","Lamps in Fig t"),t.nT,6,20,1)}
+      ${slider("nU",tr("圖 u 的燈數","Lamps in Fig u"),t.nU,2,6,1)}
+      <div class="concept-note"><strong>${tr("留意","Notice")}</strong>${tr("兩條曲線的平均值差不多，但圖 u 的起伏大得多。把天花降低，起伏會更明顯。","The two curves have about the same mean, but Fig u ripples much more. Lower the ceiling to make the ripples bigger.")}</div>`);
+    $("l1").onclick=()=>{t.layout="s";setCamera();buildControls();renderAll()};
+    $("l2").onclick=()=>{t.layout="tu";setCamera();buildControls();renderAll()};
+    if(t.layout==="s"){
+      $("p1").onclick=()=>{Object.assign(t,{flux:10000,height:10,spacing:5,sensorX:0});buildControls();renderAll()};
+      bind("tf",t,"flux",v=>`${v} lm`); bind("th",t,"height",v=>`${fx(v,1)} m`); bind("ts",t,"spacing",v=>`${fx(v,1)} m`); bind("tx",t,"sensorX",v=>`${fx(v,1)} m`);
+    } else {
+      $("v1").onclick=()=>{t.show="t";buildControls();renderAll()}; $("v2").onclick=()=>{t.show="u";buildControls();renderAll()};
+      bind("tT",t,"totalFlux",v=>`${v} lm`); bind("tH",t,"tuHeight",v=>`${fx(v,1)} m`); bind("nT",t,"nT",v=>`${v}`); bind("nU",t,"nU",v=>`${v}`);
+    }
+  } else if(m==="mirror"){
+    const r=state.mirror;
+    pn.innerHTML=`<h2 class="panel-title">${tr("平面鏡反射（DSE 2022 卷二 Q3.2）","Plane mirror (DSE 2022 P2 Q3.2)")}</h2>
+      <p class="panel-desc">${tr("燈光經水平鏡反射，照到與燈同一高度的書本（複習 2 Q14，p.80）。","Light from the lamp reflects off a horizontal mirror onto a book at the same height (Revision 2 Q14, p.80).")}</p>
+      <div class="preset-row"><button class="preset-btn ${presetOn(r,{flux:6000,height:3,sepD:8,reflectivity:100})}" id="p1">${tr("DSE 2022 數據","DSE 2022 values")}</button>
+      <button class="preset-btn ${r.reflectivity===80?"active":""}" id="p2">${tr("白牆（約 80%，p.65）","White wall (~80%, p.65)")}</button></div>
+      ${slider("mf",tr("光通量 Φ","Luminous flux Φ"),r.flux,1000,12000,200)}
+      ${slider("mh",tr("燈在鏡上的高度 h","Height above mirror h"),r.height,1,5,.2)}
+      ${slider("md",tr("燈與書本的水平距離","Horizontal distance lamp–book"),r.sepD,2,12,.2)}
+      ${slider("mr",tr("反射百分率","Percentage reflected"),r.reflectivity,20,100,5)}
+      <label class="toggle-row"><span>${tr("顯示燈的像及虛線光路","Show the image and dashed path")}</span><input type="checkbox" id="c_v" ${r.showVirtual?"checked":""}></label>
+      <div class="concept-note"><strong>${tr("解題關鍵：用燈的像","Key idea: use the image")}</strong>${tr("反射光好像從鏡下 h 處的像發出，所以 r = √(d² + (2h)²)，cos θ = 2h / r。","Reflected light seems to come from the image a distance h below the mirror, so r = √(d² + (2h)²) and cos θ = 2h / r.")}</div>`;
+    $("p1").onclick=()=>{Object.assign(r,{flux:6000,height:3,sepD:8,reflectivity:100});buildControls();renderAll()};
+    $("p2").onclick=()=>{r.reflectivity=80;buildControls();renderAll()};
+    bind("mf",r,"flux",v=>`${v} lm`); bind("mh",r,"height",v=>`${fx(v,1)} m`); bind("md",r,"sepD",v=>`${fx(v,1)} m`); bind("mr",r,"reflectivity",v=>`${v}%`);
+    $("c_v").onchange=e=>{r.showVirtual=e.target.checked;renderAll(false)};
+  } else if(m==="eye"){
+    const e=state.eye;
+    pn.innerHTML=`<h2 class="panel-title">${tr("光通量與人眼","Luminous flux and the eye")}</h2>
+      <p class="panel-desc">${tr("人眼對 555 nm 的黃綠光最敏感。功率相同的紅光和綠光，哪盞看起來較亮？（圖 2.2a–b，快測 5，p.57–58）","Our eyes are most sensitive to yellow-green light at 555 nm. Red and green lamps of the same power — which looks brighter? (Fig 2.2a–b, Quick check 5, p.57–58)")}</p>
+      <div class="segmented"><button class="seg-btn ${e.compareBy==="power"?"active":""}" id="b1">${tr("相同功率 (W)","Same power (W)")}</button><button class="seg-btn ${e.compareBy==="flux"?"active":""}" id="b2">${tr("相同光通量 (lm)","Same flux (lm)")}</button></div>
+      ${slider("la",tr("燈 A 的波長","Lamp A wavelength"),e.lambdaA,420,680,5)}
+      ${slider("lb",tr("燈 B 的波長","Lamp B wavelength"),e.lambdaB,420,680,5)}
+      ${e.compareBy==="power"?slider("ep",tr("可見光功率 P","Visible-light power P"),e.powerW,1,20,.5):slider("ef",tr("光通量 Φ","Luminous flux Φ"),e.targetFlux,200,3000,100)}
+      <div class="concept-note"><strong>${tr("光通量的定義（p.57）","Luminous flux (p.57)")}</strong>${tr("光通量（單位：流明 lm）是按人眼對不同波長的敏感度校正的可見光輸出功率。光通量相同，不論顏色，看起來一樣亮。","Luminous flux (unit: lumen, lm) is the light output power weighted by how sensitive our eyes are to each wavelength. Equal flux looks equally bright, whatever the colour.")}</div>`;
+    $("b1").onclick=()=>{e.compareBy="power";buildControls();renderAll()}; $("b2").onclick=()=>{e.compareBy="flux";buildControls();renderAll()};
+    bind("la",e,"lambdaA",v=>`${v} nm`); bind("lb",e,"lambdaB",v=>`${v} nm`);
+    bind("ep",e,"powerW",v=>`${fx(v,1)} W`); bind("ef",e,"targetFlux",v=>`${v} lm`);
+  } else {
+    const f=state.eff;
+    pn.innerHTML=`<h2 class="panel-title">${tr("光視效能","Luminous efficacy")}</h2>
+      <p class="panel-desc">${tr("光視效能 = 光通量 ÷ 輸入功率，單位 lm W⁻¹。亮度相同時，光視效能愈高，耗電愈少（p.69–71）。","Luminous efficacy = luminous flux ÷ input power, in lm W⁻¹. For the same brightness, higher efficacy means less electricity (p.69–71).")}</p>
+      <div class="segmented"><button class="seg-btn ${f.sub==="table"?"active":""}" id="s1">${tr("表 2.2b 三種燈","Table 2.2b: three lamps")}</button><button class="seg-btn ${f.sub==="ab"?"active":""}" id="s2">${tr("比較兩盞燈","Compare two lamps")}</button></div>`+
+      (f.sub==="table"?`<div class="control-group"><div class="control-header"><span class="control-label">${tr("所需亮度（光通量）","Brightness needed (flux)")}</span></div>
+        <div class="segmented">${[450,800,1100,1600].map(v=>`<button class="seg-btn ${f.fluxLevel===v?"active":""}" data-fl="${v}">${v} lm</button>`).join("")}</div></div>
+        ${slider("hr",tr("每天開燈時數","Hours on per day"),f.hours,1,12,1)}
+        ${slider("pr",tr("電費（每 kW h）","Electricity price (per kW h)"),f.price,.5,2,.1)}
+        <div class="concept-note"><strong>${tr("表 2.2b","Table 2.2b")}</strong>${tr("三盞燈亮度相同（光通量相同），但輸入功率差很遠。紅色柱的高度代表輸入功率。","All three lamps are equally bright (same flux) but need very different input power. The red columns show the input power.")}</div>`
+      :`<div class="preset-row"><button class="preset-btn ${presetOn(f,{aP:150,aF:11000,bP:135,bF:10000})}" id="p1">${tr("DSE 2018 Q3(a)(ii) 燈 A、B","DSE 2018 Q3(a)(ii) lamps A, B")}</button>
+        <button class="preset-btn ${presetOn(f,{aP:40,aF:880,bP:80,bF:880})}" id="p2">${tr("例題 5：綠光與藍光","Ex 5: green vs blue")}</button></div>
+        ${slider("aP",tr("燈 A 輸入功率","Lamp A input power"),f.aP,5,200,1)}
+        ${slider("aF",tr("燈 A 光通量","Lamp A flux"),f.aF,100,15000,10)}
+        ${slider("bP",tr("燈 B 輸入功率","Lamp B input power"),f.bP,5,200,1)}
+        ${slider("bF",tr("燈 B 光通量","Lamp B flux"),f.bF,100,15000,10)}
+        <div class="concept-note"><strong>${tr("選燈","Choosing a lamp")}</strong>${tr("光通量決定燈有多亮；光視效能決定它有多節能。","Luminous flux decides how bright a lamp is; efficacy decides how energy-efficient it is.")}</div>`);
+    $("s1").onclick=()=>{f.sub="table";buildControls();renderAll()}; $("s2").onclick=()=>{f.sub="ab";buildControls();renderAll()};
+    if(f.sub==="table"){
+      pn.querySelectorAll("[data-fl]").forEach(b=>b.onclick=()=>{f.fluxLevel=+b.dataset.fl;buildControls();renderAll()});
+      bind("hr",f,"hours",v=>`${v} h`); bind("pr",f,"price",v=>`$${fx(v,1)}`);
+    } else {
+      $("p1").onclick=()=>{Object.assign(f,{aP:150,aF:11000,bP:135,bF:10000});buildControls();renderAll()};
+      $("p2").onclick=()=>{Object.assign(f,{aP:40,aF:880,bP:80,bF:880});buildControls();renderAll()};
+      bind("aP",f,"aP",v=>`${v} W`); bind("aF",f,"aF",v=>`${v} lm`); bind("bP",f,"bP",v=>`${v} W`); bind("bF",f,"bF",v=>`${v} lm`);
+    }
+  }
+  if(state.ch.on) pn.querySelectorAll("input,button").forEach(el=>el.disabled=true);
+}
+
+function renderGuide(key){
+  const g=$("guideCard");
+  if(!key){g.style.display="none";return} g.style.display="";
+  const cell=(k,html)=>`<div class="gcell ${k===key?"on":""}">${html}</div>`;
+  g.innerHTML=`<h4>${tr("應選用哪條方程？（表 2.2a）","Which equation? (Table 2.2a)")}</h4>
+    <div class="guide-grid">
+      <div></div><div class="hd">${tr("垂直照射","normal")}</div><div class="hd">${tr("斜射（夾角 θ）","at angle θ")}</div>
+      <div class="rh">${tr("平行光","parallel")}</div>${cell("par0",`E⊥ = Φ / A⊥`)}${cell("parq",`E = Φ cos θ / A⊥`)}
+      <div class="rh">${tr("點光源","point")}</div>${cell("pt0",`E⊥ = Φ / 4πr²`)}${cell("ptq",`E = Φ cos θ / 4πr²`)}
+    </div>
+    <p>${tr("θ 是入射光與平面<b>法線</b>的夾角。黃色格是這個情境所用的方程。","θ is the angle between the light and the <b>normal</b> to the surface. The yellow cell is the equation for this situation.")}</p>`;
+}
+
+// =========================================================================
+// 7. Challenge mode
+// =========================================================================
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function canChallenge(){return !(state.mode==="eff"&&state.eff.sub==="table")&&!(state.mode==="tunnel"&&state.tunnel.layout==="tu")}
+function newChallenge(){
+  const m=state.mode;
+  if(m==="desk") Object.assign(state.desk,{flux:pick([1200,2400,3000,4800,6000,7500,9000]),height:pick([1.5,2,2.5,3]),offsetX:pick([0,1,1.5,2,2.5]),tiltDeg:0});
+  if(m==="parallel") Object.assign(state.parallel,{flux:pick([5,8,10,12,15,20,40]),areaPerp:pick([.01,.015,.02,.025,.03,.04]),angleDeg:pick([0,20,30,40,45,60]),dist:pick([1,1.5,2,2.5,3])});
+  if(m==="tunnel") Object.assign(state.tunnel,{layout:"s",flux:pick([6000,8000,10000,12000,15000]),height:pick([6,8,10,12]),spacing:pick([4,5,6,8,10]),sensorX:0});
+  if(m==="mirror") Object.assign(state.mirror,{flux:pick([3000,4000,5000,6000,8000]),height:pick([2,2.5,3,4]),sepD:pick([4,6,8,10]),reflectivity:pick([100,100,80,90])});
+  if(m==="eye") Object.assign(state.eye,{compareBy:pick(["power","flux"]),lambdaA:pick([450,480,500,520,600,620,640,660]),lambdaB:555,powerW:pick([2,3,5,8,10]),targetFlux:pick([500,800,1000,1500])});
+  if(m==="eff") Object.assign(state.eff,{sub:"ab",aP:pick([6,8,13,15,20,40,60,100]),aF:pick([450,715,800,920,1100,1600,2700]),bP:135,bF:10000});
+  Object.assign(state.ch,{answered:false,ok:null,input:""});
+  setCamera(); buildControls(); renderAll();
+}
+function checkAnswer(ans){
+  const v=parseFloat(state.ch.input); if(!isFinite(v)) return;
+  const ok=Math.abs(v-ans.v)<=Math.abs(ans.v)*.02+1e-9;
+  Object.assign(state.ch,{answered:true,ok}); state.ch.total++; if(ok) state.ch.score++;
+  renderAll();
+}
+
+// =========================================================================
+// 8. Master render
+// =========================================================================
+let lastWork="", info=null;
+function renderAll(rebuildGuide=true){
+  const wrap=$("viewportWrap"), rect=wrap.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  sceneCanvas.width=Math.max(10,Math.floor(rect.width*dpr)); sceneCanvas.height=Math.max(10,Math.floor(rect.height*dpr));
+  sctx.setTransform(dpr,0,0,dpr,0,0); W3=rect.width; H3=rect.height;
+  const bg=sctx.createRadialGradient(W3*.5,H3*.35,30,W3*.5,H3*.5,Math.max(W3,H3)*.8);bg.addColorStop(0,"#162238");bg.addColorStop(1,"#0a101d");
+  sctx.fillStyle=bg;sctx.fillRect(0,0,W3,H3);
+  labels=[];
+  const fn={desk:sceneDesk,parallel:sceneParallel,tunnel:sceneTunnel,mirror:sceneMirror,eye:sceneEye,eff:sceneEff}[state.mode];
+  info=fn();
+  // HUD
+  $("hudMeters").innerHTML=info.hud.map(h=>`<div class="meter-box"><div class="meter-label">${h.label}</div>
+    <div class="meter-reading ${h.value==="?"||String(h.value).startsWith("?")?"hidden-val":""}" style="${h.color&&!(h.value+"").startsWith("?")?`color:${h.color}`:""}">${h.value}</div><div class="meter-sub">${h.sub||""}</div></div>`).join("");
+  flushLabels();
+  renderWork();
+  // Graph
+  const g=info.graph();
+  $("graphTitle").textContent=g.title;
+  $("graphToggle").innerHTML=state.mode==="desk"?["r","invR2","data"].map(k=>`<button class="mini-btn ${state.desk.graphAxis===k?"active":""}" data-g="${k}">${{r:tr("E 對 r","E vs r"),invR2:tr("E 對 1/r²","E vs 1/r²"),data:tr("實驗數據","Lab data")}[k]}</button>`).join(""):"";
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{state.desk.graphAxis=b.dataset.g;renderAll(false)});
+  const lk=locked();
+  $("graphLocked").style.display=lk?"flex":"none";
+  $("graphLocked").textContent=tr("作答後才顯示線圖","The graph appears after you answer");
+  if(!lk) g.draw(); else prepGraph();
+  if(rebuildGuide!==false || true) renderGuide(info.caseKey);
+  $("scoreBox").textContent=state.ch.on?tr(`得分 ${state.ch.score} / ${state.ch.total}`,`Score ${state.ch.score} / ${state.ch.total}`):"";
+}
+function renderWork(){
+  const ch=state.ch; let html;
+  $("workTitle").textContent=ch.on?tr("🎯 計算挑戰","🎯 Calculation challenge"):tr("分步計算","Step-by-step working");
+  const stepsHtml=`<div class="work-box"><div class="work-main">${info.main}</div>${info.steps.map(s=>`<div>${s}</div>`).join("")}<div class="work-result">${info.result}</div></div>`;
+  if(ch.on && info.ask){
+    const q=`<div class="ch-q"><div><b>${tr("已知：","Given:")}</b></div><ul>${info.givens.map(g=>`<li>${g}</li>`).join("")}</ul><div class="ask">${info.ask}</div>
+      <div class="ch-row"><input type="number" step="any" id="chIn" placeholder="${tr("答案","answer")}" ${ch.answered?"disabled":""} value="${ch.answered?ch.input:""}"><span>${info.answer.unit}</span>
+      ${ch.answered?`<button class="btn orange" id="chNext">${tr("下一題 →","Next question →")}</button>`:`<button class="btn primary" id="chCheck">${tr("檢查","Check")}</button>`}</div>
+      ${ch.answered?`<div class="fb ${ch.ok?"ok":"bad"}">${ch.ok?tr("<b>✔ 正確！</b>","<b>✔ Correct!</b>"):tr("<b>✘ 未對。</b>","<b>✘ Not quite.</b>")} ${tr("答案：","Answer: ")}<b>${sf(info.answer.v)} ${info.answer.unit}</b>${tr("（容許 ±2%）"," (±2% allowed)")}</div>`:""}</div>`;
+    html=q+(ch.answered?`<div style="margin-top:10px">${stepsHtml}</div>`:"");
+  } else if(ch.on){
+    html=`<div class="ch-q">${tr("這個畫面沒有計算題。請轉到其他分頁，或在上方切換到可出題的選項。","There is no calculation question for this view. Switch tab, or pick another option above.")}</div><div style="margin-top:10px">${stepsHtml}</div>`;
+  } else html=stepsHtml;
+  if(html===lastWork) return; lastWork=html;
+  $("workBox").innerHTML=html;
+  const inp=$("chIn");
+  if(inp&&!ch.answered){inp.oninput=e=>{ch.input=e.target.value};inp.onkeydown=e=>{if(e.key==="Enter")checkAnswer(info.answer)};$("chCheck").onclick=()=>checkAnswer(info.answer);}
+  if($("chNext")) $("chNext").onclick=newChallenge;
+}
+
+// =========================================================================
+// 9. Static text, tabs & interaction
+// =========================================================================
+function applyLang(){
+  document.documentElement.lang=state.lang==="zh"?"zh-HK":"en";
+  document.title=tr("光通量與照明度模擬實驗室 — HKDSE 物理 E3","Luminous Flux & Illuminance Lab — HKDSE Physics E3");
+  $("badge").textContent=tr("選修 E3 · 第 2 章 照明","Elective E3 · Ch 2 Lighting");
+  $("hTitle").textContent=tr("光通量與照明度模擬實驗室","Luminous Flux & Illuminance Lab");
+  $("hSub").textContent=tr("平方反比定律 · 朗伯餘弦定律 · 隧道照明 · 平面鏡 · 光視效能","Inverse-square law · Lambert's cosine law · tunnel lighting · plane mirror · luminous efficacy");
+  $("chBtn").textContent=state.ch.on?tr("✓ 挑戰進行中（按此離開）","✓ Challenge on (click to exit)"):tr("🎯 計算挑戰","🎯 Calculation challenge");
+  $("chBtn").classList.toggle("on",state.ch.on);
+  $("btnLabels").textContent=state.showLabels?tr("標籤：開","Labels: on"):tr("標籤：關","Labels: off");
+  $("btnLabels").classList.toggle("active",state.showLabels);
+  document.querySelector('[data-cam="iso"]').textContent=tr("3D 視角","3D view");
+  document.querySelector('[data-cam="side"]').textContent=tr("側面","Side");
+  document.querySelector('[data-cam="top"]').textContent=tr("俯視","Top");
+  $("camHint").textContent=tr("拖曳旋轉 · 滾輪縮放","Drag to rotate · scroll to zoom");
+  $("scenarioTabs").innerHTML=TABS.map(t=>`<button class="tab-btn ${t.mode===state.mode?"active":""}" data-mode="${t.mode}">${tr(t.zh,t.en)} <span class="tab-tag">${tr(t.tag.zh,t.tag.en)}</span></button>`).join("");
+  document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;setCamera();applyLang();if(state.ch.on)newChallenge();});
+  document.querySelectorAll(".lang-btn").forEach(b=>b.classList.toggle("active",b.dataset.lang===state.lang));
+  lastWork=""; buildControls(); renderAll();
+}
+document.querySelectorAll(".lang-btn").forEach(b=>b.onclick=()=>{state.lang=b.dataset.lang;applyLang()});
+$("chBtn").onclick=()=>{
+  state.ch.on=!state.ch.on;
+  if(state.ch.on){Object.assign(state.ch,{score:0,total:0});
+    if(state.mode==="eff"&&state.eff.sub==="table") state.eff.sub="ab";
+    if(state.mode==="tunnel") state.tunnel.layout="s";
+    applyLang(); newChallenge();}
+  else applyLang();
+};
+$("btnLabels").onclick=()=>{state.showLabels=!state.showLabels;applyLang()};
+const vw=$("viewportWrap"); let drag=false,lx=0,ly=0;
+vw.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag=true;lx=e.clientX;ly=e.clientY;vw.setPointerCapture(e.pointerId)});
+vw.addEventListener("pointermove",e=>{if(!drag)return;state.camera.yaw+=(e.clientX-lx)*.008;state.camera.pitch=Math.max(-.45,Math.min(1.42,state.camera.pitch+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY;renderAll(false)});
+vw.addEventListener("pointerup",()=>drag=false); vw.addEventListener("pointercancel",()=>drag=false);
+vw.addEventListener("wheel",e=>{e.preventDefault();state.camera.dist=Math.max(3,Math.min(60,state.camera.dist*(e.deltaY>0?1.08:.92)));renderAll(false)},{passive:false});
+document.querySelectorAll("[data-cam]").forEach(b=>b.addEventListener("click",()=>{
+  const a=b.dataset.cam, d=DEFAULT_CAMS[camKey()];
+  if(a==="iso") setCamera(); else if(a==="side"){state.camera.yaw=0;state.camera.pitch=.04;state.camera.dist=d.dist}
+  else if(a==="top"){state.camera.yaw=0;state.camera.pitch=1.38;state.camera.dist=d.dist*1.05}
+  else if(a==="zoomIn") state.camera.dist=Math.max(3,state.camera.dist*.85); else state.camera.dist=Math.min(60,state.camera.dist*1.18);
+  renderAll(false);
+}));
+window.addEventListener("resize",()=>renderAll(false));
+setCamera(); applyLang();
+</script>
+</body>
+</html>
